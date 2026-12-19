@@ -5,6 +5,7 @@ import "./styles.css";
 import "./giveaways.css";
 import "./redesign.css";
 import "./minimal.css";
+import "./fx";
 
 const container = document.getElementById("root")!;
 const application = <React.StrictMode><App /></React.StrictMode>;

@@ -537,3 +537,131 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 @media (max-width: 600px) { .hero h1 { font-size: clamp(1.75rem, 8vw, 2.25rem) !important; } }
 @media (max-width: 380px) { .hero h1 { font-size: 1.625rem !important; } }
 .hero-copy > p:not(.eyebrow) { font-size: clamp(1rem, 1.1vw, 1.125rem) !important; }
+
+/* =====================================================================
+   Player profile + statistics: dark-to-warm gradient, readable text
+   ===================================================================== */
+.public-player-profile-page .page-heading h1, .public-player-profile-page h1 { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
+.public-player-profile-page .page-lead, .public-player-profile-page .page-heading p { color: var(--muted) !important; }
+.page-account > .rustoria-page, .page-account .rustoria-page, .rustoria-page, .rustoria-profile-shell {
+  background: linear-gradient(160deg, #1d1814 0%, #15110e 45%, #241509 100%) !important;
+  border: 1px solid rgb(255 255 255 / 9%) !important; border-radius: 24px !important; color: var(--ink) !important;
+  box-shadow: 0 40px 100px -40px rgb(0 0 0 / 90%), 0 0 0 1px rgb(249 115 22 / 6%), inset 0 1px 0 rgb(255 255 255 / 7%) !important;
+  padding: clamp(14px, 2.2vw, 28px) !important;
+}
+.rustoria-page :is(h1, h2, h3, h4, strong, b), .rustoria-page .rustoria-profile-title { color: var(--ink) !important; -webkit-text-fill-color: currentColor; }
+.rustoria-page :is(p, small, span, li, label, dt, dd, em) { color: var(--muted); }
+.rustoria-page :is(span, small)[class*="eyebrow"], .rustoria-eyebrow, .rustoria-section-head small, .stats-dashboard-heading small { color: #fdba74 !important; letter-spacing: 0.14em; }
+.rustoria-profile-card {
+  position: relative; overflow: hidden; background: radial-gradient(600px 260px at 100% 0%, rgb(249 115 22 / 20%), transparent 70%), linear-gradient(135deg, #2a1f17, #1a1411) !important;
+  border: 1px solid rgb(249 115 22 / 22%) !important; border-radius: 20px !important; box-shadow: none !important;
+}
+.rustoria-profile-card :is(.rustoria-profile-title, h1, h2) { font-size: clamp(1.5rem, 2.6vw, 2.25rem); letter-spacing: -0.03em; }
+.rustoria-avatar { box-shadow: 0 0 0 3px #15110e, 0 0 0 5px rgb(249 115 22 / 55%), 0 12px 32px -6px rgb(249 115 22 / 45%) !important; }
+.rustoria-account-actions, .rustoria-profile-card [class*="actions"] { background: rgb(0 0 0 / 28%) !important; border: 1px solid rgb(255 255 255 / 8%) !important; border-radius: 16px !important; }
+.rustoria-account-actions span, .rustoria-private-pill, .rustoria-profile-card [class*="pill"] { background: rgb(52 211 153 / 14%) !important; color: #6ee7b7 !important; border: 1px solid rgb(52 211 153 / 28%) !important; }
+.rustoria-discord-button, .rustoria-join-discord { background: rgb(255 255 255 / 7%) !important; color: var(--ink) !important; border: 1px solid rgb(255 255 255 / 16%) !important; }
+.rustoria-discord-button:hover, .rustoria-join-discord:hover { background: rgb(255 255 255 / 13%) !important; }
+.rustoria-user-id, .rustoria-profile-meta { color: var(--muted) !important; }
+.rustoria-status-strip { background: linear-gradient(180deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%)) !important; border: 1px solid rgb(255 255 255 / 8%) !important; border-radius: 16px !important; }
+.rustoria-status-item small { color: var(--muted) !important; letter-spacing: 0.1em; }
+.rustoria-status-item strong { color: var(--ink) !important; }
+.rustoria-status-item strong[class*="active"], .rustoria-status-item .is-active { color: #6ee7b7 !important; }
+.rustoria-tabs, .rustoria-content { background: rgb(255 255 255 / 3%) !important; border: 1px solid rgb(255 255 255 / 8%) !important; border-radius: 18px !important; box-shadow: none !important; }
+.rustoria-tabs button, .rustoria-tabs a { color: var(--muted) !important; background: transparent !important; border: 1px solid transparent !important; border-radius: 12px !important; letter-spacing: 0.1em; font-weight: 700; transition: all .2s var(--ease); }
+.rustoria-tabs button:hover { color: var(--ink) !important; background: rgb(255 255 255 / 6%) !important; }
+.rustoria-tabs .is-active, .rustoria-tabs [aria-selected="true"], .rustoria-tabs button[aria-pressed="true"], .rustoria-tabs button[class*="active"] { color: #fdba74 !important; background: rgb(249 115 22 / 14%) !important; border-color: rgb(249 115 22 / 35%) !important; box-shadow: none !important; }
+
+/* Stats chrome */
+.my-stats { color: var(--ink) !important; }
+.stats-dashboard-heading h2 { color: var(--ink) !important; font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -0.03em; }
+.stats-dashboard-filters select, .my-stats select { background: rgb(0 0 0 / 35%) !important; color: var(--ink) !important; border: 1px solid rgb(255 255 255 / 14%) !important; border-radius: 12px !important; }
+.stats-category-tabs { display: flex; flex-wrap: wrap; gap: 8px; border: 0 !important; background: transparent !important; padding: 0 !important; }
+.stats-category-tabs button, .stats-mode-tabs button {
+  background: rgb(255 255 255 / 4%) !important; color: var(--muted) !important; border: 1px solid rgb(255 255 255 / 9%) !important; border-radius: 999px !important; box-shadow: none !important;
+  padding: 9px 16px !important; font-size: 0.75rem !important; font-weight: 700 !important; letter-spacing: 0.08em; transition: all .2s var(--ease);
+}
+.stats-category-tabs button:hover, .stats-mode-tabs button:hover { color: var(--ink) !important; border-color: rgb(255 255 255 / 20%) !important; }
+.stats-category-tabs button.is-active, .stats-mode-tabs button.is-active { background: var(--amber-grad) !important; color: #1c0f05 !important; border-color: transparent !important; box-shadow: 0 8px 24px -8px rgb(249 115 22 / 60%) !important; }
+.stats-category-tabs button.is-active span, .stats-mode-tabs button.is-active span { color: #1c0f05 !important; }
+.stats-mode-tabs { display: inline-flex; gap: 6px; padding: 5px; border: 1px solid rgb(255 255 255 / 9%) !important; border-radius: 999px; background: rgb(0 0 0 / 25%) !important; }
+.stats-selected-server { background: linear-gradient(135deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%)) !important; border: 1px solid rgb(255 255 255 / 9%) !important; border-radius: 16px !important; box-shadow: none !important; }
+.stats-selected-server strong { color: var(--ink) !important; }
+.stats-selected-server > span, .stats-live-mark { color: #6ee7b7 !important; }
+.stats-section-title { color: var(--ink) !important; font-size: 0.8125rem !important; letter-spacing: 0.16em !important; display: flex; align-items: center; gap: 12px; }
+.stats-section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgb(255 255 255 / 14%), transparent); }
+.stats-message, .stats-empty { color: var(--muted) !important; background: rgb(255 255 255 / 3%) !important; border: 1px dashed rgb(255 255 255 / 14%) !important; border-radius: 16px !important; }
+
+/* Stat cards */
+.stats-metric-grid { --tone: #f97316; display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)) !important; gap: 14px !important; }
+.stats-metric-grid.tone-red { --tone: #f87171; } .stats-metric-grid.tone-orange { --tone: #fb923c; } .stats-metric-grid.tone-amber { --tone: #fbbf24; }
+.stats-metric-grid.tone-blue { --tone: #60a5fa; } .stats-metric-grid.tone-rose { --tone: #fb7185; } .stats-metric-grid.tone-violet { --tone: #a78bfa; }
+.stats-metric-grid.tone-green { --tone: #4ade80; } .stats-metric-grid.tone-cyan { --tone: #22d3ee; } .stats-metric-grid.tone-lime { --tone: #a3e635; } .stats-metric-grid.tone-slate { --tone: #94a3b8; }
+.my-stats .stats-metric-grid article, .my-stats-overview .stats-metric-grid article {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 112px; padding: 18px 20px !important;
+  background: radial-gradient(180px 120px at 100% 0%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 70%), linear-gradient(180deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%)), #17130f !important;
+  border: 1px solid color-mix(in srgb, var(--tone) 24%, rgb(255 255 255 / 8%)) !important; border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 18px 40px -24px rgb(0 0 0 / 80%) !important; transition: transform .25s var(--ease), border-color .25s, box-shadow .25s;
+}
+.my-stats .stats-metric-grid article::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 0 3px 3px 0; background: var(--tone); box-shadow: 0 0 14px var(--tone); }
+.my-stats .stats-metric-grid article::after { display: none !important; }
+.my-stats .stats-metric-grid article:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tone) 55%, transparent) !important; box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--tone) 45%, black), inset 0 1px 0 rgb(255 255 255 / 9%) !important; }
+.my-stats .stats-metric-grid article small { color: var(--muted) !important; font-size: 0.6875rem !important; font-weight: 700; letter-spacing: 0.1em; line-height: 1.35; text-transform: uppercase; }
+.my-stats .stats-metric-grid article strong { color: #fff !important; font-size: clamp(1.625rem, 2.2vw, 2.125rem) !important; font-weight: 800 !important; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* Wipe history table */
+.stats-table-wrap { background: rgb(255 255 255 / 3%) !important; border: 1px solid rgb(255 255 255 / 9%) !important; border-radius: 16px !important; overflow: auto; }
+.stats-table th { color: var(--muted) !important; background: rgb(255 255 255 / 4%) !important; font-size: 0.6875rem; letter-spacing: 0.1em; }
+.stats-table td, .stats-table tbody th { color: var(--ink) !important; border-color: rgb(255 255 255 / 7%) !important; background: transparent !important; }
+
+/* Clan block inside profile */
+.clan-panel, .clan-hero, .clan-member { background: rgb(255 255 255 / 4%) !important; border: 1px solid rgb(255 255 255 / 9%) !important; color: var(--ink) !important; border-radius: 16px !important; }
+.clan-role-pill, .clan-tag { background: rgb(249 115 22 / 14%) !important; color: #fdba74 !important; border: 1px solid rgb(249 115 22 / 30%) !important; }
+
+@media (max-width: 860px) {
+  .rustoria-profile-shell, .rustoria-page { border-radius: 18px !important; }
+  .stats-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .my-stats .stats-metric-grid article { min-height: 96px; padding: 14px !important; }
+  .stats-category-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px !important; }
+  .stats-category-tabs button { flex: 0 0 auto; }
+}
+@media (max-width: 380px) { .stats-metric-grid { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* ---- Profile: specificity boost over legacy light rules ---- */
+html body .rustoria-page { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+html body .public-player-profile-page .page-lead, html body .public-player-profile-page .page-heading p { color: var(--muted) !important; }
+html body .my-stats .stats-dashboard-heading h2, html body .my-stats-overview .stats-dashboard-heading h2 { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
+html body .my-stats .stats-section-title, html body .my-stats-overview .stats-section-title { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
+html body .my-stats .stats-category-tabs button, html body .my-stats-overview .stats-category-tabs button,
+html body .my-stats .stats-mode-tabs button, html body .my-stats-overview .stats-mode-tabs button {
+  background: rgb(255 255 255 / 5%) !important; color: var(--muted) !important; border: 1px solid rgb(255 255 255 / 10%) !important; box-shadow: none !important; -webkit-text-fill-color: currentColor;
+}
+html body .my-stats .stats-category-tabs button span, html body .my-stats-overview .stats-category-tabs button span { color: inherit !important; }
+html body .my-stats .stats-category-tabs button:hover, html body .my-stats .stats-mode-tabs button:hover { color: var(--ink) !important; background: rgb(255 255 255 / 9%) !important; }
+html body .my-stats .stats-category-tabs button.is-active, html body .my-stats-overview .stats-category-tabs button.is-active,
+html body .my-stats .stats-mode-tabs button.is-active, html body .my-stats-overview .stats-mode-tabs button.is-active {
+  background: var(--amber-grad) !important; color: #1c0f05 !important; border-color: transparent !important; box-shadow: 0 8px 24px -8px rgb(249 115 22 / 60%) !important;
+}
+html body .my-stats .stats-selected-server, html body .my-stats-overview .stats-selected-server {
+  background: linear-gradient(135deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 2%)) !important; border: 1px solid rgb(255 255 255 / 10%) !important; box-shadow: none !important;
+}
+html body .my-stats .stats-selected-server strong, html body .my-stats-overview .stats-selected-server strong { color: var(--ink) !important; }
+html body .my-stats .stats-selected-server span, html body .my-stats-overview .stats-selected-server span { color: var(--muted) !important; }
+html body .my-stats .stats-selected-server > span:last-child { color: #6ee7b7 !important; }
+html body .my-stats select, html body .my-stats-overview select { background: rgb(0 0 0 / 40%) !important; color: var(--ink) !important; border: 1px solid rgb(255 255 255 / 14%) !important; }
+html body .my-stats .stats-dashboard-filters label span { color: var(--muted) !important; }
+html body .my-stats .stats-metric-grid article, html body .my-stats-overview .stats-metric-grid article { border-left-width: 1px !important; border-image: none !important; }
+html body .my-stats .stats-metric-grid article small, html body .my-stats-overview .stats-metric-grid article small { color: var(--muted) !important; }
+html body .my-stats .stats-metric-grid article strong, html body .my-stats-overview .stats-metric-grid article strong { color: #fff !important; }
+html body .footer a, html body .footer-links a { color: #fdba74 !important; }
+html body .public-player-profile-page .page-account, html body .public-player-profile-page > .page-account { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body .public-player-profile-page .section-heading p, html body .public-player-profile-page .section-heading .page-lead, html body .page-section .section-heading p { color: var(--muted) !important; -webkit-text-fill-color: var(--muted) !important; }
+html body .my-stats select, html body .my-stats .stats-dashboard-filters select, html body .my-stats-overview .stats-dashboard-filters select { background-color: #1a1612 !important; background-image: none; color: var(--ink) !important; color-scheme: dark; -webkit-text-fill-color: var(--ink); }
+html body .my-stats .stats-metric-grid article { border-left-color: color-mix(in srgb, var(--tone) 24%, rgb(255 255 255 / 8%)) !important; }
+html body .my-stats .stats-metric-grid article::before { z-index: 1; }
+html body footer a, html body .footer a, html body [class*="footer"] a { color: #fdba74 !important; }
+html body .page-account > .rustoria-page, html body .page-account .rustoria-page { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+html body .my-stats .stats-metric-grid article, html body .my-stats-overview .stats-metric-grid article { box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 18px 40px -24px rgb(0 0 0 / 80%) !important; }
+html body .my-stats .stats-metric-grid article:hover { box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--tone) 45%, black), inset 0 1px 0 rgb(255 255 255 / 9%) !important; }
+html body .my-stats .stats-metric-grid article:nth-child(n), html body .my-stats-overview .stats-metric-grid article:nth-child(n) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 18px 40px -24px rgb(0 0 0 / 80%) !important; }
+html body .my-stats .stats-metric-grid article:nth-child(n):hover { box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--tone) 45%, black), inset 0 1px 0 rgb(255 255 255 / 9%) !important; }

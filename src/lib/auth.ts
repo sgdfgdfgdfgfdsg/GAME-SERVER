@@ -28,6 +28,10 @@ export type User = {
   getIdToken: (forceRefresh?: boolean) => Promise<string>;
 };
 type Listener = (user: User | null) => void;
+// ok: new tokens stored; invalid: Supabase rejected the refresh token (session really is gone);
+// error: network/5xx/rate-limit, so we know nothing and must NOT drop the stored session.
+type RefreshResult = "ok" | "invalid" | "error";
+const isRejected = (status: number) => status === 400 || status === 401 || status === 403;
 
 function encodeBase64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -56,21 +60,43 @@ class SupabaseSteamAuth {
   private session: SupabaseSession | null = null;
   private listeners = new Set<Listener>();
   private readyPromise: Promise<void>;
+  private refreshing: Promise<RefreshResult> | null = null;
 
   constructor() {
     this.readyPromise = this.initialize();
+    if (typeof window !== "undefined") {
+      // Keep tabs in sync: Supabase rotates refresh tokens, so a stale tab must adopt the newer session
+      // instead of refreshing with an already-used token (which would log the user out everywhere).
+      window.addEventListener("storage", (event) => {
+        if (event.key !== SESSION_KEY) return;
+        if (!event.newValue) { this.setSession(null, false); return; }
+        const next = this.readStored(event.newValue);
+        if (next) this.setSession(next, false);
+      });
+    }
+  }
+
+  private readStored(raw?: string | null): SupabaseSession | null {
+    try {
+      const stored = raw ?? localStorage.getItem(SESSION_KEY);
+      if (!stored) return null;
+      const session = JSON.parse(stored) as SupabaseSession;
+      return session.access_token && session.refresh_token ? session : null;
+    } catch {
+      return null;
+    }
   }
 
   private notify() {
     for (const listener of this.listeners) listener(this.currentUser);
   }
 
-  private setSession(session: SupabaseSession | null) {
+  private setSession(session: SupabaseSession | null, persist = true) {
     this.session = session;
     if (session) {
       const expiresIn = Number(session.expires_in) || 3600;
       session.expires_at = Number(session.expires_at) || Math.floor(Date.now() / 1000) + expiresIn;
-      try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch { /* storage may be unavailable */ }
+      if (persist) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch { /* storage may be unavailable */ } }
       const identity = readSteamIdentity(session.user);
       this.currentUser = identity ? {
         uid: "steam_" + identity.steamId64,
@@ -80,7 +106,7 @@ class SupabaseSteamAuth {
       } : null;
     } else {
       this.currentUser = null;
-      try { localStorage.removeItem(SESSION_KEY); } catch { /* storage may be unavailable */ }
+      if (persist) { try { localStorage.removeItem(SESSION_KEY); } catch { /* storage may be unavailable */ } }
     }
     this.notify();
   }
@@ -93,27 +119,43 @@ class SupabaseSteamAuth {
     return fetch(SUPABASE_URL + path, { ...init, headers, cache: "no-store" });
   }
 
-  private async refreshSession(): Promise<boolean> {
-    if (!this.session?.refresh_token) return false;
+  // Single-flight: concurrent callers share one refresh, so the rotating refresh token is never used twice.
+  private refreshSession(): Promise<RefreshResult> {
+    if (!this.refreshing) this.refreshing = this.doRefresh().finally(() => { this.refreshing = null; });
+    return this.refreshing;
+  }
+
+  private async doRefresh(): Promise<RefreshResult> {
+    if (!this.session?.refresh_token) return "invalid";
+    const used = this.session.refresh_token;
     try {
       const response = await this.request("/auth/v1/token?grant_type=refresh_token", {
         method: "POST",
-        body: JSON.stringify({ refresh_token: this.session.refresh_token }),
+        body: JSON.stringify({ refresh_token: used }),
       });
-      if (!response.ok) return false;
+      if (!response.ok) {
+        if (!isRejected(response.status)) return "error";
+        // Another tab may already have rotated the token: adopt its session instead of logging out.
+        const other = this.readStored();
+        if (other && other.refresh_token !== used) {
+          this.setSession(other, false);
+          return this.currentUser ? "ok" : "invalid";
+        }
+        return "invalid";
+      }
       const session = await response.json() as SupabaseSession;
-      if (!session.access_token || !session.refresh_token) return false;
+      if (!session.access_token || !session.refresh_token) return "error";
       if (!session.user) {
         const userResponse = await this.request("/auth/v1/user", {
           headers: { Authorization: "Bearer " + session.access_token },
         });
-        if (!userResponse.ok) return false;
+        if (!userResponse.ok) return isRejected(userResponse.status) ? "invalid" : "error";
         session.user = await userResponse.json() as SupabaseUser;
       }
       this.setSession(session);
-      return !!this.currentUser;
+      return this.currentUser ? "ok" : "invalid";
     } catch {
-      return false;
+      return "error";
     }
   }
 
@@ -158,14 +200,16 @@ class SupabaseSteamAuth {
       return;
     }
 
+    const session = this.readStored();
+    if (!session) return;
+    // Show the stored user immediately; only a definitive rejection from Supabase may end the session.
+    this.session = session;
+    const keepOffline = () => { if (readSteamIdentity(session.user)) this.setSession(session, false); };
     try {
-      const stored = localStorage.getItem(SESSION_KEY);
-      if (!stored) return;
-      const session = JSON.parse(stored) as SupabaseSession;
-      if (!session.access_token || !session.refresh_token) return;
-      this.session = session;
       if ((Number(session.expires_at) || 0) <= Math.floor(Date.now() / 1000) + 60) {
-        if (await this.refreshSession()) return;
+        const result = await this.refreshSession();
+        if (result === "ok") return;
+        if (result === "error") { keepOffline(); return; }
         this.setSession(null);
         return;
       }
@@ -173,7 +217,10 @@ class SupabaseSteamAuth {
         headers: { Authorization: "Bearer " + session.access_token },
       });
       if (!response.ok) {
-        if (await this.refreshSession()) return;
+        if (!isRejected(response.status)) { keepOffline(); return; }
+        const result = await this.refreshSession();
+        if (result === "ok") return;
+        if (result === "error") { keepOffline(); return; }
         this.setSession(null);
         return;
       }
@@ -184,7 +231,7 @@ class SupabaseSteamAuth {
       }
       this.setSession(session);
     } catch {
-      this.setSession(null);
+      keepOffline();
     }
   }
 
@@ -199,10 +246,12 @@ class SupabaseSteamAuth {
     if (!this.session?.access_token) throw new Error("unauthorized");
     const expiresAt = Number(this.session.expires_at) || 0;
     if (forceRefresh || expiresAt <= Math.floor(Date.now() / 1000) + 60) {
-      if (!await this.refreshSession()) {
+      const result = await this.refreshSession();
+      if (result === "invalid") {
         this.setSession(null);
         throw new Error("unauthorized");
       }
+      if (result === "error" && (forceRefresh || expiresAt <= Math.floor(Date.now() / 1000))) throw new Error("network_unavailable");
     }
     if (!this.session?.access_token || !this.currentUser) throw new Error("unauthorized");
     return this.session.access_token;

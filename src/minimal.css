@@ -530,3 +530,10 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 .server-overview-details { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important; }
 @media (max-width: 1024px) { .server-overview-details { grid-template-columns: minmax(0, 1fr) !important; } }
 @media (max-width: 380px) { .server-card, .page-panel, .store-product-card, .home-overview-layout > *, .account-panel, .store-checkout { padding: 14px !important; } .server-overview-details, .facts, .server-overview-toolbar { padding-inline: 0 !important; margin-inline: 0 !important; width: 100%; } }
+
+/* Hero heading: calmer size */
+.hero h1 { font-size: clamp(1.875rem, 3.4vw, 3.5rem) !important; line-height: 1.1 !important; letter-spacing: -0.03em !important; }
+@media (min-width: 1600px) { .hero h1 { font-size: clamp(3rem, 2.6vw, 3.75rem) !important; } }
+@media (max-width: 600px) { .hero h1 { font-size: clamp(1.75rem, 8vw, 2.25rem) !important; } }
+@media (max-width: 380px) { .hero h1 { font-size: 1.625rem !important; } }
+.hero-copy > p:not(.eyebrow) { font-size: clamp(1rem, 1.1vw, 1.125rem) !important; }

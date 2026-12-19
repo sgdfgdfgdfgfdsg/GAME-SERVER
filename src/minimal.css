@@ -4,19 +4,19 @@
   It re-themes the legacy tokens first so every older rule that still reads them follows the new palette.
 */
 :root {
-  --black: #0b0a09;
-  --stone: #0b0a09;
-  --slab: #141211;
-  --panel: #141211;
-  --line: #2a2623;
+  --black: #1a1612;
+  --stone: #1a1612;
+  --slab: #26201b;
+  --panel: #26201b;
+  --line: #3f372f;
   --silver: #f5f1ec;
-  --muted: #a39a91;
+  --muted: #bdb3a9;
   --red: #f97316;
   --red-bright: #f97316;
   --ink: #f5f1ec;
-  --ink-2: #d6cfc7;
-  --soft: #1a1715;
-  --line-strong: #3b3531;
+  --ink-2: #e2dbd3;
+  --soft: #2e2722;
+  --line-strong: #554b42;
   --accent: #f97316;
   --accent-hover: #fb923c;
   --accent-soft: rgb(249 115 22 / 14%);
@@ -29,8 +29,8 @@
   color: var(--ink);
   background: var(--stone);
   color-scheme: dark;
-  --surface: #141211;
-  --surface-2: #1a1715;
+  --surface: #26201b;
+  --surface-2: #2e2722;
 }
 html { background: var(--stone); scroll-padding-top: 88px; }
 body, .app-shell { background: var(--stone) !important; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.65; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
@@ -63,7 +63,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 6p
 /* ---- Header ---- */
 .header {
   position: sticky; top: 0; z-index: 30; min-height: 64px; padding: 0 var(--gutter) !important; gap: 28px;
-  background: rgb(11 10 9 / 72%) !important; backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line) !important; box-shadow: none !important; color: var(--ink);
+  background: rgb(26 22 18 / 72%) !important; backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line) !important; box-shadow: none !important; color: var(--ink);
 }
 .logo img { width: 44px !important; height: 44px !important; border-radius: 10px; }
 .main-nav { gap: 4px; justify-content: flex-start; }
@@ -264,12 +264,12 @@ main, #main-content { background: transparent !important; }
    Premium layer: dark, warm, glass surfaces, amber light.
    ===================================================================== */
 :root { --amber-grad: linear-gradient(135deg, #fdba74 0%, #f97316 52%, #ea580c 100%); --glow: 0 0 0 1px rgb(249 115 22 / 25%), 0 12px 40px -8px rgb(249 115 22 / 35%); --ease: cubic-bezier(.2,.7,.2,1); }
-html { background: #0b0a09; }
+html { background: #1a1612; }
 body, .app-shell {
   background:
-    radial-gradient(900px 480px at 12% -8%, rgb(249 115 22 / 13%), transparent 62%),
+    radial-gradient(1100px 620px at 12% -8%, rgb(249 115 22 / 18%), transparent 62%), radial-gradient(900px 500px at 50% 110%, rgb(255 200 150 / 7%), transparent 60%),
     radial-gradient(700px 420px at 92% 4%, rgb(234 88 12 / 9%), transparent 60%),
-    #0b0a09 !important;
+    #1a1612 !important;
   background-attachment: fixed;
 }
 ::selection { background: #f97316; color: #1c0f05; }
@@ -285,7 +285,7 @@ p { color: var(--muted); }
 /* Header: floating glass */
 .header { border-bottom: 1px solid rgb(255 255 255 / 6%) !important; backdrop-filter: saturate(1.6) blur(20px); }
 .main-nav a:hover, .nav-group summary:hover, .nav-group[open] summary { background: rgb(255 255 255 / 6%); }
-.nav-group > div { backdrop-filter: blur(20px); background: rgb(20 18 17 / 92%) !important; border-color: rgb(255 255 255 / 10%) !important; }
+.nav-group > div { backdrop-filter: blur(20px); background: rgb(38 32 27 / 92%) !important; border-color: rgb(255 255 255 / 10%) !important; }
 .nav-group > div a:hover { background: rgb(249 115 22 / 12%); color: #fdba74 !important; }
 .steam-button, a.steam-button { background: var(--ink) !important; border-color: var(--ink) !important; color: #120b05 !important; }
 .steam-button:hover { background: #fff !important; box-shadow: 0 0 24px rgb(255 255 255 / 25%); }
@@ -312,7 +312,7 @@ p { color: var(--muted); }
   font-size: clamp(2.75rem, 7vw, 5.5rem) !important; line-height: 1.02 !important; letter-spacing: -0.045em !important;
   background: linear-gradient(180deg, #fff 30%, #d9cfc4 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent !important;
 }
-.hero-copy > p:not(.eyebrow) { color: #b9afa5 !important; font-size: clamp(1.0625rem, 1.5vw, 1.3125rem) !important; max-width: 600px; }
+.hero-copy > p:not(.eyebrow) { color: #cfc5bb !important; font-size: clamp(1.0625rem, 1.5vw, 1.3125rem) !important; max-width: 600px; }
 .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; padding: 0; list-style: none; }
 .hero-meta li { display: flex; flex-direction: column; gap: 2px; min-width: 120px; padding: 14px 18px; border: 1px solid rgb(255 255 255 / 8%); border-radius: 14px; background: linear-gradient(180deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 1.5%)); backdrop-filter: blur(10px); }
 .hero-meta strong { font-size: 1.25rem; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
@@ -322,7 +322,7 @@ p { color: var(--muted); }
 .server-card, .page-panel, .clan-panel, .vip-success-card, .server-overview, .account-panel, .store-product-card, .store-detail-card, .store-checkout, .store-promo,
 .server-list li, .stats-table-wrap, .rules-grid > *, .faq-section details, .legal, .giveaway-feature, .giveaway-entry, .home-overview-layout > *,
 .upcoming-wipes li, .store-vip-chat-highlight, .contact-details {
-  background: linear-gradient(180deg, rgb(255 255 255 / 5%) 0%, rgb(255 255 255 / 1.5%) 100%), var(--surface) !important;
+  background: linear-gradient(180deg, rgb(255 255 255 / 7%) 0%, rgb(255 255 255 / 2.5%) 100%), var(--surface) !important;
   border: 1px solid rgb(255 255 255 / 8%) !important; border-radius: 20px !important; box-shadow: 0 24px 60px -30px rgb(0 0 0 / 80%), inset 0 1px 0 rgb(255 255 255 / 6%) !important;
   transition: transform .3s var(--ease), border-color .3s, box-shadow .3s;
 }
@@ -365,7 +365,7 @@ tr:hover td { background: rgb(255 255 255 / 3%); }
 
 /* Footer, cookie, widgets */
 .footer { border-top-color: rgb(255 255 255 / 7%); }
-.cookie-consent, .cookie-settings, .site-toast { background: rgb(20 18 17 / 92%) !important; backdrop-filter: blur(20px); border: 1px solid rgb(255 255 255 / 12%) !important; }
+.cookie-consent, .cookie-settings, .site-toast { background: rgb(38 32 27 / 92%) !important; backdrop-filter: blur(20px); border: 1px solid rgb(255 255 255 / 12%) !important; }
 .cookie-button-quiet { background: transparent !important; border-color: transparent !important; color: var(--muted) !important; }
 [class*="support-chat-panel"], [class*="support-chat-window"] { background: var(--surface) !important; color: var(--ink) !important; border: 1px solid rgb(255 255 255 / 12%) !important; border-radius: 20px !important; }
 img { color: var(--muted); }
@@ -460,7 +460,7 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 /* Large phones / small tablets */
 @media (max-width: 860px) {
   .header { gap: 12px; padding-block: 8px; }
-  .main-nav { max-height: calc(100dvh - 72px); overflow-y: auto; background: rgb(20 18 17 / 97%) !important; backdrop-filter: blur(20px); }
+  .main-nav { max-height: calc(100dvh - 72px); overflow-y: auto; background: rgb(38 32 27 / 97%) !important; backdrop-filter: blur(20px); }
   .main-nav a, .nav-group summary { min-height: 46px; display: flex; align-items: center; }
   .nav-group > div { position: static !important; box-shadow: none !important; border: 0 !important; background: transparent !important; padding-left: 12px; }
   .content-section, .account-band { padding-block: clamp(32px, 8vw, 56px) !important; }
@@ -544,7 +544,7 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 .public-player-profile-page .page-heading h1, .public-player-profile-page h1 { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
 .public-player-profile-page .page-lead, .public-player-profile-page .page-heading p { color: var(--muted) !important; }
 .page-account > .rustoria-page, .page-account .rustoria-page, .rustoria-page, .rustoria-profile-shell {
-  background: linear-gradient(160deg, #1d1814 0%, #15110e 45%, #241509 100%) !important;
+  background: linear-gradient(160deg, #31281f 0%, #241d17 45%, #3b2412 100%) !important;
   border: 1px solid rgb(255 255 255 / 9%) !important; border-radius: 24px !important; color: var(--ink) !important;
   box-shadow: 0 40px 100px -40px rgb(0 0 0 / 90%), 0 0 0 1px rgb(249 115 22 / 6%), inset 0 1px 0 rgb(255 255 255 / 7%) !important;
   padding: clamp(14px, 2.2vw, 28px) !important;
@@ -553,11 +553,11 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 .rustoria-page :is(p, small, span, li, label, dt, dd, em) { color: var(--muted); }
 .rustoria-page :is(span, small)[class*="eyebrow"], .rustoria-eyebrow, .rustoria-section-head small, .stats-dashboard-heading small { color: #fdba74 !important; letter-spacing: 0.14em; }
 .rustoria-profile-card {
-  position: relative; overflow: hidden; background: radial-gradient(600px 260px at 100% 0%, rgb(249 115 22 / 20%), transparent 70%), linear-gradient(135deg, #2a1f17, #1a1411) !important;
+  position: relative; overflow: hidden; background: radial-gradient(600px 260px at 100% 0%, rgb(249 115 22 / 20%), transparent 70%), linear-gradient(135deg, #40301f, #2a2119) !important;
   border: 1px solid rgb(249 115 22 / 22%) !important; border-radius: 20px !important; box-shadow: none !important;
 }
 .rustoria-profile-card :is(.rustoria-profile-title, h1, h2) { font-size: clamp(1.5rem, 2.6vw, 2.25rem); letter-spacing: -0.03em; }
-.rustoria-avatar { box-shadow: 0 0 0 3px #15110e, 0 0 0 5px rgb(249 115 22 / 55%), 0 12px 32px -6px rgb(249 115 22 / 45%) !important; }
+.rustoria-avatar { box-shadow: 0 0 0 3px #241d17, 0 0 0 5px rgb(249 115 22 / 55%), 0 12px 32px -6px rgb(249 115 22 / 45%) !important; }
 .rustoria-account-actions, .rustoria-profile-card [class*="actions"] { background: rgb(0 0 0 / 28%) !important; border: 1px solid rgb(255 255 255 / 8%) !important; border-radius: 16px !important; }
 .rustoria-account-actions span, .rustoria-private-pill, .rustoria-profile-card [class*="pill"] { background: rgb(52 211 153 / 14%) !important; color: #6ee7b7 !important; border: 1px solid rgb(52 211 153 / 28%) !important; }
 .rustoria-discord-button, .rustoria-join-discord { background: rgb(255 255 255 / 7%) !important; color: var(--ink) !important; border: 1px solid rgb(255 255 255 / 16%) !important; }
@@ -599,7 +599,7 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 .stats-metric-grid.tone-green { --tone: #4ade80; } .stats-metric-grid.tone-cyan { --tone: #22d3ee; } .stats-metric-grid.tone-lime { --tone: #a3e635; } .stats-metric-grid.tone-slate { --tone: #94a3b8; }
 .my-stats .stats-metric-grid article, .my-stats-overview .stats-metric-grid article {
   position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 112px; padding: 18px 20px !important;
-  background: radial-gradient(180px 120px at 100% 0%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 70%), linear-gradient(180deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%)), #17130f !important;
+  background: radial-gradient(180px 120px at 100% 0%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 70%), linear-gradient(180deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%)), #2a231d !important;
   border: 1px solid color-mix(in srgb, var(--tone) 24%, rgb(255 255 255 / 8%)) !important; border-radius: 18px !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 18px 40px -24px rgb(0 0 0 / 80%) !important; transition: transform .25s var(--ease), border-color .25s, box-shadow .25s;
 }
@@ -672,8 +672,8 @@ html body .my-stats .stats-metric-grid article:nth-child(n):hover { box-shadow: 
 html { scroll-behavior: smooth; }
 * { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid #fb923c !important; outline-offset: 3px !important; border-radius: 8px; }
-::-webkit-scrollbar { width: 11px; height: 11px; } ::-webkit-scrollbar-track { background: #0b0a09; }
-::-webkit-scrollbar-thumb { background: #2e2824; border-radius: 99px; border: 3px solid #0b0a09; } ::-webkit-scrollbar-thumb:hover { background: #f97316; }
+::-webkit-scrollbar { width: 11px; height: 11px; } ::-webkit-scrollbar-track { background: #1a1612; }
+::-webkit-scrollbar-thumb { background: #2e2824; border-radius: 99px; border: 3px solid #1a1612; } ::-webkit-scrollbar-thumb:hover { background: #f97316; }
 body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .035; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* Buttons: light sweep, lift, press */
@@ -750,3 +750,10 @@ input:focus, select:focus, textarea:focus { border-color: #f97316 !important; bo
 @keyframes rl-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-60px, 40px) scale(1.15); } }
 @media (hover: none) { .btn:hover:not(:disabled), .steam-button:hover, .hero-meta li:hover, .wipe-days > *:hover, .faq-section details:hover { transform: none; } .server-card::after, .page-panel::after { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rl-reveal { opacity: 1; transform: none; } .hero::before, .eyebrow::before, [class*="support-chat-launcher"] { animation: none !important; } }
+
+/* Lighter overall tone */
+html, body { background-color: #1a1612; }
+.rustoria-profile-shell, .stats-selected-server, .stats-table-wrap { background-color: transparent; }
+::-webkit-scrollbar-track { background: #1a1612; } ::-webkit-scrollbar-thumb { background: #4a4038; border-color: #1a1612; }
+.btn-ghost, .btn-steam { background: rgb(255 255 255 / 8%) !important; border-color: rgb(255 255 255 / 20%) !important; }
+.header { background: rgb(30 25 21 / 78%) !important; }

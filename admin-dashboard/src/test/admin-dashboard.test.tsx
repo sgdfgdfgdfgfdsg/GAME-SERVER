@@ -62,9 +62,9 @@ describe('Admin dashboard role navigation', () => {
       expect(screen.queryByText('История вайпов')).not.toBeInTheDocument()
       expect(screen.queryByText('VIP')).not.toBeInTheDocument()
       // The admin role is separate: no pages/sections, SEO/settings or Rust server section.
-      for (const label of ['Страницы и секции', 'Настройки и SEO', 'Сервер Rust']) expect(screen.queryByText(label)).not.toBeInTheDocument()
+      for (const label of ['CMS / Контент сайта', 'Настройки и SEO', 'Сервер Rust']) expect(screen.queryByText(label)).not.toBeInTheDocument()
     }
-    if (role === 'owner') for (const label of ['Страницы и секции', 'Настройки и SEO']) expect(screen.getByText(label)).toBeInTheDocument()
+    if (role === 'owner') for (const label of ['CMS / Контент сайта', 'Настройки и SEO']) expect(screen.getByText(label)).toBeInTheDocument()
   })
 
   it.each(['owner', 'admin', 'moderator'] as const)('opens and closes the mobile navigation for %s', async role => {

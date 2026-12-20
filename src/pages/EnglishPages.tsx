@@ -205,22 +205,23 @@ export function StorePageEn() {
  const vipDurationDays = vipSaleActive ? 14 : 10;
  return <section className="content-section page-section page-store">
   {title("Store","Services for Rusty.Lub and its community.")}
-  <div className="store-layout">
-   <a className="server-card store-product-card store-product-link store-vip-product" href="/en/store/vip">
-    <div className="store-product-link-main">
-     <div className="store-product-heading"><div><span className="store-product-eyebrow">RUSTY.LUB · SERVER ACCESS</span><h2>VIP Queue Pass</h2></div><span className="store-product-period">{vipDurationDays} days</span></div>
-     <p className="store-product-description">Priority in the Rusty.Lub queue when the server is full. {vipDurationDays} days of access with no auto-renewal.</p>
-    </div>
-    <div className="store-product-link-action"><span className="store-price-row store-product-link-prices">{vipSaleActive && <span className="store-price-old"><s>{VIP_PRICE_RUB}<small> ₽</small></s></span>}<span className="store-price-current">{vipSaleActive ? VIP_SALE_PRICE_RUB : VIP_PRICE_RUB}<small> ₽</small></span></span><span className="btn btn-red">Buy</span></div>
+  <div className="shop-grid">
+   <a className="shop-card shop-vip" href="/en/store/vip">
+    <div className="shop-card-top"><span className="shop-eyebrow">VIP · SERVER ACCESS</span><span className="shop-period">{vipDurationDays} days</span></div>
+    <h2>VIP Queue Pass</h2>
+    <p className="shop-desc">Priority in the Rusty.Lub queue when the server is full.</p>
+    <ul className="shop-perks"><li>Skip the queue at peak hours</li><li>No auto-renewal, no subscription</li><li>No in-game advantages</li></ul>
+    <div className="shop-buy"><div className="shop-price">{vipSaleActive && <s className="shop-price-old">{VIP_PRICE_RUB} ₽</s>}<b>{vipSaleActive ? VIP_SALE_PRICE_RUB : VIP_PRICE_RUB}<small> ₽</small></b></div><span className="btn btn-red">Buy</span></div>
    </a>
-   <a className="server-card store-product-card store-product-link store-discord-product" href="/en/store/discord-boosts">
-    <div className="store-product-link-main">
-     <div className="store-product-heading"><div><span className="store-product-eyebrow">RUSTY.LUB · COMMUNITY</span><h2>Discord Boosts</h2></div><span className="store-product-period">1 month</span></div>
-     <p className="store-product-description">Support the Discord community with boosts. Choose the amount and confirm the correct server before payment.</p>
-    </div>
-    <div className="store-product-link-action"><span className="store-product-period">From 2 boosts</span><span className="btn btn-red">Choose</span></div>
+   <a className="shop-card shop-discord" href="/en/store/discord-boosts">
+    <div className="shop-card-top"><span className="shop-eyebrow">DISCORD · COMMUNITY</span><span className="shop-period">1 month</span></div>
+    <h2>Discord Boosts</h2>
+    <p className="shop-desc">Support the Discord community with boosts and help unlock new server levels.</p>
+    <ul className="shop-perks"><li>Choose from 2 boosts</li><li>Confirm the server before payment</li><li>One-step checkout</li><li>Supports the Rusty.Lub community</li></ul>
+    <div className="shop-buy"><div className="shop-price"><span className="shop-from">from</span><b>2<small> boosts</small></b></div><span className="btn btn-red">Choose</span></div>
    </a>
   </div>
+  <div className="shop-info"><h3>How it works</h3><div className="shop-steps"><div className="shop-step"><span>1</span><div><strong>Pick a product</strong><p>Open the card and review the terms.</p></div></div><div className="shop-step"><span>2</span><div><strong>Sign in with Steam</strong><p>Your purchase is linked to your account.</p></div></div><div className="shop-step"><span>3</span><div><strong>Pay and play</strong><p>The service activates automatically.</p></div></div></div><a className="text-link" href="/en/terms">Purchase and refund terms</a></div>
  </section>;
 }
 export function StoreVipPageEn() {

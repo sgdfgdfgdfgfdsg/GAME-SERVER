@@ -253,37 +253,23 @@ export function StorePage() {
  const vipDurationDays = vipSaleActive ? 14 : 10;
  return <section className="content-section page-section page-store">
   <PageTitle title={"Магазин"} subtitle="Услуги Rusty.Lub и сообщества." />
-  <div className="store-layout">
-   <a className="server-card store-product-card store-product-link store-vip-product" href="/store/vip">
-    <div className="store-product-link-main">
-     <div className="store-product-heading">
-      <div className="store-product-title-group">
-       <span className="store-product-icon store-vip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 8l4.2 3.2L12 4l4.8 7.2L21 8l-2 11H5L3 8z" /><path d="M5 21h14" /></svg></span>
-       <div><span className="store-product-eyebrow">RUSTY.LUB · SERVER ACCESS</span><h2>VIP Queue Pass</h2></div>
-      </div>
-      <span className="store-product-period">{vipDurationDays} дней</span>
-     </div>
-     <p className="store-product-description">Приоритетный вход в очередь Rusty.Lub, когда сервер заполнен. {vipDurationDays} дней доступа без автопродления.</p>
-    </div>
-    <div className="store-product-link-action">
-     <span className="store-price-row store-product-link-prices">{vipSaleActive && <span className="store-price-old"><s>{VIP_PRICE_RUB}<small> ₽</small></s></span>}<span className="store-price-current">{vipSaleActive ? VIP_SALE_PRICE_RUB : VIP_PRICE_RUB}<small> ₽</small></span></span>
-     <span className="btn btn-red">Купить</span>
-    </div>
+  <div className="shop-grid">
+   <a className="shop-card shop-vip" href="/store/vip">
+    <div className="shop-card-top"><span className="shop-eyebrow">VIP · ДОСТУП К СЕРВЕРУ</span><span className="shop-period">{vipDurationDays} дней</span></div>
+    <h2>VIP Queue Pass</h2>
+    <p className="shop-desc">Приоритетный вход в очередь Rusty.Lub, когда сервер заполнен.</p>
+    <ul className="shop-perks"><li>Вход вне очереди в часы пик</li><li>Жёлтый ник в игровом чате</li><li>Без автопродления, без подписок</li><li>Не даёт игровых преимуществ</li></ul>
+    <div className="shop-buy"><div className="shop-price">{vipSaleActive && <s className="shop-price-old">{VIP_PRICE_RUB} ₽</s>}<b>{vipSaleActive ? VIP_SALE_PRICE_RUB : VIP_PRICE_RUB}<small> ₽</small></b></div><span className="btn btn-red">Купить</span></div>
    </a>
-   <a className="server-card store-product-card store-product-link store-discord-product" href="/store/discord-boosts">
-    <div className="store-product-link-main">
-     <div className="store-product-heading">
-      <div className="store-product-title-group"><div><span className="store-product-eyebrow">RUSTY.LUB · COMMUNITY</span><h2>Discord Boosts</h2></div></div>
-      <span className="store-product-period">1 месяц</span>
-     </div>
-     <p className="store-product-description">Поддержи Discord-сообщество бустами. Выбери количество и подтверди нужный сервер перед оплатой.</p>
-    </div>
-    <div className="store-product-link-action">
-     <span className="store-product-period">От 2 бустов</span>
-     <span className="btn btn-red">Выбрать</span>
-    </div>
+   <a className="shop-card shop-discord" href="/store/discord-boosts">
+    <div className="shop-card-top"><span className="shop-eyebrow">DISCORD · СООБЩЕСТВО</span><span className="shop-period">1 месяц</span></div>
+    <h2>Discord Boosts</h2>
+    <p className="shop-desc">Поддержи Discord-сообщество бустами и помоги открыть новые уровни сервера.</p>
+    <ul className="shop-perks"><li>Выбери количество от 2 бустов</li><li>Подтверждение сервера перед оплатой</li><li>Оплата в один шаг</li><li>Поддержка сообщества Rusty.Lub</li></ul>
+    <div className="shop-buy"><div className="shop-price"><span className="shop-from">от</span><b>2<small> буста</small></b></div><span className="btn btn-red">Выбрать</span></div>
    </a>
   </div>
+  <div className="shop-info"><h3>Как это работает</h3><div className="shop-steps"><div className="shop-step"><span>1</span><div><strong>Выбери товар</strong><p>Открой карточку и проверь условия.</p></div></div><div className="shop-step"><span>2</span><div><strong>Войди через Steam</strong><p>Покупка привязывается к твоему аккаунту.</p></div></div><div className="shop-step"><span>3</span><div><strong>Оплати и играй</strong><p>Услуга активируется автоматически.</p></div></div></div><a className="text-link" href="/terms">Условия покупки и возврата</a></div>
  </section>;
 }
 export function StoreVipPage() {

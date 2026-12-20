@@ -1625,7 +1625,8 @@ export function registerAdminRoutes({
   const mediaPublicUrl = (path) => storageUrl("object/public/" + MEDIA_BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"));
   const mediaStorageRequest = async (path, init) => {
     let response;
-    try { response = await storageFetch(storageUrl(path), { ...init, signal: AbortSignal.timeout(15000) }); }
+    const { timeoutMs = 15000, ...requestInit } = init || {};
+    try { response = await storageFetch(storageUrl(path), { ...requestInit, signal: AbortSignal.timeout(timeoutMs) }); }
     catch {
       const error = new Error("media_storage_unavailable");
       error.code = "MEDIA_STORAGE_ERROR";
@@ -1685,6 +1686,7 @@ export function registerAdminRoutes({
           method: "POST",
           headers: storageHeaders({ "Content-Type": contentType, "Cache-Control": "31536000", "x-upsert": "false" }),
           body: bytes,
+          timeoutMs: 60000,
         });
         const media = { path, name: path.split("/")[1], url: mediaPublicUrl(path), contentType, size: bytes.length, createdAt: new Date().toISOString() };
         await auditSite(context, siteId, "media_upload", media.name, { contentType, size: bytes.length });

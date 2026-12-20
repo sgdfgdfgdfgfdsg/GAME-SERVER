@@ -440,3 +440,38 @@ html body .store-discord-product .btn:hover { background: var(--gh-accent-hover)
     padding: 0 3px;
   }
 }
+
+
+/* Mobile CTA correction: stack compact text links under the server disclosure, left aligned. */
+@media (max-width: 560px) {
+  main .gh > .gh-hero .gh-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 2px;
+    width: fit-content;
+    margin: 4px 0 0;
+  }
+  main .gh > .gh-hero .gh-cta .gh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 27px;
+    height: 27px;
+    font-size: 0.8rem;
+    line-height: 1;
+    padding: 0 2px;
+    margin: 0;
+  }
+  main .gh > .gh-hero .gh-cta .gh-btn-primary {
+    min-width: 0;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: var(--gh-text) !important;
+  }
+  main .gh > .gh-hero .gh-cta .gh-btn-ghost {
+    margin-top: 5px;
+  }
+}

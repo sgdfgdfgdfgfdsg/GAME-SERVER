@@ -102,6 +102,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const cmsPageExists = ((publicConfig?.pages || []) as { slug?: string }[]).some((page) => page.slug === cmsPageSlug);
   const publicConfigLoaded = publicConfig !== null;
   const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || cmsPageExists;
+  const visitStatusReady = isKnownPublicPath || publicConfigLoaded;
   const nav = isEnglish ? enNav : ruNav;
   const localize = (route: string) => isEnglish
     ? (route === "/" ? "/en" : "/en" + route)
@@ -164,7 +165,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
     return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", close); };
   }, []);
   useEffect(() => {
-    if (analyticsConsent !== true || (!publicConfigLoaded && !isKnownPublicPath)) return;
+    if (analyticsConsent !== true || !visitStatusReady) return;
     let visitorSessionId = "";
     try {
       visitorSessionId = sessionStorage.getItem("rl-visitor-session") || "";
@@ -191,7 +192,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
       }).catch(() => {});
     };
     void sendVisit();
-  }, [path, signedIn, analyticsConsent, isKnownPublicPath, publicConfigLoaded]);
+  }, [path, signedIn, analyticsConsent, isKnownPublicPath, visitStatusReady]);
 
   useEffect(() => {
     type MetrikaFunction = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };

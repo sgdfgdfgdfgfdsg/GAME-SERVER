@@ -475,3 +475,30 @@ html body .store-discord-product .btn:hover { background: var(--gh-accent-hover)
     margin-top: 5px;
   }
 }
+
+
+/* Force the mobile action links to share the same left edge as “О сервере”. */
+@media (max-width: 560px) {
+  main .gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    margin: 4px 0 0 !important;
+    gap: 2px !important;
+  }
+  main .gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta > .gh-btn {
+    align-self: flex-start !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+  main .gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta > .gh-btn-ghost {
+    margin-top: 5px !important;
+  }
+}

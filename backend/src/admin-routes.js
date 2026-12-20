@@ -196,7 +196,7 @@ export function registerAdminRoutes({
       const punishmentMatch = /\/cms\/rust\/(?:players|bans)\/(\d{17})\/(kick|ban|mute|unmute|unban)$/.exec(req.path);
       if (punishmentMatch) recordUserEvent({ steamId64: punishmentMatch[1], personaName: cleanText(req.body?.nickname, 64) || "Steam Player", status: "error", action: "server_punishment", message: "Не удалось выполнить наказание на сервере.", details: error?.message || punishmentMatch[2] });
       console.error("Admin request failed:", req.method, req.path, error?.message || "unknown error");
-      if (error?.code === "MEDIA_STORAGE_ERROR") return res.status(error.statusCode || 502).json({ error: "media_storage_request_failed", storageStatus: error.storageStatus });
+      if (error?.code === "MEDIA_STORAGE_ERROR") return res.status(error.statusCode || 502).json({ error: error.storageUnavailable ? "media_storage_unavailable" : "media_storage_request_failed", ...(error.storageStatus ? { storageStatus: error.storageStatus } : {}) });
       if (error?.statusCode === 503) return res.status(503).json({ error: "supabase_commerce_unavailable" });
       if (isQuotaError(error)) {
         const cached = req.method === "GET" ? stateStore.get(stateCacheKey) : null;
@@ -1620,7 +1620,15 @@ export function registerAdminRoutes({
   };
   const mediaPublicUrl = (path) => storageUrl("object/public/" + MEDIA_BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"));
   const mediaStorageRequest = async (path, init) => {
-    const response = await storageFetch(storageUrl(path), { ...init, signal: AbortSignal.timeout(15000) });
+    let response;
+    try { response = await storageFetch(storageUrl(path), { ...init, signal: AbortSignal.timeout(15000) }); }
+    catch {
+      const error = new Error("media_storage_unavailable");
+      error.code = "MEDIA_STORAGE_ERROR";
+      error.statusCode = 503;
+      error.storageUnavailable = true;
+      throw error;
+    }
     if (!response.ok) throw await storageError(response);
     return response;
   };

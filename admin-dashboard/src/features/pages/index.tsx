@@ -132,8 +132,8 @@ function MediaLibraryModal({ onClose, onSelect }: { onClose: () => void; onSelec
   useEffect(() => { void loadMedia() }, [loadMedia])
   async function uploadFile(file?: File) {
     if (!file) return
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) { setError('Поддерживаются только JPEG, PNG, WebP и GIF.'); return }
-    if (file.size < 1 || file.size > 10 * 1024 * 1024) { setError('Размер файла должен быть от 1 байта до 10 МБ.'); return }
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) { setError('Поддерживаются только JPEG, PNG, WebP и GIF.'); if (fileRef.current) fileRef.current.value = ''; return }
+    if (file.size < 1 || file.size > 10 * 1024 * 1024) { setError('Размер файла должен быть от 1 байта до 10 МБ.'); if (fileRef.current) fileRef.current.value = ''; return }
     setUploading(true); setError('')
     try { await apiUpload<{ media: MediaItem }>('/cms/media', file); await loadMedia() }
     catch (e) { setError(mediaErrorMessage(e)) }

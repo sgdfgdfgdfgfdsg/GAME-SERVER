@@ -347,3 +347,39 @@ html body main .page-store .store-product-period { display: inline-block; paddin
 html body main .page-store .store-product-heading { flex-wrap: wrap; }
 html body main .page-store .store-product-link-action > :first-child { text-align: left; margin: 0; }
 html body main .page-store .store-price-current { opacity: 1 !important; filter: none !important; }
+
+/* ===== Mobile adaptation ===== */
+@media (max-width: 860px) {
+  html body main .gh-server { grid-template-columns: minmax(0, 1fr) !important; }
+  html body main .gh-server > * { min-width: 0; }
+  html body main .gh-server-top { flex-wrap: wrap; }
+  html body main .gh-server-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 14px 16px; }
+  html body main .gh-server-facts > div:last-child, html body main .gh-server-facts .countdown { grid-column: 1 / -1; }
+  html body main .gh-server-facts .countdown { flex-wrap: wrap; }
+  html body main .gh-server p, html body main .gh-server h3 { overflow-wrap: anywhere; }
+  html body main .gh-server-actions > * { flex: 1 1 140px; justify-content: center; }
+}
+@media (max-width: 640px) {
+  :root { --pg-pad: 16px; --pg-gap: 14px; }
+  html body main .page-section { padding-block: 28px !important; }
+  html body main .page-store .store-layout { grid-template-columns: minmax(0, 1fr); }
+  html body main .page-store .store-product-card { min-height: 0; padding: 22px !important; gap: 20px; }
+  html body main .page-store .store-product-link-action { flex-direction: column; align-items: stretch; }
+  html body main .page-store .store-product-link-action .btn { width: 100%; }
+  html body main .rustoria-profile-main { flex-direction: column; align-items: flex-start; }
+  html body main .rustoria-privacy { min-width: 0; }
+  html body main .rustoria-account-actions { flex-wrap: wrap; }
+  html body main .rustoria-join-discord { text-align: left; }
+  html body main .rustoria-tabs { display: grid !important; grid-template-columns: 1fr 1fr; }
+  html body main .rustoria-content { padding: 16px !important; }
+  html body main .rustoria-page .stats-metric-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  html body main .rustoria-status-strip { grid-template-columns: minmax(0, 1fr); }
+  html body main .clan-tabs { overflow-x: auto; }
+  html body main .clan-tabs button { flex: 0 0 auto; padding-inline: 16px; }
+  html body main .clans-page .clan-hero { grid-template-columns: minmax(0, 1fr); }
+  html body main .clan-invite-row, html body main .clan-request-row, html body main .clan-member { flex-wrap: wrap; }
+  html body main table { display: block; overflow-x: auto; }
+}
+@media (max-width: 860px) {
+  html body main .gh-server-actions > :not(.btn-red):not(a:first-child) { flex: 1 1 100%; white-space: nowrap; font-size: .85rem; }
+}

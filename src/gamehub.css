@@ -302,3 +302,49 @@ html body .store-discord-product .btn:hover { background: var(--gh-accent-hover)
     padding-inline: 14px;
   }
 }
+
+
+/* Final mobile home composition correction: reduce vertical footprint without changing hero media. */
+@media (max-width: 560px) {
+  main .gh > .gh-hero {
+    min-height: 42vh;
+    padding: 28px 20px 26px;
+  }
+  main .gh > .gh-hero .gh-kicker {
+    margin-bottom: 7px;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+  }
+  main .gh > .gh-hero h1 {
+    margin-bottom: 10px;
+    font-size: clamp(2rem, 9vw, 2.45rem);
+    line-height: 0.98;
+  }
+  main .gh > .gh-hero .gh-mobile-description {
+    margin-bottom: 12px;
+  }
+  main .gh > .gh-hero .gh-mobile-description summary {
+    min-height: 30px;
+    font-size: 0.82rem;
+  }
+  main .gh > .gh-hero .gh-cta {
+    gap: 8px;
+  }
+  main .gh > .gh-hero .gh-cta .gh-btn {
+    flex: 0 0 auto;
+    min-height: 40px;
+  }
+  main .gh > .gh-hero .gh-cta .gh-btn-primary {
+    min-width: 132px;
+    padding-inline: 18px;
+  }
+  main .gh > .gh-hero .gh-cta .gh-btn-ghost {
+    padding-inline: 10px;
+  }
+  main .gh > .gh-wipes {
+    padding-top: 28px;
+  }
+  main .gh > .gh-wipes .gh-head {
+    margin-bottom: 14px;
+  }
+}

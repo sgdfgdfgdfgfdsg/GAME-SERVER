@@ -1,7 +1,7 @@
-@import "@fontsource/onest/400.css";
-@import "@fontsource/onest/500.css";
-@import "@fontsource/onest/600.css";
-@import "@fontsource/onest/700.css";
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/700.css";
 @import "@fontsource/sofia-sans-condensed/700.css";
@@ -12,7 +12,7 @@
   --black: #000; --stone: #121110; --slab: #1b1917; --line: #35312d;
   --silver: #e6e3dd; --muted: #aba59c; --red: #c60d0b; --red-bright: #ff5a48;
   --display: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;
-  --body: 'Onest', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
   color: var(--silver); background: var(--black); font-family: var(--body);
   font-synthesis: none; text-rendering: optimizeLegibility; color-scheme: dark;

@@ -418,3 +418,57 @@ html body main .shop-step strong { display: block; color: var(--gh-text) !import
 html body main .shop-step p { margin: 4px 0 0; color: var(--gh-muted) !important; font-size: .92rem; }
 @media (max-width: 860px) { html body main .shop-grid, html body main .shop-steps { grid-template-columns: minmax(0, 1fr); } html body main .shop-buy .btn { width: 100%; } }
 html body main .shop-price b { color: #fff !important; opacity: 1 !important; -webkit-text-fill-color: #fff !important; background: none !important; }
+
+/* ===== Leaderboard v2 ===== */
+html body main .lb { display: grid; gap: var(--pg-gap); }
+html body main .lb-toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+html body main .lb .stats-scope { display: inline-flex; gap: 6px; padding: 6px; background: var(--gh-surface) !important; border: 1px solid var(--gh-line) !important; border-radius: 14px; }
+html body main .lb .stats-scope button { min-height: 40px; padding: 0 18px; border: 0 !important; border-radius: 10px !important; background: transparent !important; color: var(--gh-muted) !important; font-weight: 700; cursor: pointer; }
+html body main .lb .stats-scope button.is-active { background: var(--gh-accent) !important; color: #fff !important; }
+html body main .lb .stats-archive { display: flex; gap: 10px; align-items: center; color: var(--gh-muted) !important; flex-wrap: wrap; }
+html body main .lb select, html body main .lb-search { min-height: 42px; padding: 0 14px; background: var(--gh-surface) !important; color: var(--gh-text) !important; border: 1px solid var(--gh-line) !important; border-radius: 12px; }
+html body main .lb-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pg-gap); align-items: end; }
+html body main .lb-pod { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 26px 18px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 22px; }
+html body main .lb-pod-1 { padding-block: 40px; background: linear-gradient(180deg, rgb(227 65 37 / 20%), var(--gh-surface)); border-color: rgb(227 65 37 / 55%); }
+html body main .lb-medal { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #3a342e; color: #fff; font: 800 1.2rem var(--gh-display); }
+html body main .lb-pod-1 .lb-medal { background: var(--gh-accent); width: 54px; height: 54px; }
+html body main .lb-pod-2 .lb-medal { background: #8d949b; } html body main .lb-pod-3 .lb-medal { background: #a4683a; }
+html body main .lb-pod-name { font: 800 clamp(1.1rem, 2vw, 1.6rem) var(--gh-display); color: var(--gh-text) !important; overflow-wrap: anywhere; }
+html body main .lb-pod-name a { color: inherit !important; text-decoration: none; }
+html body main .lb-pod-kills b { display: block; font: 800 clamp(2rem, 4vw, 3.2rem)/1 var(--gh-display); color: #fff; }
+html body main .lb-pod-kills span, html body main .lb-pod-sub { color: var(--gh-muted) !important; font-size: .85rem; }
+html body main .lb-pod-sub { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+html body main .lb-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--pg-gap); }
+html body main .lb-cat { padding: 22px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 18px; }
+html body main .lb-cat h3, html body main .lb-all-head h3 { margin: 0 0 14px; font: 800 1.2rem var(--gh-display); text-transform: uppercase; color: var(--gh-text) !important; letter-spacing: .04em; }
+html body main .lb-all-head small { color: var(--gh-muted); font-size: .8rem; margin-left: 6px; }
+html body main .lb-cat ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+html body main .lb-cat li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; }
+html body main .lb-cat li:first-child { background: rgb(227 65 37 / 12%); }
+html body main .lb-pos { color: var(--gh-accent-hover); font-weight: 800; }
+html body main .lb-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gh-text) !important; }
+html body main .lb-nm a { color: inherit !important; text-decoration: none; }
+html body main .lb-cat li b { color: #fff; font-variant-numeric: tabular-nums; }
+html body main .lb-all-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+html body main .lb-all-head h3 { margin: 0; }
+html body main .lb-search { min-width: 240px; }
+html body main button.lb-th { background: transparent !important; border: 0 !important; color: inherit !important; font: inherit; letter-spacing: inherit; text-transform: inherit; padding: 0; cursor: pointer; }
+html body main button.lb-th.is-active { color: var(--gh-accent-hover) !important; background: transparent !important; }
+html body main .lb .stats-table-wrap { background: var(--gh-surface) !important; border: 1px solid var(--gh-line) !important; border-radius: 18px !important; }
+html body main .lb .stats-table tbody tr:hover td { background: rgb(255 255 255 / 4%) !important; }
+html body main .lb .stats-rank { color: var(--gh-accent-hover) !important; font-weight: 800; }
+@media (max-width: 760px) { html body main .lb-podium { grid-template-columns: minmax(0, 1fr); } html body main .lb-pod-1 { order: -1; } html body main .lb-search { min-width: 0; width: 100%; } }
+html body main section.player-stats.lb { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; max-width: none !important; }
+html body main .lb :is(.lb-pod-name, .lb-nm) a:not(.x) { color: var(--gh-text) !important; -webkit-text-fill-color: currentColor !important; border: 0 !important; }
+html body main .lb :is(.lb-pod-name, .lb-nm) a:hover { color: var(--gh-accent-hover) !important; }
+html body main .lb .lb-pod-name { color: var(--gh-text) !important; }
+html body main .lb .lb-all-head h3 { color: var(--gh-text) !important; }
+html body main .lb .stats-table td a:not(.x) { color: var(--gh-text) !important; border: 0 !important; }
+html body main .lb .stats-footnote { color: var(--gh-muted) !important; }
+html body main .lb.lb.lb .stats-table tbody tr, html body main .lb.lb.lb .stats-table tbody tr:nth-child(even), html body main .lb.lb.lb .stats-table tbody tr:nth-child(odd) { background: transparent !important; }
+html body main .lb.lb.lb .stats-table tbody tr:nth-child(even) { background: rgb(255 255 255 / 3%) !important; }
+html body main .lb.lb.lb .stats-table tbody td { background: transparent !important; color: var(--gh-text) !important; -webkit-text-fill-color: currentColor !important; }
+html body main .lb.lb.lb .stats-table tbody td.stats-rank { color: var(--gh-accent-hover) !important; }
+html body main .lb.lb.lb a:not(.x):not(.btn) { color: var(--gh-text) !important; -webkit-text-fill-color: currentColor !important; }
+html body main .lb.lb.lb a:not(.x):not(.btn):hover { color: var(--gh-accent-hover) !important; }
+html body main .lb.lb.lb .stats-scope button { white-space: nowrap; }

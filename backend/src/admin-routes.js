@@ -160,16 +160,20 @@ export function registerAdminRoutes({
   const restrictedAreasFor = (role) => (role === "admin" ? ADMIN_RESTRICTED_AREAS.map((entry) => entry.area) : []);
 
   const guard = (minimum, handler) => async (req, res, next) => {
-    if (!requestFrontendOrigin(req)) return res.sendStatus(403);
+    const closeRejectedMediaUpload = () => {
+      if (req.method === "POST" && req.path === "/cms/media") res.setHeader("Connection", "close");
+    };
+    if (!requestFrontendOrigin(req)) { closeRejectedMediaUpload(); return res.sendStatus(403); }
     res.setHeader("Cache-Control", "no-store");
     let context;
     try { context = await contextFor(req); }
     catch (error) {
       if (isQuotaError(error)) return res.status(503).json({ error: "quota_exceeded", quotaExceeded: true });
+      closeRejectedMediaUpload();
       return res.status(error?.message === "forbidden" ? 403 : 401).json({ error: error?.message === "forbidden" ? "forbidden" : "unauthorized" });
     }
-    if (context.role === "admin" && ADMIN_RESTRICTED_AREAS.some((entry) => entry.test.test(req.path))) return res.status(403).json({ error: "owner_only", restricted: true });
-    if (minimum === "owner" && context.role !== "owner") return res.status(403).json({ error: "owner_only" });
+    if (context.role === "admin" && ADMIN_RESTRICTED_AREAS.some((entry) => entry.test.test(req.path))) { closeRejectedMediaUpload(); return res.status(403).json({ error: "owner_only", restricted: true }); }
+    if (minimum === "owner" && context.role !== "owner") { closeRejectedMediaUpload(); return res.status(403).json({ error: "owner_only" }); }
     if (minimum === "admin" && !["owner", "admin"].includes(context.role)) return res.status(403).json({ error: "admin_only" });
     if (minimum === "moderator" && !["owner", "admin", "moderator"].includes(context.role)) return res.status(403).json({ error: "moderator_only" });
     const requestedSiteId = String(req.headers["x-site-id"] || "").trim();

@@ -513,3 +513,15 @@ html body main .lb.lb.lb .stats-table tbody td.stats-rank { color: var(--gh-acce
 html body main .lb.lb.lb a:not(.x):not(.btn) { color: var(--gh-text) !important; -webkit-text-fill-color: currentColor !important; }
 html body main .lb.lb.lb a:not(.x):not(.btn):hover { color: var(--gh-accent-hover) !important; }
 html body main .lb.lb.lb .stats-scope button { white-space: nowrap; }
+
+/* ===== Typography: Sofia Sans Condensed for headlines, Onest for everything else, JetBrains Mono for code ===== */
+:root, html body { --body: "Onest", "Segoe UI", system-ui, sans-serif; --display: "Onest", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+html body, html body button, html body input, html body select, html body textarea { font-family: var(--body); }
+html body { letter-spacing: 0; }
+html body main :is(p, li, dd) { line-height: 1.65; }
+html body :is(code, kbd, pre, samp), html body main button.gh-btn-outline, html body main .rustoria-user-id { font-family: var(--mono) !important; }
+html body :is(h3, h4, h5, summary, th, label, strong) { font-family: var(--body); }
+html body :is(.btn, .gh-btn, .text-link, .main-nav a, .nav-group summary) { font-family: var(--body); font-weight: 650; letter-spacing: 0.01em; }
+html body main :is(.shop-eyebrow, .gh-kicker, .store-product-eyebrow, .eyebrow) { font-family: var(--body); font-weight: 700; letter-spacing: 0.16em; }
+/* condensed display face stays for the big numbers and titles */
+html body main :is(.page-heading h1, .gh-hero h1, .shop-card h2, .shop-price b, .lb-pod-kills b, .lb-pod-name, .lb-medal, .gh-stats b, .gh-head h2, .gh-server h3, .countdown b, .showcase-info h1, .gh-price-row b, .store-price-current, .content-section > h2, .lb-cat h3, .lb-all-head h3, .shop-info h3, .rustoria-full-player-name, .upcoming-wipes h2) { font-family: var(--gh-display) !important; }

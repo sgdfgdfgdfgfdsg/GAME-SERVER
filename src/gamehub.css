@@ -62,7 +62,7 @@ main .gh.gh.gh.gh.gh .gh-btn-outline { background: rgb(255 255 255 / 4%); border
 main .gh.gh.gh.gh.gh .gh-btn-outline:hover { background: rgb(255 255 255 / 10%); border-color: rgb(255 255 255 / 40%); }
 main .gh.gh.gh.gh.gh .gh-btn-ghost { color: var(--gh-text) !important; padding: 0 12px; }
 main .gh.gh.gh.gh.gh .gh-btn-ghost:hover { color: var(--gh-accent-hover) !important; }
-main .gh.gh.gh.gh.gh button.gh-btn-outline { font-family: ui-monospace, Consolas, monospace; font-weight: 500; font-size: 0.85rem; overflow-wrap: anywhere; }
+main .gh.gh.gh.gh.gh button.gh-btn-outline { font-family: var(--mono); font-weight: 500; font-size: 0.85rem; overflow-wrap: anywhere; }
 
 /* ---------- Hero ---------- */
 .gh-hero { position: relative; display: flex; align-items: center; min-height: min(86vh, 820px); padding: 96px var(--pad) 72px; overflow: hidden; isolation: isolate; }

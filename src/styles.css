@@ -1,7 +1,9 @@
-@import "@fontsource/alegreya-sans/400.css";
-@import "@fontsource/alegreya-sans/500.css";
-@import "@fontsource/alegreya-sans/700.css";
-@import "@fontsource/alegreya-sans/800.css";
+@import "@fontsource/onest/400.css";
+@import "@fontsource/onest/500.css";
+@import "@fontsource/onest/600.css";
+@import "@fontsource/onest/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/700.css";
 @import "@fontsource/sofia-sans-condensed/700.css";
 @import "@fontsource/sofia-sans-condensed/800.css";
 
@@ -10,7 +12,8 @@
   --black: #000; --stone: #121110; --slab: #1b1917; --line: #35312d;
   --silver: #e6e3dd; --muted: #aba59c; --red: #c60d0b; --red-bright: #ff5a48;
   --display: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;
-  --body: 'Alegreya Sans', 'Segoe UI', sans-serif;
+  --body: 'Onest', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
   color: var(--silver); background: var(--black); font-family: var(--body);
   font-synthesis: none; text-rendering: optimizeLegibility; color-scheme: dark;
 }
@@ -484,7 +487,7 @@ main { flex: 1; }
 
 
 /* Full Rustoria-inspired profile experience */
-.rustoria-page { width:100%; color:#e8eaf0; background:#0e1015; font-family:Inter,"Plus Jakarta Sans",system-ui,sans-serif; }
+.rustoria-page { width:100%; color:#e8eaf0; background:#0e1015; font-family:var(--body); }
 .rustoria-profile-shell { width:min(1120px,calc(100% - 48px)); margin:46px auto 70px; border:1px solid #262a35; border-radius:9px; overflow:hidden; background:#12151c; box-shadow:0 22px 80px #0005; }
 .rustoria-profile-card { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(400px,1fr); align-items:center; gap:34px; padding:34px 36px; border-bottom:1px solid #292d38; background:#151821; }
 .rustoria-profile-main { display:flex; align-items:center; gap:22px; min-width:0; }

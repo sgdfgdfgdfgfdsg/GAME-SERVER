@@ -1662,12 +1662,12 @@ export function registerAdminRoutes({
 
   app.post("/cms/media",
     guard("owner", async (req, res, context, next) => {
-      if (!storageConfigured()) return res.status(503).json({ error: "media_storage_unavailable" });
+      if (!storageConfigured()) { res.setHeader("Connection", "close"); return res.status(503).json({ error: "media_storage_unavailable" }); }
       req.cmsMediaContext = context;
       return next();
     }),
-    (req, res, next) => express.raw({ type: [...MEDIA_TYPES.keys()], limit: MEDIA_MAX_BYTES })(req, res, (error) => {
-      if (error) return res.status(error.status === 413 ? 413 : 400).json({ error: error.status === 413 ? "media_file_too_large" : "invalid_media_file" });
+    (req, res, next) => express.raw({ type: () => true, limit: MEDIA_MAX_BYTES })(req, res, (error) => {
+      if (error) { res.setHeader("Connection", "close"); return res.status(error.status === 413 ? 413 : 400).json({ error: error.status === 413 ? "media_file_too_large" : "invalid_media_file" }); }
       return next();
     }),
     async (req, res) => {

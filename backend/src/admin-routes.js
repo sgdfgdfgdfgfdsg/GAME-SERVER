@@ -196,6 +196,7 @@ export function registerAdminRoutes({
       const punishmentMatch = /\/cms\/rust\/(?:players|bans)\/(\d{17})\/(kick|ban|mute|unmute|unban)$/.exec(req.path);
       if (punishmentMatch) recordUserEvent({ steamId64: punishmentMatch[1], personaName: cleanText(req.body?.nickname, 64) || "Steam Player", status: "error", action: "server_punishment", message: "Не удалось выполнить наказание на сервере.", details: error?.message || punishmentMatch[2] });
       console.error("Admin request failed:", req.method, req.path, error?.message || "unknown error");
+      if (error?.code === "MEDIA_STORAGE_ERROR") return res.status(error.statusCode || 502).json({ error: "media_storage_request_failed", storageStatus: error.storageStatus });
       if (error?.statusCode === 503) return res.status(503).json({ error: "supabase_commerce_unavailable" });
       if (isQuotaError(error)) {
         const cached = req.method === "GET" ? stateStore.get(stateCacheKey) : null;
@@ -1605,6 +1606,7 @@ export function registerAdminRoutes({
   const storageError = async (response) => {
     const detail = await response.json().catch(() => ({}));
     const error = new Error("storage_request_failed");
+    error.code = "MEDIA_STORAGE_ERROR";
     error.statusCode = response.status >= 500 ? 503 : 502;
     error.storageStatus = response.status;
     error.storageCode = cleanText(detail.error || detail.message || detail.code || "", 80);

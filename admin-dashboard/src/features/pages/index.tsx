@@ -180,7 +180,7 @@ export function PagesPage() {
     if (!draft) return
     setSaving(true); setError('')
     try {
-      const result = await apiFetch<{ page: Page }>('/cms/pages/' + encodeURIComponent(draft.id), { method: 'PATCH', body: { title: draft.title, slug: draft.slug, status: draft.status, seo: draft.seo, sections: draft.sections.map((section, order) => ({ ...section, order })) } })
+      const result = await apiFetch<{ page: Page }>('/cms/pages/' + encodeURIComponent(draft.id), { method: 'PATCH', body: { title: draft.title, slug: draft.slug, status: draft.status, seo: draft.seo, sections: (draft.sections || []).map((section, order) => ({ ...section, order })) } })
       setDraft(result.page); setPages(current => current.map(page => page.id === result.page.id ? result.page : page))
     } catch (e) { setError(errorMessage(e)) }
     finally { setSaving(false) }
@@ -232,11 +232,11 @@ export function PagesPage() {
 
   function removeSection(id: string) {
     if (!draft || !window.confirm('Удалить эту секцию?')) return
-    setDraft({ ...draft, sections: draft.sections.filter(section => section.id !== id).map((section, order) => ({ ...section, order })) })
+    setDraft({ ...draft, sections: (draft.sections || []).filter(section => section.id !== id).map((section, order) => ({ ...section, order })) })
   }
   function moveSection(id: string, offset: number) {
     if (!draft) return
-    const list = [...draft.sections].sort((a, b) => a.order - b.order)
+    const list = [...(draft.sections || [])].sort((a, b) => a.order - b.order)
     const from = list.findIndex(section => section.id === id)
     const to = from + offset
     if (from < 0 || to < 0 || to >= list.length) return
@@ -245,7 +245,7 @@ export function PagesPage() {
   }
   function dropSection(targetId: string) {
     if (!draft || !dragId || dragId === targetId) return
-    const list = [...draft.sections].sort((a, b) => a.order - b.order)
+    const list = [...(draft.sections || [])].sort((a, b) => a.order - b.order)
     const from = list.findIndex(section => section.id === dragId)
     const to = list.findIndex(section => section.id === targetId)
     if (from < 0 || to < 0) return
@@ -254,7 +254,7 @@ export function PagesPage() {
   }
   function toggleSection(id: string, visible: boolean) {
     if (!draft) return
-    setDraft({ ...draft, sections: draft.sections.map(section => section.id === id ? { ...section, visible } : section) })
+    setDraft({ ...draft, sections: (draft.sections || []).map(section => section.id === id ? { ...section, visible } : section) })
   }
   async function createVersion() {
     if (!draft) return
@@ -262,7 +262,7 @@ export function PagesPage() {
     try {
       const saved = await apiFetch<{ page: Page }>('/cms/pages/' + encodeURIComponent(draft.id), {
         method: 'PATCH',
-        body: { title: draft.title, slug: draft.slug, status: draft.status, seo: draft.seo, sections: draft.sections.map((section, order) => ({ ...section, order })) },
+        body: { title: draft.title, slug: draft.slug, status: draft.status, seo: draft.seo, sections: (draft.sections || []).map((section, order) => ({ ...section, order })) },
       })
       setDraft(saved.page)
       setPages(current => current.map(page => page.id === saved.page.id ? saved.page : page))

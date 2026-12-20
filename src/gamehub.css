@@ -348,3 +348,30 @@ html body .store-discord-product .btn:hover { background: var(--gh-accent-hover)
     margin-bottom: 14px;
   }
 }
+
+
+/* Mobile hero: move the content to the upper-left and reveal more of the existing footage. */
+@media (max-width: 560px) {
+  main .gh > .gh-hero {
+    align-items: flex-start;
+    justify-content: flex-start;
+    min-height: 42vh;
+    padding: 22px 20px 24px;
+  }
+  main .gh > .gh-hero .gh-hero-inner {
+    width: 100%;
+    max-width: 100%;
+  }
+  main .gh > .gh-hero .gh-hero-bg video {
+    opacity: 0.9;
+    filter: saturate(0.95) brightness(1);
+  }
+  main .gh > .gh-hero .gh-hero-bg::after {
+    background: linear-gradient(
+      180deg,
+      rgb(11 10 9 / 48%) 0%,
+      rgb(11 10 9 / 34%) 55%,
+      var(--gh-bg) 100%
+    );
+  }
+}

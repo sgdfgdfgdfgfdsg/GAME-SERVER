@@ -14,8 +14,8 @@ export function CookieConsent({ consent, onConsentChange, settingsOpen, onSettin
       <div className="cookie-consent-copy">
         <strong>{en ? "Your privacy matters" : "Ваш выбор важен"}</strong>
         <p>{en
-          ? "We use essential storage for sign-in and security. Optional visit statistics are sent only with your permission."
-          : "Для входа и безопасности используются необходимые механизмы хранения. Необязательная статистика посещений отправляется только с вашего согласия."}
+          ? "We use essential storage for sign-in and security. Optional visit statistics, including Yandex Metrika when configured, are sent only with your permission."
+          : "Для входа и безопасности используются необходимые механизмы хранения. Необязательная статистика посещений, включая Яндекс.Метрику при её настройке, отправляется только с вашего согласия."}
           {" "}<a href={en ? "/en/cookies" : "/cookies"}>{en ? "Learn more" : "Подробнее"}</a>
         </p>
       </div>
@@ -34,7 +34,7 @@ export function CookieConsent({ consent, onConsentChange, settingsOpen, onSettin
       <h2 id="cookie-settings-title">{en ? "Cookie settings" : "Настройки cookies"}</h2>
       <p>{en ? "Essential storage is always active because it is required for sign-in and security." : "Необходимые механизмы хранения всегда активны, поскольку нужны для входа и безопасности."}</p>
       <div className="cookie-setting-row">
-        <div><strong>{en ? "Optional visit statistics" : "Необязательная статистика посещений"}</strong><p>{en ? "Allows the site to send page visits and referrer information to its own server." : "Разрешает отправлять на собственный сервер сведения о посещённых страницах и источнике перехода."}</p></div>
+        <div><strong>{en ? "Optional visit statistics" : "Необязательная статистика посещений"}</strong><p>{en ? "Allows the site to send visit data to its own server and, when configured, to Yandex Metrika." : "Разрешает отправлять сведения о посещениях на собственный сервер и, если счётчик настроен, в Яндекс.Метрику."}</p></div>
         <span className="cookie-setting-status">{en ? "Optional" : "По желанию"}</span>
       </div>
       <div className="cookie-consent-actions">

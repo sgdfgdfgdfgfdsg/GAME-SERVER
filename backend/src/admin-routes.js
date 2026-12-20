@@ -1659,7 +1659,7 @@ export function registerAdminRoutes({
   app.post("/cms/media", guard("owner", async (req, res, context) => {
     if (!storageConfigured()) return res.status(503).json({ error: "media_storage_unavailable" });
     try {
-      await new Promise((resolve, reject) => express.raw({ type: "*/*", limit: MEDIA_MAX_BYTES })(req, res, (error) => error ? reject(error) : resolve()));
+      await new Promise((resolve, reject) => express.raw({ type: [...MEDIA_TYPES.keys()], limit: MEDIA_MAX_BYTES })(req, res, (error) => error ? reject(error) : resolve()));
     } catch (error) {
       return res.status(error?.status === 413 ? 413 : 400).json({ error: error?.status === 413 ? "media_file_too_large" : "invalid_media_file" });
     }

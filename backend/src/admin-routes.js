@@ -16,7 +16,7 @@ const normalizeSteamId64 = (value) => {
 
 // Admin panel API. Every route needs a verified Steam session of an owner or admin.
 export function registerAdminRoutes({
-  app, db, auth, supabaseAuth = null, supabaseNotifications = null, supabaseAdminOrders = null, supabaseSupportChats = null, supabaseCommerceRead = null, supabaseAdminOverviewRead = null, supabaseCmsRead = null, supabaseCommerceEnabled = false, supabaseRustStats = null, supabaseRustStatsRead = null, supabaseRustStatsSessionRead = null, supabaseRustStatsSessionWrite = null, supabaseUserActivityLog = null, FieldValue, Timestamp, authenticatedSteamUid, requestFrontendOrigin,
+  app, db, auth, supabaseAuth = null, supabaseNotifications = null, supabaseAdminOrders = null, supabaseSupportChats = null, supabaseCommerceRead = null, supabaseAdminOverviewRead = null, supabaseCmsRead = null, supabaseCommerceEnabled = false, supabaseRustStats = null, supabaseRustStatsRead = null, supabaseRustStatsSessionRead = null, supabaseRustStatsSessionWrite = null, supabaseUserActivityLog = null, supabaseStorageUrl = "", supabaseStorageSecretKey = "", storageFetch = globalThis.fetch, FieldValue, Timestamp, authenticatedSteamUid, requestFrontendOrigin,
   ownerIds, setBlockedIpCache = () => {}, onBanChanged = () => {}, sendRconCommand, sendWebRconCommand, webRconEventStream, muteCommandTemplate = "mute {steamId64}", unmuteCommandTemplate = "unmute {steamId64}", f7ServerToken = "", status, ensurePublicId, listRecentAccess = () => [],
   recordUserEvent = () => {}, getUserActivityPlayers = () => [], getUserActivityLogs = () => [],
   getUserDirectoryUsers = () => [], upsertUserDirectory = () => null,
@@ -153,7 +153,7 @@ export function registerAdminRoutes({
   // Dashboard-only restriction: the "admin" role is a separate, narrower role. Only the owner manages site pages/sections,
   // SEO and site settings, backups, and the Rust server section (monitor, moderation tools and the RCON console).
   const ADMIN_RESTRICTED_AREAS = [
-    { area: "pages", test: /^\/cms\/(pages|content)(\/|$)/ },
+    { area: "pages", test: /^\/cms\/(pages|content|media)(\/|$)/ },
     { area: "seo", test: /^\/cms\/(settings|backup)(\/|$)/ },
     { area: "server", test: /^\/cms\/rust(\/|$)/ },
   ];
@@ -1580,6 +1580,104 @@ export function registerAdminRoutes({
     const actions = Object.keys(body).filter((key) => ["status", "fulfillmentStatus", "retryDelivery"].includes(key));
     await auditOrder(context, body.retryDelivery === true ? "order_delivery_retry" : "order_update", req.params.orderId, { actions, status: body.status || null, fulfillmentStatus: body.fulfillmentStatus || null });
     return res.json({ ok: true, order: orderRow(await orderRef.get()), retryQueued: body.retryDelivery === true });
+  }));
+
+
+  // --- Site-scoped CMS media library ------------------------------------
+  const MEDIA_BUCKET = "site-media";
+  const MEDIA_MAX_BYTES = 10 * 1024 * 1024;
+  const MEDIA_TYPES = new Map([
+    ["image/jpeg", { extension: "jpg", valid: (bytes) => bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff }],
+    ["image/png", { extension: "png", valid: (bytes) => bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) }],
+    ["image/gif", { extension: "gif", valid: (bytes) => bytes.length >= 6 && ["GIF87a", "GIF89a"].includes(bytes.subarray(0, 6).toString("ascii")) }],
+    ["image/webp", { extension: "webp", valid: (bytes) => bytes.length >= 12 && bytes.subarray(0, 4).toString("ascii") === "RIFF" && bytes.subarray(8, 12).toString("ascii") === "WEBP" }],
+  ]);
+  const storageConfigured = () => Boolean(supabaseStorageUrl && supabaseStorageSecretKey && typeof storageFetch === "function");
+  const storageUrl = (path) => {
+    const base = String(supabaseStorageUrl).replace(/\/+$/, "");
+    return base + "/storage/v1/" + path;
+  };
+  const storageHeaders = (extra = {}) => ({
+    apikey: supabaseStorageSecretKey,
+    Authorization: "Bearer " + supabaseStorageSecretKey,
+    ...extra,
+  });
+  const storageError = async (response) => {
+    const detail = await response.json().catch(() => ({}));
+    const error = new Error("storage_request_failed");
+    error.statusCode = response.status >= 500 ? 503 : 502;
+    error.storageStatus = response.status;
+    error.storageCode = cleanText(detail.error || detail.message || detail.code || "", 80);
+    return error;
+  };
+  const mediaPathIsValid = (path, siteId) => {
+    if (typeof path !== "string" || path.length > 240 || !path.startsWith(siteId + "/")) return false;
+    const segments = path.split("/");
+    return segments.length === 2 && segments[0] === siteId && /^[a-f0-9-]{36}\.(?:jpg|png|gif|webp)$/.test(segments[1]) &&
+      !segments.some((part) => !part || part === "." || part === "..");
+  };
+  const mediaPublicUrl = (path) => storageUrl("object/public/" + MEDIA_BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"));
+  const mediaStorageRequest = async (path, init) => {
+    const response = await storageFetch(storageUrl(path), { ...init, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw await storageError(response);
+    return response;
+  };
+
+  app.get("/cms/media", guard("owner", async (_req, res, context) => {
+    if (!storageConfigured()) return res.status(503).json({ error: "media_storage_unavailable" });
+    const siteId = context.siteId || DEFAULT_SITE.id;
+    const response = await mediaStorageRequest("object/list/" + MEDIA_BUCKET, {
+      method: "POST",
+      headers: storageHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ prefix: siteId + "/", limit: 1000, offset: 0, sortBy: { column: "created_at", order: "desc" } }),
+    });
+    const objects = await response.json();
+    const media = (Array.isArray(objects) ? objects : []).filter((item) => item && typeof item.name === "string")
+      .map((item) => {
+        const path = siteId + "/" + item.name;
+        const metadata = item.metadata && typeof item.metadata === "object" ? item.metadata : {};
+        return {
+          path, name: item.name, url: mediaPublicUrl(path),
+          contentType: cleanText(metadata.mimetype || metadata.contentType || "", 40),
+          size: Number(metadata.size) || 0,
+          createdAt: item.created_at || item.createdAt || null,
+        };
+      }).filter((item) => mediaPathIsValid(item.path, siteId));
+    return res.json({ media });
+  }));
+
+  app.post("/cms/media", express.raw({ type: [...MEDIA_TYPES.keys()], limit: MEDIA_MAX_BYTES }), guard("owner", async (req, res, context) => {
+    if (!storageConfigured()) return res.status(503).json({ error: "media_storage_unavailable" });
+    const contentType = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+    const type = MEDIA_TYPES.get(contentType);
+    const bytes = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    if (!type || bytes.length === 0 || bytes.length > MEDIA_MAX_BYTES || !type.valid(bytes)) {
+      return res.status(400).json({ error: "invalid_media_file" });
+    }
+    const siteId = context.siteId || DEFAULT_SITE.id;
+    const path = siteId + "/" + crypto.randomUUID() + "." + type.extension;
+    await mediaStorageRequest("object/" + MEDIA_BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"), {
+      method: "POST",
+      headers: storageHeaders({ "Content-Type": contentType, "Cache-Control": "31536000", "x-upsert": "false" }),
+      body: bytes,
+    });
+    const media = { path, name: path.split("/")[1], url: mediaPublicUrl(path), contentType, size: bytes.length, createdAt: new Date().toISOString() };
+    await auditSite(context, siteId, "media_upload", media.name, { contentType, size: bytes.length });
+    return res.status(201).json({ media });
+  }));
+
+  app.delete("/cms/media", guard("owner", async (req, res, context) => {
+    if (!storageConfigured()) return res.status(503).json({ error: "media_storage_unavailable" });
+    const siteId = context.siteId || DEFAULT_SITE.id;
+    const path = req.body?.path;
+    if (!mediaPathIsValid(path, siteId)) return res.status(400).json({ error: "invalid_media_path" });
+    await mediaStorageRequest("object/" + MEDIA_BUCKET, {
+      method: "DELETE",
+      headers: storageHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ prefixes: [path] }),
+    });
+    await auditSite(context, siteId, "media_delete", path.split("/")[1]);
+    return res.json({ ok: true, path });
   }));
 
   // --- Site-scoped pages and section builder ----------------------------

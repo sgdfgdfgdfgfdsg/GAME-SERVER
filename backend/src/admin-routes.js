@@ -159,7 +159,7 @@ export function registerAdminRoutes({
   ];
   const restrictedAreasFor = (role) => (role === "admin" ? ADMIN_RESTRICTED_AREAS.map((entry) => entry.area) : []);
 
-  const guard = (minimum, handler) => async (req, res) => {
+  const guard = (minimum, handler) => async (req, res, next) => {
     if (!requestFrontendOrigin(req)) return res.sendStatus(403);
     res.setHeader("Cache-Control", "no-store");
     let context;
@@ -191,7 +191,7 @@ export function registerAdminRoutes({
       }
     }
     const stateCacheKey = attachStateCache(req, res, context.siteId || DEFAULT_SITE.id);
-    try { return await handler(req, res, context); }
+    try { return await handler(req, res, context, next); }
     catch (error) {
       const punishmentMatch = /\/cms\/rust\/(?:players|bans)\/(\d{17})\/(kick|ban|mute|unmute|unban)$/.exec(req.path);
       if (punishmentMatch) recordUserEvent({ steamId64: punishmentMatch[1], personaName: cleanText(req.body?.nickname, 64) || "Steam Player", status: "error", action: "server_punishment", message: "Не удалось выполнить наказание на сервере.", details: error?.message || punishmentMatch[2] });
@@ -1656,31 +1656,42 @@ export function registerAdminRoutes({
     return res.json({ media });
   }));
 
-  app.post("/cms/media", guard("owner", async (req, res, context) => {
-    if (!storageConfigured()) return res.status(503).json({ error: "media_storage_unavailable" });
-    try {
-      await new Promise((resolve, reject) => express.raw({ type: [...MEDIA_TYPES.keys()], limit: MEDIA_MAX_BYTES })(req, res, (error) => error ? reject(error) : resolve()));
-    } catch (error) {
-      return res.status(error?.status === 413 ? 413 : 400).json({ error: error?.status === 413 ? "media_file_too_large" : "invalid_media_file" });
-    }
-    const contentType = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
-    const type = MEDIA_TYPES.get(contentType);
-    const bytes = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-    if (!type || bytes.length === 0 || bytes.length > MEDIA_MAX_BYTES || !type.valid(bytes)) {
-      return res.status(400).json({ error: "invalid_media_file" });
-    }
-    const siteId = context.siteId || DEFAULT_SITE.id;
-    const path = siteId + "/" + crypto.randomUUID() + "." + type.extension;
-    await mediaStorageRequest("object/" + MEDIA_BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"), {
-      method: "POST",
-      headers: storageHeaders({ "Content-Type": contentType, "Cache-Control": "31536000", "x-upsert": "false" }),
-      body: bytes,
-    });
-    const media = { path, name: path.split("/")[1], url: mediaPublicUrl(path), contentType, size: bytes.length, createdAt: new Date().toISOString() };
-    await auditSite(context, siteId, "media_upload", media.name, { contentType, size: bytes.length });
-    return res.status(201).json({ media });
-  }));
-
+  app.post("/cms/media",
+    guard("owner", async (req, res, context, next) => {
+      if (!storageConfigured()) return res.status(503).json({ error: "media_storage_unavailable" });
+      req.cmsMediaContext = context;
+      return next();
+    }),
+    (req, res, next) => express.raw({ type: [...MEDIA_TYPES.keys()], limit: MEDIA_MAX_BYTES })(req, res, (error) => {
+      if (error) return res.status(error.status === 413 ? 413 : 400).json({ error: error.status === 413 ? "media_file_too_large" : "invalid_media_file" });
+      return next();
+    }),
+    async (req, res) => {
+      const context = req.cmsMediaContext;
+      const contentType = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+      const type = MEDIA_TYPES.get(contentType);
+      const bytes = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      if (!type || bytes.length === 0 || bytes.length > MEDIA_MAX_BYTES || !type.valid(bytes)) {
+        return res.status(400).json({ error: "invalid_media_file" });
+      }
+      const siteId = context.siteId || DEFAULT_SITE.id;
+      const path = siteId + "/" + crypto.randomUUID() + "." + type.extension;
+      try {
+        await mediaStorageRequest("object/" + MEDIA_BUCKET + "/" + path.split("/").map(encodeURIComponent).join("/"), {
+          method: "POST",
+          headers: storageHeaders({ "Content-Type": contentType, "Cache-Control": "31536000", "x-upsert": "false" }),
+          body: bytes,
+        });
+        const media = { path, name: path.split("/")[1], url: mediaPublicUrl(path), contentType, size: bytes.length, createdAt: new Date().toISOString() };
+        await auditSite(context, siteId, "media_upload", media.name, { contentType, size: bytes.length });
+        return res.status(201).json({ media });
+      } catch (error) {
+        console.error("CMS media upload failed:", error?.message || "unknown error");
+        if (error?.code === "MEDIA_STORAGE_ERROR") return res.status(error.statusCode || 502).json({ error: error.storageUnavailable ? "media_storage_unavailable" : "media_storage_request_failed", ...(error.storageStatus ? { storageStatus: error.storageStatus } : {}) });
+        return res.status(500).json({ error: "media_upload_failed" });
+      }
+    },
+  ));
   app.delete("/cms/media", guard("owner", async (req, res, context) => {
     if (!storageConfigured()) return res.status(503).json({ error: "media_storage_unavailable" });
     const siteId = context.siteId || DEFAULT_SITE.id;

@@ -41,8 +41,12 @@ export function CmsPageFallback({path,existingPage,isEnglish}:{path:string;exist
   const seo=data?.page.seo
   const globalSeo=data?.settings.seo||siteSettings?.seo
   if(!data&&!globalSeo)return
-  const title=seo?.title||globalSeo?.title||data?.page.title
-  if(title)document.title=title
+  if(data){
+   const title=seo?.title||globalSeo?.title||data.page.title
+   if(title)document.title=title
+  }else if(globalSeo?.title&&document.title!==globalSeo.title&&!document.title.endsWith(' | '+globalSeo.title)){
+   document.title=(document.title?document.title+' | ':'')+globalSeo.title
+  }
   const description=seo?.description||globalSeo?.description||''
   const keywords=globalSeo?.keywords||''
   const ogTitle=seo?.ogTitle||globalSeo?.ogTitle||seo?.title||globalSeo?.title||data?.page.title||document.title
@@ -68,7 +72,7 @@ export function CmsPageFallback({path,existingPage,isEnglish}:{path:string;exist
   setMeta('meta[name="twitter:image"]',ogImage)
   if(canonical)canonical.setAttribute('href',canonicalUrl)
   const robots=document.querySelector('meta[name="robots"]')
-  if(robots)robots.setAttribute('content',data?.settings.maintenanceMode?'noindex,nofollow':seo?.robots||'index,follow')
+  if(robots&&data)robots.setAttribute('content',data.settings.maintenanceMode?'noindex,nofollow':seo?.robots||'index,follow')
   const favicon=document.querySelector('link[rel="icon"]')
   if(favicon&&globalSeo?.favicon)favicon.setAttribute('href',globalSeo.favicon)
  },[data,siteSettings])

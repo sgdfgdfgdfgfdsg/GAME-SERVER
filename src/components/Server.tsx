@@ -12,7 +12,7 @@ const hasStatus = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
 const RUSTMAPS_URL = "https://rustmaps.com/map/3750_1616269750";
 const RUSTMAPS_EMBED_IMAGE = "https://content.rustmaps.com/maps/291/9327d54a462e489e85b4aa93fec2c3fd/map_icons.png";
 
-function configuredWipe(config: ReturnType<typeof usePublicSiteConfig>, lang: Lang) {
+export function configuredWipe(config: ReturnType<typeof usePublicSiteConfig>, lang: Lang) {
   const timestamp = config?.wipeSchedule?.nextWipeAt;
   const date = timestamp ? new Date(timestamp) : null;
   if (!date || Number.isNaN(date.getTime())) return formatNextWipe(lang === "en" ? "en-GB" : "ru-RU");
@@ -21,7 +21,7 @@ function configuredWipe(config: ReturnType<typeof usePublicSiteConfig>, lang: La
   const timeText = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/Moscow" }).format(date) + " MSK";
   return { kind, date: dateText, time: timeText };
 }
-function configuredServer(server: Server, config: ReturnType<typeof usePublicSiteConfig>): Server {
+export function configuredServer(server: Server, config: ReturnType<typeof usePublicSiteConfig>): Server {
   const value = config?.server;
   if (!value) return server;
   return {

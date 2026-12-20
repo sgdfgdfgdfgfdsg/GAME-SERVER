@@ -1,7 +1,8 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Cookies, Privacy, Terms } from "../components/Legal";
 import { SITE_CONFIG, VIP_PRICE_RUB, VIP_SALE_PRICE_RUB, VIP_SALE_END_AT } from "../config/site";
-import { Home, NextWipe, ServerList, ServerShowcase, ServerOverview, WipeCountdown, UpcomingWipes, WipeDays } from "../components/Server";
+import HomeHub from "../components/HomeHub";
+import { NextWipe, ServerList, ServerShowcase, ServerOverview, WipeCountdown, UpcomingWipes, WipeDays } from "../components/Server";
 
 import PlayerLeaderboard from "../components/PlayerLeaderboard";
 import DiscordBoostCheckout from "../components/DiscordBoostCheckout";
@@ -93,7 +94,7 @@ function OwnerLeaderboard() {
 }
 function DiscordLink() { const config = usePublicSiteConfig(); return <a className="text-link" href={config?.contacts?.discord || "https://discord.gg/rustylub"} target="_blank" rel="noreferrer">Открыть Discord</a>; }
 export function HomePage() {
- return <Home lang="ru" />;
+ return <HomeHub lang="ru" />;
 }
 export function ServersPage() {
  return <section className="content-section page-section page-servers">

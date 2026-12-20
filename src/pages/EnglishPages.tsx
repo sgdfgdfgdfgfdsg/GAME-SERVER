@@ -1,7 +1,8 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Cookies, Privacy, Terms } from "../components/Legal";
 import { SITE_CONFIG, VIP_PRICE_RUB, VIP_SALE_PRICE_RUB, VIP_SALE_END_AT } from "../config/site";
-import { Home, NextWipe, ServerList, ServerShowcase, ServerOverview, WipeCountdown, UpcomingWipes, WipeDays } from "../components/Server";
+import HomeHub from "../components/HomeHub";
+import { NextWipe, ServerList, ServerShowcase, ServerOverview, WipeCountdown, UpcomingWipes, WipeDays } from "../components/Server";
 
 import PlayerLeaderboard from "../components/PlayerLeaderboard";
 import DiscordBoostCheckout from "../components/DiscordBoostCheckout";
@@ -42,7 +43,7 @@ function OwnerLeaderboardEn() {
  return <PlayerLeaderboard lang="en" />;
 }
 export function HomePageEn() {
- return <Home lang="en" />;
+ return <HomeHub lang="en" />;
 }
 export function ServersPageEn() {
  return <section className="content-section page-section page-servers">

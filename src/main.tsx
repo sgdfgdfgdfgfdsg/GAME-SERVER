@@ -5,6 +5,7 @@ import "./styles.css";
 import "./giveaways.css";
 import "./redesign.css";
 import "./minimal.css";
+import "./gamehub.css";
 import "./fx";
 
 const container = document.getElementById("root")!;

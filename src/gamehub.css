@@ -1,0 +1,175 @@
+/*
+  Rusty.Lub — game-hub layer (loaded last, after minimal.css).
+  Visual direction: dark near-black surfaces, one red-orange accent, full-bleed hero,
+  server cards with live population (in the spirit of moose.gg and rustoria.co).
+  minimal.css colours many `main` descendants with !important, so colour rules below are scoped to `main .gh`.
+*/
+:root {
+  --gh-bg: #0b0a09;
+  --gh-surface: #141210;
+  --gh-surface-2: #1b1815;
+  --gh-line: #2b2622;
+  --gh-text: #f5f2ee;
+  --gh-muted: #a59d93;
+  --gh-accent: #e34125;
+  --gh-accent-hover: #f05a3e;
+  --gh-ok: #4ade80;
+  --gh-display: "Sofia Sans Condensed", "Arial Narrow", Inter, ui-sans-serif, system-ui, sans-serif;
+
+  /* re-theme the shared tokens so the rest of the site follows the new palette */
+  --stone: var(--gh-bg);
+  --accent: var(--gh-accent);
+  --accent-hover: var(--gh-accent-hover);
+  --accent-soft: rgb(227 65 37 / 14%);
+  --red: var(--gh-accent);
+  --red-bright: var(--gh-accent-hover);
+  --surface: var(--gh-surface);
+  --surface-2: var(--gh-surface-2);
+  --soft: var(--gh-surface-2);
+  --line: var(--gh-line);
+}
+html, body, .app-shell { background: var(--gh-bg) !important; }
+
+/* ---------- Header ---------- */
+.header { background: rgb(11 10 9 / 80%) !important; border-bottom-color: var(--gh-line) !important; }
+.header a.steam-button {
+  background: var(--gh-accent) !important; border-color: var(--gh-accent) !important; color: #fff !important;
+  border-radius: 8px; font-weight: 700; padding: 9px 16px; transition: background 0.15s, transform 0.15s;
+}
+.header a.steam-button:hover { background: var(--gh-accent-hover) !important; transform: translateY(-1px); }
+.main-nav a[aria-current="page"], .nav-group summary.is-current { box-shadow: inset 0 -2px 0 var(--gh-accent); border-radius: 0 !important; }
+.wipe-banner { background: var(--gh-accent) !important; color: #fff !important; }
+.wipe-banner * { color: #fff !important; }
+
+/* ---------- Layout ---------- */
+.gh { --pad: max(clamp(16px, 4vw, 64px), calc((100% - 1240px) / 2)); color: var(--gh-text); }
+main .gh .gh-section, main .gh .gh-stats, main .gh .site-news { padding: clamp(40px, 6vw, 80px) var(--pad) 0; }
+.gh-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+main .gh .gh-head h2 { margin: 0; font-family: var(--gh-display); font-size: clamp(1.6rem, 3vw, 2.25rem); text-transform: uppercase; letter-spacing: 0.01em; font-weight: 800; }
+main .gh .gh-head a { color: var(--gh-muted) !important; font-size: 0.9rem; text-decoration: none; white-space: nowrap; }
+main .gh .gh-head a:hover { color: var(--gh-text) !important; }
+
+/* ---------- Buttons ---------- */
+main .gh .gh-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;
+  border: 1px solid transparent; border-radius: 10px; font: 700 0.95rem/1 var(--display); text-decoration: none; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+main .gh .gh-btn:hover { transform: translateY(-1px); }
+main .gh a.gh-btn-primary, main .gh button.gh-btn-primary { background: var(--gh-accent); color: #fff !important; }
+main .gh a.gh-btn-primary:hover { background: var(--gh-accent-hover); }
+main .gh .gh-btn-outline { background: rgb(255 255 255 / 4%); border-color: rgb(255 255 255 / 22%); color: var(--gh-text) !important; }
+main .gh .gh-btn-outline:hover { background: rgb(255 255 255 / 10%); border-color: rgb(255 255 255 / 40%); }
+main .gh .gh-btn-ghost { color: var(--gh-text) !important; padding: 0 12px; }
+main .gh .gh-btn-ghost:hover { color: var(--gh-accent-hover) !important; }
+main .gh button.gh-btn-outline { font-family: ui-monospace, Consolas, monospace; font-weight: 500; font-size: 0.85rem; overflow-wrap: anywhere; }
+
+/* ---------- Hero ---------- */
+.gh-hero { position: relative; display: flex; align-items: center; min-height: min(86vh, 820px); padding: 96px var(--pad) 72px; overflow: hidden; isolation: isolate; }
+.gh-hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #0b0a09 url("/brand/hero-bg-poster.jpg") center / cover no-repeat; }
+.gh-hero-bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 65% 55%; opacity: 0.8; filter: saturate(0.85) brightness(0.85); }
+/* quiet the footage: dark wash on the text side and a long fade into the page so the video never reads as a separate block */
+.gh-hero-bg::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgb(11 10 9 / 88%) 0%, rgb(11 10 9 / 55%) 45%, rgb(11 10 9 / 10%) 100%),
+  linear-gradient(180deg, rgb(11 10 9 / 45%) 0%, transparent 25%, transparent 50%, var(--gh-bg) 100%); }
+.gh-hero-inner { max-width: 760px; }
+main .gh .gh-kicker { margin: 0 0 14px; color: var(--gh-accent-hover) !important; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+main .gh .gh-hero h1 {
+  margin: 0 0 20px; color: #fff !important; font-family: var(--gh-display); font-size: clamp(3.4rem, 11vw, 8rem);
+  line-height: 0.92; font-weight: 900; letter-spacing: 0.01em; text-transform: uppercase; text-shadow: 0 4px 40px rgb(0 0 0 / 50%);
+}
+main .gh .gh-lead { max-width: 52ch; margin: 0 0 32px; color: #d9d2c9 !important; font-size: clamp(1.05rem, 1.6vw, 1.25rem); }
+.gh-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- Wipes strip ---------- */
+.gh-wipe-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.gh-wipe-list li { display: grid; gap: 4px; padding: 18px 20px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 12px; }
+.gh-wipe-list li.is-next { border-color: var(--gh-accent); background: linear-gradient(135deg, rgb(227 65 37 / 14%), var(--gh-surface)); }
+main .gh .gh-wipe-list span { color: var(--gh-muted) !important; font-size: 0.85rem; text-transform: capitalize; }
+main .gh .gh-wipe-list strong { color: var(--gh-text) !important; font-size: 1.15rem; }
+main .gh .gh-wipe-list em { color: var(--gh-accent-hover) !important; font-style: normal; font-size: 0.85rem; font-weight: 600; }
+
+/* ---------- Stats ---------- */
+.gh-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.gh-stats > div { display: grid; gap: 2px; padding: 22px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 12px; text-align: center; }
+main .gh .gh-stats b { color: var(--gh-text) !important; font-family: var(--gh-display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1; font-weight: 800; }
+main .gh .gh-stats span { color: var(--gh-muted) !important; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ---------- Server card ---------- */
+.gh-server { display: grid; grid-template-columns: minmax(240px, 5fr) 7fr; overflow: hidden; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 16px; }
+.gh-server-art { min-height: 280px; background: linear-gradient(90deg, transparent 60%, var(--gh-surface)), linear-gradient(0deg, rgb(11 10 9 / 50%), transparent 60%), url("/brand/hero-bg-poster.jpg") center / cover; }
+.gh-server-body { display: grid; gap: 14px; padding: clamp(20px, 3vw, 32px); }
+.gh-server-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+main .gh .gh-tag { display: inline-block; padding: 4px 10px; background: var(--accent-soft); border-radius: 6px; color: var(--gh-accent-hover) !important; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.gh-pop { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+main .gh .gh-pop { color: var(--gh-text) !important; }
+.gh-pop i { width: 9px; height: 9px; border-radius: 50%; background: #6b6259; }
+.gh-pop.is-online i { background: var(--gh-ok); box-shadow: 0 0 0 4px rgb(74 222 128 / 18%); }
+main .gh .gh-server h3 { margin: 0; font-family: var(--gh-display); font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 800; text-transform: uppercase; }
+main .gh .gh-server h3 a:not(.x) { color: var(--gh-text) !important; text-decoration: none; }
+main .gh .gh-server p { margin: 0; max-width: 56ch; }
+.gh-bar { height: 6px; overflow: hidden; background: var(--gh-surface-2); border-radius: 99px; }
+.gh-bar span { display: block; height: 100%; background: var(--gh-accent); border-radius: inherit; transition: width 0.6s; }
+.gh-server-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 40px; margin: 0; }
+.gh-server-facts dt { margin: 0; }
+.gh-server-facts dd { margin: 0; }
+main .gh .gh-server-facts dt { color: var(--gh-muted) !important; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+main .gh .gh-server-facts dd { color: var(--gh-text) !important; font-weight: 700; }
+.gh-server-facts .countdown { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; font-size: 0.95rem; }
+main .gh .gh-server-facts .countdown span, main .gh .gh-server-facts .countdown b { color: var(--gh-text) !important; font-variant-numeric: tabular-nums; }
+.gh-server-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Steps ---------- */
+.gh-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.gh-steps li { padding: 24px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 12px; }
+main .gh .gh-steps li > span { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 14px; background: var(--gh-accent); border-radius: 50%; color: #fff !important; font-weight: 800; }
+main .gh .gh-steps h3, main .gh .gh-grid h3, main .gh .gh-price h3 { margin: 0 0 6px; font-size: 1.15rem; }
+main .gh .gh-steps p, main .gh .gh-grid p, main .gh .gh-price p { margin: 0; }
+
+/* ---------- Feature grid ---------- */
+.gh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+main .gh .gh-grid a { position: relative; display: block; padding: 24px 52px 24px 24px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 12px; text-decoration: none; transition: border-color 0.15s, transform 0.15s, background 0.15s; }
+main .gh .gh-grid a:hover { border-color: var(--gh-accent); background: var(--gh-surface-2); transform: translateY(-2px); }
+main .gh .gh-grid a h3 { color: var(--gh-text) !important; }
+main .gh .gh-grid a > span { position: absolute; top: 22px; right: 22px; color: var(--gh-accent-hover) !important; font-size: 1.3rem; }
+
+/* ---------- VIP pricing ---------- */
+.gh-pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; max-width: 880px; }
+.gh-price { display: grid; align-content: start; gap: 12px; padding: 28px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 14px; }
+.gh-price .gh-btn { justify-self: start; margin-top: 4px; }
+.gh-price-best { border-color: var(--gh-accent); background: linear-gradient(160deg, rgb(227 65 37 / 14%), var(--gh-surface) 60%); }
+.gh-price-row { display: flex; align-items: baseline; gap: 12px; }
+main .gh .gh-price-row b { color: var(--gh-text) !important; font-family: var(--gh-display); font-size: 2.6rem; font-weight: 800; line-height: 1; }
+main .gh .gh-price-row s { color: var(--gh-muted) !important; }
+.gh-price .gh-tag { justify-self: start; }
+
+/* ---------- FAQ ---------- */
+.gh-faq { padding-bottom: clamp(40px, 6vw, 80px); }
+.gh-faq details { margin-bottom: 8px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 12px; }
+.gh-faq summary { padding: 18px 22px; cursor: pointer; list-style: none; }
+.gh-faq summary::-webkit-details-marker { display: none; }
+.gh-faq summary::after { content: "+"; float: right; color: var(--gh-accent-hover); font-size: 1.3rem; line-height: 1; }
+.gh-faq details[open] summary::after { content: "−"; }
+main .gh .gh-faq p { margin: 0; padding: 0 22px 20px; }
+
+/* ---------- Shared text colours inside the hub ---------- */
+main .gh :is(p, li, dd, dt, em, small) { color: var(--gh-muted) !important; }
+main .gh h2, main .gh h3 { color: var(--gh-text) !important; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .gh-grid { grid-template-columns: repeat(2, 1fr); }
+  .gh-server { grid-template-columns: 1fr; }
+  .gh-server-art { min-height: 180px; background: linear-gradient(0deg, var(--gh-surface), transparent 70%), url("/brand/hero-bg-poster.jpg") center / cover; }
+  .gh-stats { grid-template-columns: repeat(2, 1fr); }
+  .gh-steps { grid-template-columns: 1fr; }
+  .gh-server-facts { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .gh-grid { grid-template-columns: 1fr; }
+  .gh-hero { min-height: min(74vh, 600px); padding-top: 64px; }
+  .gh-hero-bg::after { background: linear-gradient(180deg, rgb(11 10 9 / 70%) 0%, rgb(11 10 9 / 55%) 55%, var(--gh-bg) 100%); }
+  .gh-cta .gh-btn { flex: 1 1 100%; }
+  .gh-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .gh-hero-bg video { display: none; } main .gh .gh-btn { transition: none; } }

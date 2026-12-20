@@ -193,8 +193,9 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   }, [path, signedIn, analyticsConsent]);
 
   useEffect(() => {
+    type MetrikaFunction = ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
     type MetrikaWindow = Window & {
-      ym?: ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
+      ym?: MetrikaFunction;
       __rustylubMetrikaIds?: Set<string>;
     };
     const metrikaWindow = window as MetrikaWindow;
@@ -217,12 +218,10 @@ function App({ initialPath }: { initialPath?: string } = {}) {
 
     const existing = document.querySelector<HTMLScriptElement>('script[data-rustylub-metrika="' + counterId + '"]');
     if (!metrikaWindow.ym) {
-      const ym = ((...args: unknown[]) => { (ym.a ||= []).push(args); }) as MetrikaWindow["ym"];
-      if (ym) {
-        ym.a = [];
-        ym.l = Date.now();
-        metrikaWindow.ym = ym;
-      }
+      const ym: MetrikaFunction = (...args: unknown[]) => { (ym.a ||= []).push(args); };
+      ym.a = [];
+      ym.l = Date.now();
+      metrikaWindow.ym = ym;
     }
     if (!existing) {
       const script = document.createElement("script");

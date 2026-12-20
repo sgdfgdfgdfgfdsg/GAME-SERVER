@@ -110,7 +110,11 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       <div className="gh-hero-inner">
         <p className="gh-kicker">{en ? "Official Rust community" : "Официальное Rust-сообщество"}</p>
         <h1>{title}</h1>
-        <p className="gh-lead">{tagline}</p>
+        <p className="gh-lead gh-lead-desktop">{tagline}</p>
+        <details className="gh-mobile-description">
+          <summary>{en ? "About the server" : "О сервере"}</summary>
+          <p>{tagline}</p>
+        </details>
         <div className="gh-cta">
           <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Play now" : "Играть"}</a>
           <a className="gh-btn gh-btn-ghost" href={discord} target="_blank" rel="noreferrer">Discord</a>

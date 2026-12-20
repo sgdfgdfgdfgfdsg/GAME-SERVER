@@ -113,7 +113,7 @@ test("CMS media library is owner-only and validates image bytes and site-scoped 
     assert.equal(invalid.status, 400);
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     const uploaded = await fetch(t.base + "/cms/media", { method: "POST", headers: { "x-uid": "steam_" + OWNER, "Content-Type": "image/png" }, body: png });
-    assert.equal(uploaded.status, 201);
+    assert.equal(uploaded.status, 201, JSON.stringify(await uploaded.clone().json().catch(() => ({}))));
     const uploadRequest = requests.find(item => item.init.method === "POST" && item.url.includes("/object/site-media/"));
     assert.equal(uploadRequest.init.headers.Authorization, "Bearer test-secret-key");
     assert.equal(uploadRequest.init.headers["x-upsert"], "false");

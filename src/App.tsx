@@ -202,14 +202,14 @@ function App({ initialPath }: { initialPath?: string } = {}) {
       });
       (queue as unknown as { a?: unknown[][]; l?: number }).a = (queue as unknown as { a?: unknown[][]; l?: number }).a || [];
       (queue as unknown as { a?: unknown[][]; l?: number }).l = Date.now();
-      queue("init", counterId, { defer: true });
+      queue(counterId, "init", { defer: true });
       const script = document.createElement("script");
       script.async = true;
       script.src = "https://mc.yandex.ru/metrika/tag.js";
       script.dataset.rustylubMetrika = counterId;
       document.head.appendChild(script);
     } else {
-      (window as Window & { ym?: (...args: unknown[]) => void }).ym?.("init", counterId, { defer: true });
+      (window as Window & { ym?: (...args: unknown[]) => void }).ym?.(counterId, "init", { defer: true });
     }
   }, [analyticsConsent, publicConfig?.seo?.yandexMetrikaId, publicConfig?.settings?.seo?.yandexMetrikaId]);
 
@@ -217,7 +217,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
     const rawId = publicConfig?.seo?.yandexMetrikaId || publicConfig?.settings?.seo?.yandexMetrikaId || "";
     const counterId = /^\\d{1,12}$/.test(String(rawId)) ? String(rawId) : "";
     if (analyticsConsent !== true || !counterId) return;
-    (window as Window & { ym?: (...args: unknown[]) => void }).ym?.("hit", counterId, { title: document.title, referer: document.referrer, url: window.location.href });
+    (window as Window & { ym?: (...args: unknown[]) => void }).ym?.(counterId, "hit", window.location.href, { title: document.title, referer: document.referrer });
   }, [path, analyticsConsent, publicConfig?.seo?.yandexMetrikaId, publicConfig?.settings?.seo?.yandexMetrikaId]);
 
   useEffect(() => {

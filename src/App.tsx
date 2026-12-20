@@ -98,7 +98,9 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const isEnglish = path === "/en" || path.startsWith("/en/");
   const routePath = isEnglish ? path.slice(3) || "/" : path;
   const publicProfileId = /^\/(?:profile|account)\/(RL-\d{6,})$/.exec(routePath)?.[1] || "";
-  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId);
+  const cmsPageSlug = routePath === "/" ? "/" : routePath.replace(/^\/+/, "");
+  const cmsPageExists = ((publicConfig?.pages || []) as { slug?: string }[]).some((page) => page.slug === cmsPageSlug);
+  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || cmsPageExists;
   const nav = isEnglish ? enNav : ruNav;
   const localize = (route: string) => isEnglish
     ? (route === "/" ? "/en" : "/en" + route)

@@ -47,7 +47,7 @@ export async function apiUpload<T>(path: string, file: File): Promise<T> {
       'Content-Type': file.type,
     },
     body: file,
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(120_000),
   })
   const data = await response.json().catch(() => ({}))
   if (!response.ok) throw new ApiError(typeof data.error === 'string' ? data.error : 'upload_failed', response.status)

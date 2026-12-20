@@ -38,7 +38,7 @@ export const navGroups: NavGroup[] = [
     { label: 'Промокоды', to: '/promos', icon: IconTicket, min: 'admin' },
   ] },
   { title: 'Сайт', items: [
-    { label: 'Страницы и секции', to: '/content', icon: IconFileText, min: 'admin', area: 'pages', keywords: 'cms контент новости' },
+    { label: 'CMS / Контент сайта', to: '/content', icon: IconFileText, min: 'admin', area: 'pages', keywords: 'cms контент страницы секции seo open graph медиатека' },
     { label: 'Уведомления сайта', to: '/notifications', icon: IconBell, min: 'admin' },
     { label: 'Настройки и SEO', to: '/settings', icon: IconSettings, min: 'admin', area: 'seo', keywords: 'бэкап техработы api' },
   ] },

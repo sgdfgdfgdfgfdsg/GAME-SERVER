@@ -1697,7 +1697,7 @@ export function registerAdminRoutes({
         return res.status(500).json({ error: "media_upload_failed" });
       }
     },
-  ));
+  );
   app.delete("/cms/media", guard("owner", async (req, res, context) => {
     if (!storageConfigured()) return res.status(503).json({ error: "media_storage_unavailable" });
     const siteId = context.siteId || DEFAULT_SITE.id;

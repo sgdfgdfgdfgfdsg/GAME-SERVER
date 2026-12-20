@@ -194,7 +194,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
 
   useEffect(() => {
     const rawId = publicConfig?.seo?.yandexMetrikaId || publicConfig?.settings?.seo?.yandexMetrikaId || "";
-    const counterId = /^\\d{1,12}$/.test(String(rawId)) ? String(rawId) : "";
+    const counterId = /^\d{1,12}$/.test(String(rawId)) ? String(rawId) : "";
     if (analyticsConsent !== true || !counterId) return;
 
     const existing = document.querySelector<HTMLScriptElement>('script[data-rustylub-metrika="' + counterId + '"]');
@@ -215,7 +215,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
 
   useEffect(() => {
     const rawId = publicConfig?.seo?.yandexMetrikaId || publicConfig?.settings?.seo?.yandexMetrikaId || "";
-    const counterId = /^\\d{1,12}$/.test(String(rawId)) ? String(rawId) : "";
+    const counterId = /^\d{1,12}$/.test(String(rawId)) ? String(rawId) : "";
     if (analyticsConsent !== true || !counterId) return;
     (window as Window & { ym?: (...args: unknown[]) => void }).ym?.(counterId, "hit", window.location.href, { title: document.title, referer: document.referrer });
   }, [path, analyticsConsent, publicConfig?.seo?.yandexMetrikaId, publicConfig?.settings?.seo?.yandexMetrikaId]);

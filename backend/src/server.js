@@ -2578,20 +2578,16 @@ app.get("/me/activity-points", async (req, res) => {
   }
 });
 
+// Public leaderboard: open to everyone. Only players who explicitly consented are returned, and only the categories they allowed.
 app.get("/public/player-stats", async (req, res) => {
-  let requesterUid;
-  try { requesterUid = await authenticatedSteamUid(req); }
-  catch { return res.status(401).json({ error: "owner_access_required" }); }
-  if (!isOwnerUid(requesterUid)) return res.status(403).json({ error: "owner_access_required" });
   const scope = req.query.scope === "alltime" ? "alltime" : "current";
   const allowedSort = ["kills", "deaths", "playtimeSeconds", "resourcesGathered", "pvpKills"];
   const sort = allowedSort.includes(String(req.query.sort)) ? String(req.query.sort) : "kills";
   const limit = Math.max(1, Math.min(100, Number.parseInt(String(req.query.limit || "50"), 10) || 50));
   try {
-    if (req.supabaseIdentity) {
-      if (!supabaseRustStatsSessionRead) return res.status(503).json({ error: "stats_unavailable" });
+    if (supabaseRustStatsSessionRead) {
       const result = await supabaseRustStatsSessionRead.getPublicPlayerStats({ scope, wipeId: typeof req.query.wipeId === "string" ? req.query.wipeId : null, sort, limit });
-      res.setHeader("Cache-Control", "private, no-store");
+      res.setHeader("Cache-Control", "public, max-age=30");
       return res.status(200).json(result);
     }
     let collection;
@@ -2659,7 +2655,7 @@ app.get("/public/player-stats", async (req, res) => {
     };
     if (publicStatsCache.size > 200) publicStatsCache.clear();
     publicStatsCache.set(cacheKey, { expiresAt: Date.now() + 15_000, payload });
-    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("Cache-Control", "public, max-age=30");
     return res.status(200).json(payload);
   } catch (error) {
     console.error("Public Rust stats read failed:", error?.message || "unknown error");
@@ -2835,15 +2831,10 @@ app.get("/me/player-stats/rank", async (req, res) => {
 });
 
 app.get("/public/player-stats/wipes", async (req, res) => {
-  let requesterUid;
-  try { requesterUid = await authenticatedSteamUid(req); }
-  catch { return res.status(401).json({ error: "owner_access_required" }); }
-  if (!isOwnerUid(requesterUid)) return res.status(403).json({ error: "owner_access_required" });
   try {
-    if (req.supabaseIdentity) {
-      if (!supabaseRustStatsSessionRead) return res.status(503).json({ error: "stats_unavailable" });
+    if (supabaseRustStatsSessionRead) {
       const result = await supabaseRustStatsSessionRead.listWipes({ limit: 30 });
-      res.setHeader("Cache-Control", "private, no-store");
+      res.setHeader("Cache-Control", "public, max-age=60");
       return res.status(200).json(result);
     }
     const [snapshot, meta] = await Promise.all([
@@ -2860,7 +2851,7 @@ app.get("/public/player-stats/wipes", async (req, res) => {
         startedAt: data.startedAt?.toDate?.().toISOString() || null,
       };
     });
-    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("Cache-Control", "public, max-age=60");
     return res.status(200).json({ wipes });
   } catch (error) {
     console.error("Rust wipe history read failed:", error?.message || "unknown error");

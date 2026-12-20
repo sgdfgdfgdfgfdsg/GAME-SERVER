@@ -101,6 +101,20 @@ function Modal({ title, onClose, children, wide = false }: { title: string; onCl
   </div>
 }
 
+const mediaErrorMessage = (error: unknown) => {
+  const message = errorMessage(error)
+  const messages: Record<string, string> = {
+    unauthorized: 'Необходимо войти в CMS.',
+    owner_only: 'Медиатека доступна только владельцу сайта.',
+    media_storage_unavailable: 'Хранилище изображений сейчас недоступно.',
+    media_storage_request_failed: 'Supabase не выполнил операцию с файлом. Попробуйте ещё раз.',
+    invalid_media_file: 'Файл не прошёл проверку формата. Выберите корректное изображение.',
+    media_file_too_large: 'Файл превышает ограничение 10 МБ.',
+    invalid_media_path: 'Некорректный путь к изображению.',
+    request_failed: 'Не удалось выполнить запрос. Проверьте соединение и попробуйте ещё раз.',
+  }
+  return messages[message] || message
+}
 type MediaItem = { path: string; name: string; url: string; contentType: string; size: number; createdAt: string | null }
 
 function MediaLibraryModal({ onClose, onSelect }: { onClose: () => void; onSelect?: (url: string) => void }) {
@@ -112,7 +126,7 @@ function MediaLibraryModal({ onClose, onSelect }: { onClose: () => void; onSelec
   const loadMedia = useCallback(async () => {
     setLoading(true); setError('')
     try { setMedia((await apiFetch<{ media: MediaItem[] }>('/cms/media')).media || []) }
-    catch (e) { setError(errorMessage(e)) }
+    catch (e) { setError(mediaErrorMessage(e)) }
     finally { setLoading(false) }
   }, [])
   useEffect(() => { void loadMedia() }, [loadMedia])

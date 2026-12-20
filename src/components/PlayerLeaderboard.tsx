@@ -14,6 +14,13 @@ const labels = {
   en: { title: "Player statistics", subtitle: "Rusty.Lub EU Medium leaderboard. Only players who separately enable publication in their account are shown.", current: "Current wipe", alltime: "All time", kills: "Kills", deaths: "Deaths", kd: "K/D", playtime: "Playtime", resources: "Resources", pvp: "PvP kills", player: "Player", anonymous: "Anonymous player", loading: "Loading statistics…", empty: "No public data yet. Players appear here only after they separately enable publication in their account.", error: "Statistics are not available yet. Check back later.", wipeHistory: "Wipe archive", currentPeriod: "Current period", rank: "Rank", hours: "h", days: "d", updated: "Automatically refreshed every minute." }
 } as const;
 
+async function authHeaders(): Promise<Record<string, string>> {
+  try {
+    const user = auth?.currentUser;
+    return user ? { Authorization: "Bearer " + await user.getIdToken() } : {};
+  } catch { return {}; }
+}
+
 function formatPlaytime(seconds: number, lang: "ru" | "en") {
   const hours = Math.floor(Math.max(0, seconds) / 3600);
   const days = Math.floor(hours / 24);
@@ -36,10 +43,7 @@ export default function PlayerLeaderboard({ lang }: Props) {
     let active = true;
     const loadWipes = async () => {
       try {
-        const user = auth?.currentUser;
-        if (!user) throw new Error("owner_auth_required");
-        const token = await user.getIdToken();
-        const response = await fetch(API_BASE + "/public/player-stats/wipes", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+        const response = await fetch(API_BASE + "/public/player-stats/wipes", { headers: await authHeaders(), cache: "no-store" });
         if (!response.ok) throw new Error("unavailable");
         const data = await response.json() as { wipes?: Wipe[] };
         if (active) setWipes(Array.isArray(data.wipes) ? data.wipes : []);
@@ -56,10 +60,7 @@ export default function PlayerLeaderboard({ lang }: Props) {
       try {
         const params = new URLSearchParams({ scope, sort: "kills", limit: "100" });
         if (scope === "current" && wipeId) params.set("wipeId", wipeId);
-        const user = auth?.currentUser;
-        if (!user) throw new Error("owner_auth_required");
-        const token = await user.getIdToken();
-        const response = await fetch(API_BASE + "/public/player-stats?" + params.toString(), { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+        const response = await fetch(API_BASE + "/public/player-stats?" + params.toString(), { headers: await authHeaders(), cache: "no-store" });
         if (!response.ok) throw new Error("unavailable");
         const data = await response.json() as StatsResponse;
         if (data.consentRequired !== true || !Array.isArray(data.players)) throw new Error("consent_gate_not_active");

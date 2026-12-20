@@ -7,8 +7,6 @@ import { NextWipe, configuredServer, ServerShowcase, ServerOverview, WipeCountdo
 
 import PlayerLeaderboard from "../components/PlayerLeaderboard";
 import DiscordBoostCheckout from "../components/DiscordBoostCheckout";
-import { auth } from "../lib/firebase";
-import { useEffect, useState } from "react";
 const AccountPanel = lazy(() => import("../AccountPanel"));
 const CommunityAccounts = lazy(() => import("../components/CommunityAccounts"));
 
@@ -23,25 +21,6 @@ function ServerAnnouncementEn() {
   <p>Details and updates are published on the official Telegram channel.</p>
   <a className="text-link" href="https://t.me/rustylub/58" target="_blank" rel="noreferrer">Read the Telegram announcement</a>
  </article>;
-}
-function OwnerLeaderboardEn() {
- const [allowed, setAllowed] = useState<boolean | null>(null);
- useEffect(() => {
-  let active = true;
-  const check = async () => {
-   try {
-    const user = auth?.currentUser;
-    if (!user) { if (active) setAllowed(false); return; }
-    const token = await user.getIdTokenResult();
-    if (active) setAllowed(token.claims.role === "owner");
-   } catch { if (active) setAllowed(false); }
-  };
-  void check();
-  return () => { active = false; };
- }, []);
- if (allowed === null) return <div className="page-panel" role="status">Checking access…</div>;
- if (!allowed) return <div className="server-card"><h2>Section temporarily unavailable</h2><p>Player statistics are currently available to the site owner only.</p></div>;
- return <PlayerLeaderboard lang="en" />;
 }
 export function HomePageEn() {
  return <HomeHub lang="en" />;
@@ -198,7 +177,7 @@ export function LinkPageEn() {
  </section>;
 }
 export function LeaderboardsPageEn() {
- return <section className="content-section page-section">{title("Player leaderboard","Live game-server statistics: current wipe, previous wipe archive and all-time player records.")}<OwnerLeaderboardEn /></section>;
+ return <section className="content-section page-section">{title("Player leaderboard","Live game-server statistics: current wipe, previous wipe archive and all-time player records.")}<PlayerLeaderboard lang="en" /></section>;
 }
 export function StorePageEn() {
  const vipSaleActive = Date.now() < Date.parse(VIP_SALE_END_AT);

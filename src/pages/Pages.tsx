@@ -67,31 +67,6 @@ function ServerAnnouncement() {
   <a className="text-link" href="https://t.me/rustylub/58" target="_blank" rel="noreferrer">Читать объявление в Telegram</a>
  </article>;
 }
-function OwnerLeaderboard() {
- const [allowed, setAllowed] = useState<boolean | null>(null);
- useEffect(() => {
-  let active = true;
-  const unsubscribe = onAuthStateChanged(auth, (user) => {
-   const check = async () => {
-    try {
-     if (!user) { if (active) setAllowed(false); return; }
-     const token = await user.getIdToken();
-     const response = await fetch((import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "") + "/auth/steam/profile", {
-      headers: { Authorization: "Bearer " + token }, cache: "no-store",
-     });
-     if (!response.ok) throw new Error("owner_check_failed");
-     const profile = await response.json() as { isOwner?: boolean };
-     if (active) setAllowed(profile.isOwner === true);
-    } catch { if (active) setAllowed(false); }
-   };
-   void check();
-  });
-  return () => { active = false; unsubscribe(); };
- }, []);
- if (allowed === null) return <div className="page-panel" role="status">Проверяем права доступа…</div>;
- if (!allowed) return <div className="server-card"><h2>Раздел временно закрыт</h2><p>Доступ к статистике игроков пока открыт только владельцу сайта.</p></div>;
- return <PlayerLeaderboard lang="ru" />;
-}
 function DiscordLink() { const config = usePublicSiteConfig(); return <a className="text-link" href={config?.contacts?.discord || "https://discord.gg/rustylub"} target="_blank" rel="noreferrer">Открыть Discord</a>; }
 export function HomePage() {
  return <HomeHub lang="ru" />;
@@ -246,7 +221,7 @@ export function LinkPage() {
  </section>;
 }
 export function LeaderboardsPage() {
- return <section className="content-section page-section"><PageTitle title={"Рейтинг игроков"} subtitle="Статистика с игрового сервера: текущий вайп, архив предыдущих вайпов и общие показатели за всё время." /><OwnerLeaderboard /></section>;
+ return <section className="content-section page-section"><PageTitle title={"Рейтинг игроков"} subtitle="Статистика с игрового сервера: текущий вайп, архив предыдущих вайпов и общие показатели за всё время." /><PlayerLeaderboard lang="ru" /></section>;
 }
 export function StorePage() {
  const vipSaleActive = Date.now() < Date.parse(VIP_SALE_END_AT);

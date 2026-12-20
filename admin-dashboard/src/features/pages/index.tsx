@@ -35,6 +35,7 @@ type SeoAuditIssue = { level: 'error' | 'warning' | 'success'; message: string }
 function auditPageSeo(page: Page, allPages: Page[]): SeoAuditIssue[] {
   const issues: SeoAuditIssue[] = []
   const title = (page.seo?.title || '').trim()
+  if (!(page.title || '').trim()) issues.push({ level: 'error', message: 'Не заполнено название страницы.' })
   const description = (page.seo?.description || '').trim()
   const image = (page.seo?.ogImage || page.seo?.image || '').trim()
   const canonical = (page.seo?.canonical || '').trim()

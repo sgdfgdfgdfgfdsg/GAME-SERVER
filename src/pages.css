@@ -238,3 +238,112 @@ html body main .page-wipes .page-columns > div:last-child > p { margin: 0; max-w
 html body main .page-wipes .page-columns > div:last-child > .text-link { margin-bottom: 2px; }
 html body main .page-section .text-link { border: 1px solid rgb(227 65 37 / 40%) !important; }
 html body main .page-section .text-link:hover { border-color: var(--gh-accent) !important; }
+
+/* =====================================================================
+   Account, profile and clans: full width + one dark system (no light leftovers)
+   ===================================================================== */
+html body main :is(.public-player-profile-page, .clans-page) { background: transparent !important; color: var(--gh-text) !important; }
+html body main .page-account { display: block !important; width: 100% !important; max-width: none !important; margin: 0 !important; }
+html body main .page-account > .rustoria-page, html body main .rustoria-page { width: 100% !important; max-width: none !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+
+/* shared dark surfaces */
+html body main :is(.account-activity-log, .account-admin-entry, .account-order, .account-order-support, .account-orders, .account-orders-panel, .account-public-profile-settings, .account-public-stats, .account-vip, .account-order-detail, .account-public-stats-choice, .clan-invite-row, .clan-request-row, .clan-logo-field, .clan-directory-card, .clan-member, .discord-invite-result, .notifications-popover, .rustoria-status-item, .rustoria-profile-card, .rustoria-hidden, .rustoria-content > .clan-panel) {
+  background: var(--gh-surface) !important; background-image: none !important; border: 1px solid var(--gh-line) !important; border-radius: 14px !important; box-shadow: none !important; color: var(--gh-text) !important;
+}
+html body main :is(.account-order, .clan-invite-row, .clan-request-row, .clan-member, .rustoria-status-item) { background: var(--gh-surface-2) !important; }
+html body main :is(.clan-logo, .clan-logo-empty, .clan-member-avatar, .rustoria-avatar, .rustoria-avatar-fallback) { background: var(--gh-surface-2) !important; border: 1px solid var(--gh-line) !important; color: var(--gh-accent-hover) !important; }
+html body main .clan-error { background: rgb(227 65 37 / 12%) !important; border: 1px solid rgb(227 65 37 / 40%) !important; color: #ffb4a6 !important; border-radius: 12px; }
+html body main .clan-success { background: rgb(74 222 128 / 10%) !important; border: 1px solid rgb(74 222 128 / 35%) !important; color: #86efac !important; border-radius: 12px; }
+html body main .notifications-heading { background: transparent !important; color: var(--gh-text) !important; }
+
+/* text colours inside these areas */
+html body main :is(.account-panel, .clans-page, .public-player-profile-page, .rustoria-page) { color: var(--gh-text) !important; }
+html body main :is(.account-panel, .clans-page, .rustoria-content, .clan-panel) :is(p, span, small, li, dd, dt, label, em, time) { color: var(--gh-muted) !important; }
+html body main :is(.account-panel, .clans-page, .rustoria-content, .clan-panel) :is(h1, h2, h3, h4, strong, b, summary) { color: var(--gh-text) !important; -webkit-text-fill-color: currentColor !important; }
+html body main :is(.clans-page, .account-panel, .rustoria-page) a:not(.btn) { color: var(--gh-accent-hover) !important; }
+html body main .clan-tag, html body main .clan-role-pill { color: var(--gh-accent-hover) !important; }
+
+/* buttons: ghost by default, accent for primary / active */
+html body main :is(.clans-page, .account-panel, .rustoria-page) button:not(.btn-red):not(.btn-primary):not(.is-active):not(.active):not([aria-selected="true"]):not(.rustoria-user-id button) {
+  background: rgb(255 255 255 / 6%) !important; border: 1px solid rgb(255 255 255 / 18%) !important; color: var(--gh-text) !important; border-radius: 10px !important; box-shadow: none !important;
+  transition: background-color var(--dur), border-color var(--dur), transform var(--dur) var(--ease);
+}
+html body main :is(.clans-page, .account-panel, .rustoria-page) button:not(.btn-red):not(.btn-primary):not(.is-active):not(.active):hover:not(:disabled) { background: var(--accent-soft) !important; border-color: var(--gh-accent) !important; transform: translateY(-1px); }
+html body main :is(.clans-page, .account-panel, .rustoria-page) :is(.btn-primary, .btn-red, button.is-active, button.active, [aria-selected="true"]) { background: var(--gh-accent) !important; border: 1px solid var(--gh-accent) !important; color: #fff !important; border-radius: 10px !important; box-shadow: none !important; }
+html body main :is(.clans-page, .account-panel, .rustoria-page) :is(.btn-primary, .btn-red):hover:not(:disabled) { background: var(--gh-accent-hover) !important; }
+html body main .clan-tabs { display: flex; gap: 8px; padding: 8px; background: var(--gh-surface) !important; border: 1px solid var(--gh-line) !important; border-radius: 16px !important; box-shadow: none !important; margin-bottom: var(--pg-gap); }
+html body main .clan-tabs button { flex: 1; min-height: 46px; background: transparent !important; border: 0 !important; color: var(--gh-muted) !important; font-weight: 700; }
+html body main .clan-tabs button.is-active { background: var(--gh-accent) !important; color: #fff !important; }
+
+/* clans: wide two-column management layout */
+html body main .clans-page .clan-columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: var(--pg-gap); align-items: start; }
+html body main .clans-page .clan-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; }
+html body main .clans-page .clan-panel { margin-bottom: var(--pg-gap); }
+@media (max-width: 980px) { html body main .clans-page .clan-columns { grid-template-columns: minmax(0, 1fr); } html body main .clans-page .clan-hero { grid-template-columns: auto minmax(0, 1fr); } }
+
+/* profile: full-width layout — header card, status strip, tabs rail + content */
+html body main .rustoria-profile-shell {
+  display: grid !important; grid-template-columns: 250px minmax(0, 1fr) !important; grid-template-areas: "card card" "status status" "tabs content"; gap: var(--pg-gap) !important;
+  width: 100% !important; max-width: none !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important;
+}
+html body main .rustoria-profile-card { grid-area: card; display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; align-items: center; gap: 24px !important; padding: clamp(22px, 3vw, 40px) !important; background: linear-gradient(135deg, rgb(227 65 37 / 14%), var(--gh-surface) 55%) !important; }
+html body main .rustoria-profile-main { display: flex !important; align-items: center; gap: clamp(16px, 2vw, 28px); min-width: 0; }
+html body main .rustoria-profile-main > :last-child { min-width: 0; }
+html body main .rustoria-full-player-name { margin: 6px 0 10px; font: 800 clamp(1.8rem, 4vw, 3.4rem)/1.05 var(--gh-display) !important; letter-spacing: 0.02em; white-space: normal !important; overflow-wrap: anywhere; text-transform: none; }
+html body main .rustoria-avatar { width: clamp(84px, 9vw, 132px) !important; height: clamp(84px, 9vw, 132px) !important; flex: none; border-radius: 50% !important; overflow: hidden; }
+html body main .rustoria-user-id { display: flex; align-items: center; gap: 10px; color: var(--gh-muted) !important; font-size: 0.95rem; }
+html body main .rustoria-profile-meta { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body main .rustoria-privacy { display: flex !important; flex-direction: column; align-items: stretch; gap: 10px; min-width: 240px; background: transparent !important; border: 0 !important; padding: 0 !important; }
+html body main .rustoria-account-actions { display: flex !important; gap: 8px; background: transparent !important; border: 0 !important; padding: 0 !important; }
+html body main .rustoria-account-actions button, html body main .rustoria-discord-button { flex: 1; min-height: 42px; }
+html body main .rustoria-private-pill { align-self: flex-start; }
+html body main .rustoria-join-discord { color: var(--gh-accent-hover) !important; text-align: right; font-weight: 700; }
+html body main .rustoria-status-strip { grid-area: status; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--pg-gap); background: transparent !important; border: 0 !important; padding: 0 !important; }
+html body main .rustoria-status-item { display: grid; gap: 4px; padding: 20px 24px !important; }
+html body main .rustoria-status-item strong.is-active { color: var(--gh-ok) !important; }
+html body main .rustoria-tabs { grid-area: tabs; display: flex !important; flex-direction: column; gap: 6px; align-self: start; position: sticky; top: 92px; padding: 10px !important; background: var(--gh-surface) !important; border: 1px solid var(--gh-line) !important; border-radius: 16px !important; }
+html body main .rustoria-tabs button { justify-content: flex-start; text-align: left; min-height: 46px; padding: 0 16px; background: transparent !important; border: 0 !important; color: var(--gh-muted) !important; font-weight: 700; letter-spacing: 0.06em; }
+html body main .rustoria-tabs button:hover { background: rgb(255 255 255 / 6%) !important; color: var(--gh-text) !important; }
+html body main .rustoria-tabs button.active { background: var(--gh-accent) !important; color: #fff !important; }
+html body main .rustoria-content { grid-area: content; min-width: 0; background: var(--gh-surface) !important; border: 1px solid var(--gh-line) !important; border-radius: 18px !important; padding: clamp(18px, 2.4vw, 34px) !important; box-shadow: none !important; }
+html body main .rustoria-content > .clan-panel { background: transparent !important; border: 0 !important; padding: 0 !important; }
+html body main .rustoria-footer { display: none; }
+html body main .rustoria-page .stats-metric-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)) !important; }
+html body main .rustoria-page :is(.stats-category-tabs, .stats-mode-tabs) { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 1100px) {
+  html body main .rustoria-profile-shell { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "card" "status" "tabs" "content"; }
+  html body main .rustoria-tabs { flex-direction: row; flex-wrap: wrap; position: static; }
+  html body main .rustoria-profile-card { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* align status strip items */
+html body main .rustoria-status-strip { align-items: stretch; }
+html body main .rustoria-status-strip > .rustoria-public-profile-link { align-self: center; }
+
+/* =====================================================================
+   Store: richer product cards
+   ===================================================================== */
+html body main .page-store .store-layout { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: var(--pg-gap); max-width: none !important; }
+html body main .page-store .store-product-card { position: relative; display: grid !important; grid-template-rows: 1fr auto; gap: 28px; padding: clamp(24px, 3vw, 40px) !important; overflow: hidden; min-height: 340px; background: linear-gradient(160deg, rgb(227 65 37 / 14%), var(--gh-surface) 55%) !important; border: 1px solid var(--gh-line) !important; border-radius: 22px !important; }
+html body main .page-store .store-discord-product { background: linear-gradient(160deg, rgb(88 101 242 / 18%), var(--gh-surface) 55%) !important; }
+html body main .page-store .store-product-card::after { content: ""; position: absolute; right: -80px; top: -80px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgb(227 65 37 / 22%), transparent 70%); pointer-events: none; }
+html body main .page-store .store-discord-product::after { background: radial-gradient(circle, rgb(88 101 242 / 28%), transparent 70%); }
+html body main .page-store .store-product-heading { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+html body main .page-store .store-product-icon { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 18px; background: rgb(255 255 255 / 7%) !important; border: 1px solid var(--gh-line) !important; color: var(--gh-accent-hover) !important; font-size: 1.6rem; }
+html body main .page-store .store-product-card h2 { margin: 2px 0 4px; font: 800 clamp(1.7rem, 2.6vw, 2.4rem)/1.05 var(--gh-display) !important; color: var(--gh-text) !important; -webkit-text-fill-color: currentColor !important; letter-spacing: .02em; }
+html body main .page-store .store-product-eyebrow { color: var(--gh-accent-hover) !important; font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 800; }
+html body main .page-store .store-product-period { color: var(--gh-muted) !important; }
+html body main .page-store .store-product-description { color: var(--gh-muted) !important; font-size: 1.02rem; line-height: 1.65; max-width: 56ch; margin: 0; }
+html body main .page-store .store-product-link-action { display: flex !important; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid var(--gh-line); position: relative; z-index: 1; }
+html body main .page-store .store-price-row { display: flex !important; align-items: baseline; gap: 12px; }
+html body main .page-store .store-price-current { font: 800 clamp(2rem, 3vw, 2.8rem)/1 var(--gh-display) !important; color: var(--gh-text) !important; -webkit-text-fill-color: currentColor !important; background: none !important; }
+html body main .page-store .store-price-old { color: var(--gh-muted) !important; text-decoration: line-through; }
+html body main .page-store .store-product-link-action .btn { min-width: 170px; justify-content: center; }
+html body main .page-store .store-product-card:hover .btn { transform: translateX(3px); }
+html body main .page-store .store-product-card { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: 1fr auto !important; align-items: stretch !important; }
+html body main .page-store .store-product-link-main { display: block !important; grid-column: 1; width: 100%; padding: 0 !important; border: 0 !important; }
+html body main .page-store .store-product-link-action { grid-column: 1; grid-row: 2; width: 100%; margin: 0 !important; padding: 22px 0 0 !important; align-self: end; }
+html body main .page-store .store-product-period { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgb(255 255 255 / 7%) !important; font-size: .78rem; }
+html body main .page-store .store-product-heading { flex-wrap: wrap; }
+html body main .page-store .store-product-link-action > :first-child { text-align: left; margin: 0; }
+html body main .page-store .store-price-current { opacity: 1 !important; filter: none !important; }

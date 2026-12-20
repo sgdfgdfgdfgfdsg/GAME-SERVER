@@ -193,23 +193,47 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   }, [path, signedIn, analyticsConsent]);
 
   useEffect(() => {
+    type MetrikaWindow = Window & {
+      ym?: ((...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
+      __rustylubMetrikaIds?: Set<string>;
+    };
+    const metrikaWindow = window as MetrikaWindow;
     const rawId = publicConfig?.seo?.yandexMetrikaId || publicConfig?.settings?.seo?.yandexMetrikaId || "";
     const counterId = /^\d{1,12}$/.test(String(rawId)) ? String(rawId) : "";
-    if (analyticsConsent !== true || !counterId) return;
+    const activeIds = metrikaWindow.__rustylubMetrikaIds || (metrikaWindow.__rustylubMetrikaIds = new Set<string>());
+
+    if (analyticsConsent !== true || !counterId) {
+      activeIds.forEach((id) => metrikaWindow.ym?.(id, "destruct"));
+      activeIds.clear();
+      return;
+    }
+
+    activeIds.forEach((id) => {
+      if (id !== counterId) {
+        metrikaWindow.ym?.(id, "destruct");
+        activeIds.delete(id);
+      }
+    });
 
     const existing = document.querySelector<HTMLScriptElement>('script[data-rustylub-metrika="' + counterId + '"]');
+    if (!metrikaWindow.ym) {
+      const ym = ((...args: unknown[]) => { (ym.a ||= []).push(args); }) as MetrikaWindow["ym"];
+      if (ym) {
+        ym.a = [];
+        ym.l = Date.now();
+        metrikaWindow.ym = ym;
+      }
+    }
     if (!existing) {
-      const queue = ((window as Window & { ym?: (...args: unknown[]) => void }).ym = (window as Window & { ym?: (...args: unknown[]) => void }).ym || function (...args: unknown[]) {
-        ((window as Window & { ym?: (...args: unknown[]) => void }).ym as unknown as { a?: unknown[][] }).a?.push(args);
-      });
-      (queue as unknown as { a?: unknown[][]; l?: number }).a = (queue as unknown as { a?: unknown[][]; l?: number }).a || [];
-      (queue as unknown as { a?: unknown[][]; l?: number }).l = Date.now();
-      queue(counterId, "init", { defer: true });
       const script = document.createElement("script");
       script.async = true;
       script.src = "https://mc.yandex.ru/metrika/tag.js";
       script.dataset.rustylubMetrika = counterId;
       document.head.appendChild(script);
+    }
+    if (!activeIds.has(counterId)) {
+      metrikaWindow.ym?.(counterId, "init", { defer: true });
+      activeIds.add(counterId);
     }
   }, [analyticsConsent, publicConfig?.seo?.yandexMetrikaId, publicConfig?.settings?.seo?.yandexMetrikaId]);
 

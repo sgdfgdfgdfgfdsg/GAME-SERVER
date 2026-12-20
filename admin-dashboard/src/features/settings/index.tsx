@@ -63,7 +63,7 @@ export function SettingsPage(){
   try{await navigator.clipboard.writeText(newToken);setNotice('API-ключ скопирован.')}
   catch{setError('Не удалось скопировать API-ключ. Выделите токен и скопируйте вручную.')}
  }
- const updateSeo=(key:keyof Settings['seo'],value:string)=>setSettings(s=>({...s,seo:{...s.seo,[key]:key==='yandexMetrikaId'?value.replace(/\\D/g,'').slice(0,12):key==='ogImage'||key==='favicon'?value:sanitizeInputValue(value)}}))
+ const updateSeo=(key:keyof Settings['seo'],value:string)=>setSettings(s=>({...s,seo:{...s.seo,[key]:key==='yandexMetrikaId'?value.replace(/\D/g,'').slice(0,12):key==='ogImage'||key==='favicon'?value:sanitizeInputValue(value)}}))
  return <div className="rl-settings-module">
   <div className="page-header mb-3"><div className="row align-items-center"><div className="col"><div className="page-pretitle">Система / {activeSiteId}</div><h2 className="page-title">Настройки сайта и SEO</h2><div className="text-secondary">Конфигурация, интеграции и резервные копии выбранного сайта.</div></div><div className="col-auto"><button className="btn btn-outline-secondary" onClick={()=>void load()} disabled={busy}><IconRefresh size={18}/> Обновить</button></div></div></div>
   {error&&<div className="alert alert-danger">{error}</div>}{notice&&<div className="alert alert-success">{notice}</div>}

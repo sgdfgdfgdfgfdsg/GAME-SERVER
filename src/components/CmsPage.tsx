@@ -31,7 +31,7 @@ export function CmsPageFallback({path,existingPage,isEnglish}:{path:string;exist
    setSiteSettings(site?.settings||null)
    const cachedPage=(site?.pages as CmsPageRecord[]|undefined)?.find(item=>item.slug===(slug==="home"?"/":slug)) || null
    const activePage=page?.page || cachedPage
-   if(activePage)setData({page:activePage,settings:{...page?.settings,seo:activePage.seo||site?.settings?.seo}})
+   if(activePage)setData({page:activePage,settings:{...page?.settings,seo:page?.settings?.seo||site?.settings?.seo}})
    else if(site?.settings?.maintenanceMode)setData({page:{title:"",seo:{title:"",description:"",image:""},sections:[]},settings:site.settings || {}})
    else setData(null)
   })

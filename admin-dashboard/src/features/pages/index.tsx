@@ -63,9 +63,12 @@ function auditPageSeo(page: Page, allPages: Page[]): SeoAuditIssue[] {
   } else {
     issues.push({ level: 'warning', message: 'Canonical URL не задан. На сайте будет использован текущий адрес страницы.' })
   }
-  if (allPages.some(item => item.id !== page.id && item.slug === page.slug)) {
+  const normalizedSlug = page.slug === '/' ? '/' : (page.slug || '').trim().toLowerCase().replace(/[^a-z0-9а-яё-]+/gi, '-').replace(/-+/g, '-').replace(/^-|-$/g, '')
+  if (!normalizedSlug) issues.push({ level: 'error', message: 'Укажите корректный адрес страницы (slug).' })
+  else if (allPages.some(item => item.id !== page.id && (item.slug === '/' ? '/' : (item.slug || '').trim().toLowerCase().replace(/[^a-z0-9а-яё-]+/gi, '-').replace(/-+/g, '-').replace(/^-|-$/g, '')) === normalizedSlug)) {
     issues.push({ level: 'error', message: 'Такой slug уже используется другой страницей.' })
   }
+  if ((page.sections || []).length > 50) issues.push({ level: 'error', message: 'На странице больше 50 секций. Удалите лишние блоки перед сохранением.' })
   if (page.status === 'published' && visibleSections.length === 0) {
     issues.push({ level: 'error', message: 'Опубликованная страница не содержит видимых секций.' })
   } else if (page.status === 'published' && !visibleSections.some(section => section.type === 'hero')) {

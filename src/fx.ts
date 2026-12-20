@@ -35,6 +35,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
       revealIndex = 0;
       document.querySelectorAll(REVEAL).forEach((el) => {
         if (seen.has(el)) return;
+        if (el.closest(".page-section, .gh")) { seen.add(el); return; } // those pages assemble themselves in CSS
         seen.add(el);
         const top = el.getBoundingClientRect().top;
         if (top < window.innerHeight * 0.92) return; // already visible: never hide above-the-fold content

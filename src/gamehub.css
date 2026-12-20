@@ -231,3 +231,74 @@ html body .site-footer-note { margin: 40px 0 0; padding-top: 20px; border-top: 1
 @media (max-width: 480px) { .site-footer-grid { grid-template-columns: 1fr; } }
 html body .store-price-current { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: currentColor !important; color: var(--gh-text) !important; font-family: var(--gh-display); font-size: 2.6rem !important; font-weight: 800 !important; }
 html body .store-discord-product .btn:hover { background: var(--gh-accent-hover) !important; }
+
+
+/* Mobile home hero: compact text and controls; preserve the existing background image and treatment. */
+.gh-mobile-description { display: none; }
+
+@media (max-width: 560px) {
+  .gh-hero {
+    min-height: min(62vh, 500px);
+    padding: 48px 20px 40px;
+  }
+  main .gh.gh.gh.gh.gh .gh-kicker {
+    margin-bottom: 10px;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+  }
+  main .gh.gh.gh.gh.gh .gh-hero h1 {
+    margin-bottom: 14px;
+    font-size: clamp(2.45rem, 11vw, 3.1rem);
+    line-height: 0.98;
+  }
+  .gh-lead-desktop { display: none; }
+  .gh-mobile-description {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 20px;
+    color: var(--gh-text);
+  }
+  .gh-mobile-description summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 34px;
+    color: #e8e1d9;
+    font-size: 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+  .gh-mobile-description summary::-webkit-details-marker { display: none; }
+  .gh-mobile-description summary::after {
+    content: "+";
+    color: var(--gh-accent-hover);
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+  .gh-mobile-description[open] summary::after { content: "−"; }
+  main .gh.gh.gh.gh.gh .gh-mobile-description p {
+    max-width: 38ch;
+    margin: 8px 0 0;
+    color: #d9d2c9 !important;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .gh-cta {
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .gh-cta .gh-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+  }
+  main .gh.gh.gh.gh.gh .gh-cta .gh-btn-primary {
+    min-width: 156px;
+    padding-inline: 22px;
+  }
+  main .gh.gh.gh.gh.gh .gh-cta .gh-btn-ghost {
+    padding-inline: 14px;
+  }
+}

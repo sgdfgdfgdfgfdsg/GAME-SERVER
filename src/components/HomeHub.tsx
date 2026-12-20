@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SITE_CONFIG, VIP_PRICE_RUB, VIP_SALE_PRICE_RUB, VIP_SALE_END_AT, getUpcomingWipes } from "../config/site";
+import { SITE_CONFIG, getUpcomingWipes } from "../config/site";
 import { usePublicSiteConfig } from "../lib/publicSiteConfig";
 import { useSiteContent } from "../lib/siteContent";
 import { NewsSection } from "./SiteNews";
@@ -51,9 +51,6 @@ export default function HomeHub({ lang }: { lang: Lang }) {
   const [wipes, setWipes] = useState<ReturnType<typeof getUpcomingWipes>>([]);
   useEffect(() => setWipes(getUpcomingWipes(3)), []);
 
-  const saleActive = Date.now() < Date.parse(VIP_SALE_END_AT);
-  const vipDays = saleActive ? 14 : 10;
-  const vipPrice = saleActive ? VIP_SALE_PRICE_RUB : VIP_PRICE_RUB;
   const title = (en ? edited?.titleEn : edited?.titleRu) || (en ? "Rusty.Lub" : "Rusty.Lub");
   const tagline = (en ? edited?.taglineEn : edited?.taglineRu)
     || (en ? "Classic vanilla Rust x1. No gameplay plugins, no pay-to-win, teams of up to 12." : "Классический Rust Vanilla x1. Без игровых плагинов и доната за преимущество, команды до 12 игроков.");
@@ -69,8 +66,8 @@ export default function HomeHub({ lang }: { lang: Lang }) {
     ? [["/servers", "Servers", "Live status, map and connection details."], ["/leaderboards", "Statistics", "Player rankings for this wipe and all time."], ["/clans", "Clans", "Create a clan, invite players, manage roles."], ["/giveaways", "Giveaways", "Prize draws for the community."], ["/wipes", "Wipe schedule", "Every upcoming global and map wipe."], ["/support", "Support", "Answers and a direct line to the team."]]
     : [["/servers", "Серверы", "Онлайн, карта и данные для подключения."], ["/leaderboards", "Статистика", "Рейтинги игроков за вайп и за всё время."], ["/clans", "Кланы", "Создавай клан, приглашай игроков, раздавай роли."], ["/giveaways", "Розыгрыши", "Призы для сообщества."], ["/wipes", "Расписание вайпов", "Все ближайшие Global и map-вайпы."], ["/support", "Поддержка", "Ответы на вопросы и связь с командой."]];
   const faq = en
-    ? [["How do I join?", "Press Play on the server card or paste the connect command into the F1 console in Rust."], ["When are the wipes?", "Global wipe on the first Thursday of the month, map wipe two weeks later. 22:00 Moscow time in winter, 21:00 in summer."], ["What does VIP give me?", "A priority place in the queue when the server is full. It gives no gameplay advantage."], ["Are clans allowed?", "Yes. Alliances are allowed and one team holds up to 12 players."]]
-    : [["Как подключиться?", "Нажми «Играть» на карточке сервера или вставь команду подключения в консоль F1 в Rust."], ["Когда вайпы?", "Global wipe — в первый четверг месяца, вайп карты — через две недели. Зимой в 22:00 МСК, летом в 21:00."], ["Что даёт VIP?", "Приоритет в очереди, когда сервер заполнен. Игрового преимущества он не даёт."], ["Можно играть кланом?", "Да. Альянсы разрешены, в одной команде — до 12 игроков."]];
+    ? [["How do I join?", "Press Play on the server card or paste the connect command into the F1 console in Rust."], ["When are the wipes?", "Global wipe on the first Thursday of the month, map wipe two weeks later. 22:00 Moscow time in winter, 21:00 in summer."], ["Are clans allowed?", "Yes. Alliances are allowed and one team holds up to 12 players."]]
+    : [["Как подключиться?", "Нажми «Играть» на карточке сервера или вставь команду подключения в консоль F1 в Rust."], ["Когда вайпы?", "Global wipe — в первый четверг месяца, вайп карты — через две недели. Зимой в 22:00 МСК, летом в 21:00."], ["Можно играть кланом?", "Да. Альянсы разрешены, в одной команде — до 12 игроков."]];
 
   return <div className="gh">
     <section className="gh-hero">
@@ -86,7 +83,6 @@ export default function HomeHub({ lang }: { lang: Lang }) {
         <p className="gh-lead">{tagline}</p>
         <div className="gh-cta">
           <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Play now" : "Играть"}</a>
-          <a className="gh-btn gh-btn-outline" href={prefix + "/store/vip"}>{en ? "Skip the queue from " : "VIP без очереди от "}{vipPrice} ₽</a>
           <a className="gh-btn gh-btn-ghost" href={discord} target="_blank" rel="noreferrer">Discord</a>
         </div>
       </div>
@@ -145,25 +141,6 @@ export default function HomeHub({ lang }: { lang: Lang }) {
     <section className="gh-section">
       <div className="gh-head"><h2>{en ? "Beyond the server" : "Не только сервер"}</h2></div>
       <div className="gh-grid">{features.map(([url, head, text]) => <a key={url} href={prefix + url}><h3>{head}</h3><p>{text}</p><span aria-hidden="true">→</span></a>)}</div>
-    </section>
-
-    <section className="gh-section">
-      <div className="gh-head"><h2>VIP</h2></div>
-      <div className="gh-pricing">
-        <article className="gh-price gh-price-best">
-          <span className="gh-tag">{en ? "Queue skip" : "Без очереди"}</span>
-          <h3>VIP Queue Pass</h3>
-          <p>{en ? `Priority entry when the server is full. ${vipDays} days, no auto-renewal.` : `Приоритетный вход, когда сервер заполнен. ${vipDays} дней, без автопродления.`}</p>
-          <div className="gh-price-row">{saleActive && <s>{VIP_PRICE_RUB} ₽</s>}<b>{vipPrice} ₽</b></div>
-          <a className="gh-btn gh-btn-primary" href={prefix + "/store/vip"}>{en ? "Buy VIP" : "Купить VIP"}</a>
-        </article>
-        <article className="gh-price">
-          <span className="gh-tag">Discord</span>
-          <h3>Discord Boosts</h3>
-          <p>{en ? "Boost the community Discord server and unlock perks for everyone." : "Бусты для Discord-сообщества: больше возможностей для всех участников."}</p>
-          <a className="gh-btn gh-btn-outline" href={prefix + "/store/discord-boosts"}>{en ? "Open" : "Подробнее"}</a>
-        </article>
-      </div>
     </section>
 
     <section className="gh-section gh-faq">

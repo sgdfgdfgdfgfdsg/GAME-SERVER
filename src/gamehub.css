@@ -42,7 +42,7 @@ html, body, .app-shell { background: var(--gh-bg) !important; }
 .wipe-banner * { color: #fff !important; }
 
 /* ---------- Layout ---------- */
-.gh { --pad: max(clamp(16px, 4vw, 64px), calc((100% - 1240px) / 2)); color: var(--gh-text); }
+.gh { --pad: max(clamp(16px, 4vw, 64px), calc((100% - 1320px) / 2)); color: var(--gh-text); }
 main .gh.gh.gh.gh.gh .gh-section, main .gh.gh.gh.gh.gh .gh-stats, main .gh.gh.gh.gh.gh .site-news { padding: clamp(40px, 6vw, 80px) var(--pad) 0; }
 .gh-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 main .gh.gh.gh.gh.gh .gh-head h2 { margin: 0; font-family: var(--gh-display); font-size: clamp(1.6rem, 3vw, 2.25rem); text-transform: uppercase; letter-spacing: 0.01em; font-weight: 800; }
@@ -75,7 +75,7 @@ main .gh.gh.gh.gh.gh button.gh-btn-outline { font-family: ui-monospace, Consolas
 .gh-hero-inner { max-width: 760px; }
 main .gh.gh.gh.gh.gh .gh-kicker { margin: 0 0 14px; color: var(--gh-accent-hover) !important; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
 main .gh.gh.gh.gh.gh .gh-hero h1 {
-  margin: 0 0 20px; color: #fff !important; font-family: var(--gh-display); font-size: clamp(3.4rem, 11vw, 8rem);
+  margin: 0 0 20px; color: #fff !important; font-family: var(--gh-display); font-size: clamp(3.2rem, 9.5vw, 7rem);
   line-height: 0.92; font-weight: 900; letter-spacing: 0.01em; text-transform: uppercase; text-shadow: 0 4px 40px rgb(0 0 0 / 50%);
 }
 main .gh.gh.gh.gh.gh .gh-lead { max-width: 52ch; margin: 0 0 32px; color: #d9d2c9 !important; font-size: clamp(1.05rem, 1.6vw, 1.25rem); }

@@ -4,7 +4,7 @@ import { loadPublicSiteConfig, usePublicSiteConfig } from '../lib/publicSiteConf
 
 type Section={id:string;type:'hero'|'text'|'cards'|'table'|'gallery'|'html';title:string;visible:boolean;design?:{background?:string;color?:string;borderRadius?:number;paddingTop?:number;paddingBottom?:number;maxWidth?:number;textAlign?:'left'|'center'|'right'};content:{text?:string;eyebrow?:string;buttonText?:string;buttonUrl?:string;image?:string;html?:string;items?:{title?:string;text?:string;image?:string;value?:string}[]}}
 type CmsSettings={maintenanceMode?:boolean;maintenanceMessage?:string;seo?:{title?:string;description?:string;keywords?:string;ogTitle?:string;ogDescription?:string;ogImage?:string;favicon?:string}}
-type CmsResult={page:{title:string;slug?:string;seo:{title:string;description:string;image:string};sections:Section[]};settings:CmsSettings}
+type CmsResult={page:{title:string;slug?:string;seo:{title?:string;description?:string;image?:string;ogTitle?:string;ogDescription?:string;ogImage?:string;canonical?:string;robots?:string};sections:Section[]};settings:CmsSettings}
 type CmsPageRecord=CmsResult['page'] & {slug:string}
 function SectionView({section}:{section:Section}){
  const c=section.content||{}
@@ -41,18 +41,34 @@ export function CmsPageFallback({path,existingPage,isEnglish}:{path:string;exist
   const seo=data?.page.seo
   const globalSeo=data?.settings.seo||siteSettings?.seo
   if(!data&&!globalSeo)return
-  if(data)document.title=seo?.title||globalSeo?.title||data.page.title
-  else if(globalSeo?.title&&document.title!==globalSeo.title&&!document.title.endsWith(' | '+globalSeo.title))document.title=(document.title?document.title+' | ':'')+globalSeo.title
-  const description=document.querySelector('meta[name="description"]')
-  if(description&&(seo?.description||globalSeo?.description))description.setAttribute('content',seo?.description||globalSeo?.description||'')
-  const keywords=document.querySelector('meta[name="keywords"]')
-  if(keywords&&globalSeo?.keywords)keywords.setAttribute('content',globalSeo.keywords)
-  const ogTitle=document.querySelector('meta[property="og:title"]')
-  if(ogTitle)ogTitle.setAttribute('content',globalSeo?.ogTitle||seo?.title||globalSeo?.title||data?.page.title||document.title)
-  const ogDescription=document.querySelector('meta[property="og:description"]')
-  if(ogDescription&&(globalSeo?.ogDescription||seo?.description))ogDescription.setAttribute('content',globalSeo?.ogDescription||seo?.description||'')
-  const ogImage=document.querySelector('meta[property="og:image"]')
-  if(ogImage&&(globalSeo?.ogImage||seo?.image))ogImage.setAttribute('content',globalSeo?.ogImage||seo?.image||'')
+  const title=seo?.title||globalSeo?.title||data?.page.title
+  if(title)document.title=title
+  const description=seo?.description||globalSeo?.description||''
+  const keywords=globalSeo?.keywords||''
+  const ogTitle=seo?.ogTitle||globalSeo?.ogTitle||seo?.title||globalSeo?.title||data?.page.title||document.title
+  const ogDescription=seo?.ogDescription||globalSeo?.ogDescription||description
+  const ogImage=seo?.ogImage||seo?.image||globalSeo?.ogImage||''
+  const canonical=document.querySelector('link[rel="canonical"]')
+  let canonicalUrl=window.location.origin+(window.location.pathname==='/'?'/':window.location.pathname)
+  if(seo?.canonical){
+   try{canonicalUrl=new URL(seo.canonical,window.location.origin).toString()}catch{/* keep the current page URL */}
+  }
+  const setMeta=(selector:string,value:string)=>{
+   const element=document.querySelector(selector)
+   if(element&&value)element.setAttribute('content',value)
+  }
+  setMeta('meta[name="description"]',description)
+  setMeta('meta[name="keywords"]',keywords)
+  setMeta('meta[property="og:title"]',ogTitle)
+  setMeta('meta[property="og:description"]',ogDescription)
+  setMeta('meta[property="og:image"]',ogImage)
+  setMeta('meta[property="og:url"]',canonicalUrl)
+  setMeta('meta[name="twitter:title"]',ogTitle)
+  setMeta('meta[name="twitter:description"]',ogDescription)
+  setMeta('meta[name="twitter:image"]',ogImage)
+  if(canonical)canonical.setAttribute('href',canonicalUrl)
+  const robots=document.querySelector('meta[name="robots"]')
+  if(robots)robots.setAttribute('content',data?.settings.maintenanceMode?'noindex,nofollow':seo?.robots||'index,follow')
   const favicon=document.querySelector('link[rel="icon"]')
   if(favicon&&globalSeo?.favicon)favicon.setAttribute('href',globalSeo.favicon)
  },[data,siteSettings])

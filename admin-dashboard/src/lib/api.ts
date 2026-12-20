@@ -32,3 +32,24 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
   if (!response.ok) throw new ApiError(typeof data.error === 'string' ? data.error : 'request_failed', response.status)
   return data as T
 }
+
+export async function apiUpload<T>(path: string, file: File): Promise<T> {
+  await auth.authStateReady()
+  const user = auth.currentUser
+  if (!user) throw new ApiError('unauthorized', 401)
+  const token = await user.getIdToken()
+  const response = await fetch(apiBase + path, {
+    method: 'POST',
+    cache: 'no-store',
+    headers: {
+      Authorization: 'Bearer ' + token,
+      'X-Site-Id': new URLSearchParams(window.location.search).get('siteId') || 'rusty-lub-online',
+      'Content-Type': file.type,
+    },
+    body: file,
+    signal: AbortSignal.timeout(60_000),
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new ApiError(typeof data.error === 'string' ? data.error : 'upload_failed', response.status)
+  return data as T
+}

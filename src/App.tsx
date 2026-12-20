@@ -208,8 +208,6 @@ function App({ initialPath }: { initialPath?: string } = {}) {
       script.src = "https://mc.yandex.ru/metrika/tag.js";
       script.dataset.rustylubMetrika = counterId;
       document.head.appendChild(script);
-    } else {
-      (window as Window & { ym?: (...args: unknown[]) => void }).ym?.(counterId, "init", { defer: true });
     }
   }, [analyticsConsent, publicConfig?.seo?.yandexMetrikaId, publicConfig?.settings?.seo?.yandexMetrikaId]);
 

@@ -17,7 +17,7 @@ const OTHER_ADMIN = "76561198000000003";
 const MODERATOR = "76561198000000004";
 const ENV_OWNER = "76561198000000005";
 
-async function setup({ extraOwnerIds = [], f7ServerToken = "", listRecentAccess = () => [], supabaseAuth = null, supabaseAdminOverviewRead = null, supabaseCommerceRead = null, supabaseCmsRead = null, supabaseRustStatsSessionRead = null, supabaseRustStatsSessionWrite = null, supabaseNotifications = null, supabaseSupportChats = null, supabaseAdminOrders = null } = {}) {
+async function setup({ extraOwnerIds = [], f7ServerToken = "", listRecentAccess = () => [], supabaseAuth = null, supabaseAdminOverviewRead = null, supabaseCommerceRead = null, supabaseCmsRead = null, supabaseRustStatsSessionRead = null, supabaseRustStatsSessionWrite = null, supabaseNotifications = null, supabaseSupportChats = null, supabaseAdminOrders = null, storageFetch = null } = {}) {
   const db = createFakeDb();
   const calls = { updateUser: [], revoke: [], rcon: [], rconWeb: [] };
   const auth = {
@@ -51,7 +51,7 @@ async function setup({ extraOwnerIds = [], f7ServerToken = "", listRecentAccess 
     next();
   });
   registerAdminRoutes({
-    app, db, auth, supabaseAuth, supabaseNotifications, supabaseSupportChats, supabaseAdminOrders, supabaseAdminOverviewRead, supabaseCommerceRead, supabaseCmsRead, supabaseRustStatsSessionRead, supabaseRustStatsSessionWrite, FieldValue, Timestamp,
+    app, db, auth, supabaseAuth, supabaseNotifications, supabaseSupportChats, supabaseAdminOrders, supabaseAdminOverviewRead, supabaseCommerceRead, supabaseCmsRead, supabaseRustStatsSessionRead, supabaseRustStatsSessionWrite, supabaseStorageUrl: storageFetch ? "https://storage-test.supabase.co" : "", supabaseStorageSecretKey: storageFetch ? "test-secret-key" : "", storageFetch: storageFetch || globalThis.fetch, FieldValue, Timestamp,
     authenticatedSteamUid: async (req) => { const uid = req.headers["x-uid"]; if (!uid) throw new Error("unauthorized"); return String(uid); },
     requestFrontendOrigin: () => "https://rusty-lub.online",
     ownerIds: new Set([OWNER, ...extraOwnerIds]),
@@ -91,6 +91,36 @@ async function setup({ extraOwnerIds = [], f7ServerToken = "", listRecentAccess 
   return { db, calls, call, base, eventStream, close: () => new Promise((resolve) => server.close(resolve)) };
 }
 
+test("CMS media library is owner-only and validates image bytes and site-scoped deletes", async () => {
+  const requests = [];
+  const storageFetch = async (url, init = {}) => {
+    requests.push({ url: String(url), init });
+    if (String(url).includes("/object/list/site-media")) return new Response(JSON.stringify([{ name: "11111111-1111-4111-8111-111111111111.png", created_at: "2026-12-20T12:00:00.000Z", metadata: { mimetype: "image/png", size: 8 } }]), { status: 200 });
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
+  const t = await setup({ storageFetch });
+  try {
+    assert.equal((await t.call(null, "GET", "/cms/media")).status, 401);
+    const denied = await t.call(ADMIN, "GET", "/cms/media", undefined, undefined, "admin");
+    assert.equal(denied.status, 403);
+    const listed = await t.call(OWNER, "GET", "/cms/media");
+    assert.equal(listed.status, 200);
+    assert.equal(listed.body.media[0].url, "https://storage-test.supabase.co/storage/v1/object/public/site-media/rusty-lub-online/11111111-1111-4111-8111-111111111111.png");
+    const invalid = await fetch(t.base + "/cms/media", { method: "POST", headers: { "x-uid": "steam_" + OWNER, "Content-Type": "image/png" }, body: Buffer.from("not-a-png") });
+    assert.equal(invalid.status, 400);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const uploaded = await fetch(t.base + "/cms/media", { method: "POST", headers: { "x-uid": "steam_" + OWNER, "Content-Type": "image/png" }, body: png });
+    assert.equal(uploaded.status, 201);
+    const uploadRequest = requests.find(item => item.init.method === "POST" && item.url.includes("/object/site-media/"));
+    assert.equal(uploadRequest.init.headers.Authorization, "Bearer test-secret-key");
+    assert.equal(uploadRequest.init.headers["x-upsert"], "false");
+    const badDelete = await t.call(OWNER, "DELETE", "/cms/media", { path: "another-site/11111111-1111-4111-8111-111111111111.png" });
+    assert.equal(badDelete.status, 400);
+    const deleted = await t.call(OWNER, "DELETE", "/cms/media", { path: "rusty-lub-online/11111111-1111-4111-8111-111111111111.png" });
+    assert.equal(deleted.status, 200);
+    assert.ok(requests.some(item => item.init.method === "DELETE" && item.url.endsWith("/object/site-media")));
+  } finally { await t.close(); }
+});
 test("private monitoring falls back to current RAM visitor events during Firestore quota exhaustion", async () => {
   const now = new Date().toISOString();
   const t = await setup({ listRecentAccess: () => [{ id: "ram-1", siteId: "rusty-lub-online", ip: "203.0.113.8", steamId64: OWNER, nickname: "[EAC]{CHEATER} Rusty.Lub", sessionHash: "owner-session", path: "/cms/me", lastSeenAt: now, createdAt: now, browser: "Firefox", os: "Windows", device: "Desktop" }] });

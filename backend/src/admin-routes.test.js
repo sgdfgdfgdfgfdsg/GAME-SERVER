@@ -103,6 +103,7 @@ test("CMS media library is owner-only and validates image bytes and site-scoped 
     assert.equal((await t.call(null, "GET", "/cms/media")).status, 401);
     const unauthorizedUpload = await fetch(t.base + "/cms/media", { method: "POST", headers: { "Content-Type": "image/png" }, body: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) });
     assert.equal(unauthorizedUpload.status, 401);
+    await unauthorizedUpload.arrayBuffer();
     assert.equal(requests.length, 0);
     const denied = await t.call(ADMIN, "GET", "/cms/media", undefined, undefined, "admin");
     assert.equal(denied.status, 403);
@@ -111,9 +112,12 @@ test("CMS media library is owner-only and validates image bytes and site-scoped 
     assert.equal(listed.body.media[0].url, "https://storage-test.supabase.co/storage/v1/object/public/site-media/rusty-lub-online/11111111-1111-4111-8111-111111111111.png");
     const invalid = await fetch(t.base + "/cms/media", { method: "POST", headers: { "x-uid": "steam_" + OWNER, "Content-Type": "image/png" }, body: Buffer.from("not-a-png") });
     assert.equal(invalid.status, 400);
+    await invalid.arrayBuffer();
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     const uploaded = await fetch(t.base + "/cms/media", { method: "POST", headers: { "x-uid": "steam_" + OWNER, "Content-Type": "image/png" }, body: png });
-    assert.equal(uploaded.status, 201, JSON.stringify(await uploaded.clone().json().catch(() => ({}))));
+    const uploadedBody = await uploaded.json().catch(() => ({}));
+    assert.equal(uploaded.status, 201, JSON.stringify(uploadedBody));
+    assert.ok(uploadedBody.media.path.startsWith("rusty-lub-online/"));
     const uploadRequest = requests.find(item => item.init.method === "POST" && item.url.includes("/object/site-media/"));
     assert.equal(uploadRequest.init.headers.Authorization, "Bearer test-secret-key");
     assert.equal(uploadRequest.init.headers["x-upsert"], "false");

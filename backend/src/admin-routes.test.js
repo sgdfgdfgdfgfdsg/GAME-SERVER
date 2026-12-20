@@ -101,6 +101,9 @@ test("CMS media library is owner-only and validates image bytes and site-scoped 
   const t = await setup({ storageFetch });
   try {
     assert.equal((await t.call(null, "GET", "/cms/media")).status, 401);
+    const unauthorizedUpload = await fetch(t.base + "/cms/media", { method: "POST", headers: { "Content-Type": "image/png" }, body: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) });
+    assert.equal(unauthorizedUpload.status, 401);
+    assert.equal(requests.length, 0);
     const denied = await t.call(ADMIN, "GET", "/cms/media", undefined, undefined, "admin");
     assert.equal(denied.status, 403);
     const listed = await t.call(OWNER, "GET", "/cms/media");
@@ -146,6 +149,14 @@ test("private monitoring falls back to current RAM visitor events during Firesto
   } finally { await t.close(); }
 });
 
+test("CMS media storage network failures return a controlled 503", async () => {
+  const t = await setup({ storageFetch: async () => { throw new Error("private transport detail"); } });
+  try {
+    const response = await t.call(OWNER, "GET", "/cms/media");
+    assert.equal(response.status, 503);
+    assert.deepEqual(response.body, { error: "media_storage_unavailable" });
+  } finally { await t.close(); }
+});
 test("visitor IP resolution prefers verified Cloudflare, then forwarded and real IP headers", () => {
   assert.equal(visitorIp({ headers: { "cf-connecting-ip": "2001:db8::1", "cf-ray": "abc-LHR", "x-forwarded-for": "203.0.113.1" }, ip: "10.0.0.1" }), "2001:db8::1");
   assert.equal(visitorIp({ headers: { "x-forwarded-for": "203.0.113.2, 10.0.0.1" }, ip: "10.0.0.1" }), "203.0.113.2");

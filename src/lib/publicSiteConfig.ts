@@ -3,8 +3,8 @@ import { apiBase } from "./api";
 
 export type PublicSiteConfig = {
   site?: { id: string; domain: string; name: string };
-  settings?: { seo?: { title?: string; description?: string; keywords?: string; ogTitle?: string; ogDescription?: string; ogImage?: string; favicon?: string }; maintenanceMode?: boolean; maintenanceMessage?: string; public?: Record<string, string | number> };
-  seo?: { title?: string; description?: string; keywords?: string; ogTitle?: string; ogDescription?: string; ogImage?: string; favicon?: string };
+  settings?: { seo?: { title?: string; description?: string; keywords?: string; ogTitle?: string; ogDescription?: string; ogImage?: string; favicon?: string; yandexMetrikaId?: string }; maintenanceMode?: boolean; maintenanceMessage?: string; public?: Record<string, string | number> };
+  seo?: { title?: string; description?: string; keywords?: string; ogTitle?: string; ogDescription?: string; ogImage?: string; favicon?: string; yandexMetrikaId?: string };
   contacts?: { email?: string; discord?: string; telegram?: string };
   server?: { logoUrl?: string; serverName?: string; serverAddress?: string; serverHost?: string; serverPort?: number; serverMode?: string; teamLimit?: number; maxPlayers?: number; region?: string; map?: string; battleMetricsUrl?: string; rustMapsUrl?: string };
   wipeSchedule?: { timezone?: string; globalRule?: string; mapRule?: string; nextWipeAt?: string; nextWipeKind?: "global" | "map"; hour?: number };

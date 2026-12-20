@@ -1695,6 +1695,11 @@ export function registerAdminRoutes({
     title: cleanText(value?.title || "", 160),
     description: cleanText(value?.description || "", 320),
     image: cleanText(value?.image || "", 2048),
+    ogTitle: cleanText(value?.ogTitle || "", 160),
+    ogDescription: cleanText(value?.ogDescription || "", 320),
+    ogImage: cleanText(value?.ogImage || "", 2048),
+    canonical: safePublicUrl(value?.canonical || "", true),
+    robots: ["index,follow", "noindex,follow", "index,nofollow", "noindex,nofollow"].includes(value?.robots) ? value.robots : "index,follow",
   });
   const pageSections = (value) => {
     if (!Array.isArray(value) || value.length > 50) return null;
@@ -2797,6 +2802,7 @@ export function registerAdminRoutes({
       ogDescription: cleanText(value?.seo?.ogDescription || "", 320),
       ogImage: cleanText(value?.seo?.ogImage || "", 2048),
       favicon: cleanText(value?.seo?.favicon || "", 2048),
+      yandexMetrikaId: /^\d{1,12}$/.test(String(value?.seo?.yandexMetrikaId || "")) ? String(value.seo.yandexMetrikaId) : "",
     },
     public: {
       logoUrl: safePublicUrl(value?.public?.logoUrl || "/brand/rustylub-logo.jpeg", true) || "/brand/rustylub-logo.jpeg",

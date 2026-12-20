@@ -136,14 +136,14 @@ function MediaLibraryModal({ onClose, onSelect }: { onClose: () => void; onSelec
     if (file.size < 1 || file.size > 10 * 1024 * 1024) { setError('Размер файла должен быть от 1 байта до 10 МБ.'); return }
     setUploading(true); setError('')
     try { await apiUpload<{ media: MediaItem }>('/cms/media', file); await loadMedia() }
-    catch (e) { setError(errorMessage(e)) }
+    catch (e) { setError(mediaErrorMessage(e)) }
     finally { setUploading(false); if (fileRef.current) fileRef.current.value = '' }
   }
   async function deleteFile(item: MediaItem) {
     if (!window.confirm('Удалить изображение ' + item.name + '? Если оно используется на странице, изображение перестанет отображаться.')) return
     setError('')
     try { await apiFetch('/cms/media', { method: 'DELETE', body: { path: item.path } }); setMedia(current => current.filter(file => file.path !== item.path)) }
-    catch (e) { setError(errorMessage(e)) }
+    catch (e) { setError(mediaErrorMessage(e)) }
   }
   async function copyUrl(url: string) {
     try { await navigator.clipboard.writeText(url) }

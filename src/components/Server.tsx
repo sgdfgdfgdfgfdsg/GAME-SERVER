@@ -53,19 +53,54 @@ export function ConnectBox({ server, lang, play = true }: { server: Server; lang
   </div>;
 }
 
+type BmInfo = { players: number; maxPlayers: number; online: boolean; rank: number | null; map: string; lastWipe: string };
 export function BattleMetricsLinks({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const config = usePublicSiteConfig();
   const battleMetricsUrl = config?.server?.battleMetricsUrl || "https://battlemetrics.ru/game/rust/server/54724752?from=widget";
   const connectAddress = config?.server?.serverAddress || SITE_CONFIG.server.address;
-  return <div className="battlemetrics-links" style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 14, marginTop: 22, width: "100%" }}>
-    <a href={battleMetricsUrl} target="_blank" rel="noreferrer" aria-label={en ? "Open Rusty.Lub EU Medium on BattleMetrics" : "Открыть Rusty.Lub EU Medium на BattleMetrics"} style={{ display: "block", flex: "1 1 320px", width: "100%", maxWidth: 560 }}>
-      <img src="https://battlemetrics.ru/w/560/54724752-light-ff5d6e.svg" alt="Rusty.Lub EU Medium" width="560" style={{ display: "block", width: "100%", maxWidth: 560, height: "auto" }} />
-    </a>
-    <a href={"steam://connect/" + connectAddress} aria-label={en ? "Connect to Rusty.Lub EU Medium" : "Подключиться к Rusty.Lub EU Medium"} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto" }}>
-      <img src="https://battlemetrics.ru/w/connect/54724752-light.svg" alt={en ? "Connect" : "Подключиться"} width="160" style={{ display: "block", width: 160, maxWidth: "100%", height: "auto" }} />
-    </a>
-  </div>;
+  const id = SITE_CONFIG.server.battlemetricsId;
+  const [info, setInfo] = useState<BmInfo | null>(null);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const response = await fetch("https://api.battlemetrics.com/servers/" + id);
+        if (!response.ok) throw new Error("unavailable");
+        const attributes = (await response.json())?.data?.attributes;
+        if (typeof attributes?.players !== "number" || typeof attributes.maxPlayers !== "number") throw new Error("unexpected data");
+        const details = attributes.details || {};
+        if (active) setInfo({
+          players: attributes.players, maxPlayers: attributes.maxPlayers, online: attributes.status === "online",
+          rank: typeof attributes.rank === "number" ? attributes.rank : null,
+          map: typeof details.map === "string" ? details.map : "",
+          lastWipe: typeof details.rust_last_wipe === "string" ? details.rust_last_wipe : "",
+        });
+      } catch { if (active) setInfo(null); }
+    };
+    void load();
+    const timer = window.setInterval(() => void load(), 120_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [id]);
+  const pct = info?.online && info.maxPlayers ? Math.min(100, Math.round(info.players / info.maxPlayers * 100)) : 0;
+  const wiped = info?.lastWipe ? new Date(info.lastWipe) : null;
+  const wipedText = wiped && !Number.isNaN(wiped.getTime()) ? new Intl.DateTimeFormat(en ? "en-GB" : "ru-RU", { day: "numeric", month: "long" }).format(wiped) : "—";
+  return <section className="bm-card" aria-label="BattleMetrics">
+    <div className="bm-head">
+      <strong>BattleMetrics</strong>
+      <span className={"bm-status" + (info ? (info.online ? " is-online" : " is-offline") : "")}><i aria-hidden="true" />{info ? (info.online ? (en ? "Online" : "В сети") : (en ? "Offline" : "Не в сети")) : (en ? "No data" : "Нет данных")}</span>
+    </div>
+    <dl className="bm-numbers">
+      <div><dt>{en ? "Players" : "Игроки"}</dt><dd>{info?.online ? info.players : "—"}<small>/{info?.maxPlayers ?? SITE_CONFIG.server.maxPlayers}</small></dd></div>
+      <div><dt>{en ? "Rank" : "Рейтинг"}</dt><dd>{info?.rank ? "#" + info.rank : "—"}</dd></div>
+      <div><dt>{en ? "Last wipe" : "Последний вайп"}</dt><dd className="bm-small">{wipedText}</dd></div>
+    </dl>
+    <div className="bm-bar" role="img" aria-label={en ? "Server population" : "Заполненность сервера"}><span style={{ width: pct + "%" }} /></div>
+    <div className="bm-actions">
+      <a className="btn btn-red" href={"steam://connect/" + connectAddress}>{en ? "Connect" : "Подключиться"}</a>
+      <a className="btn btn-ghost" href={battleMetricsUrl} target="_blank" rel="noreferrer">{en ? "Open BattleMetrics" : "Открыть BattleMetrics"}</a>
+    </div>
+  </section>;
 }
 
 export function NextWipe({ lang }: { lang: Lang }) {

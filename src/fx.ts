@@ -1,6 +1,6 @@
 // Premium micro-interactions: cursor spotlight on cards and scroll reveal. Pure progressive enhancement.
 const SPOT = ".server-card, .page-panel, .store-product-card, .rules-grid > *, .server-list li, .giveaway-feature, .clan-panel, .faq-section details, .hero-meta li, .store-checkout, .account-panel";
-const REVEAL = ".content-section > *, .rules-grid > *, .store-product-card, .server-list li, .faq-section details";
+const REVEAL = ".content-section > *, .rules-grid > *, .store-product-card, .server-list li, .faq-section details, .page-section .page-columns > *, .page-section .store-layout > *, .page-section .upcoming-wipes li, .page-section .wipe-days > div, .page-section .showcase > *, .page-section .legal-text > *";
 
 if (typeof window !== "undefined" && typeof document !== "undefined") {
   const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -30,12 +30,15 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
         io.unobserve(entry.target);
       }
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+    let revealIndex = 0;
     const scan = () => {
+      revealIndex = 0;
       document.querySelectorAll(REVEAL).forEach((el) => {
         if (seen.has(el)) return;
         seen.add(el);
         const top = el.getBoundingClientRect().top;
         if (top < window.innerHeight * 0.92) return; // already visible: never hide above-the-fold content
+        (el as HTMLElement).style.setProperty("--rd", (revealIndex++ % 4) * 70 + "ms");
         el.classList.add("rl-reveal");
         io.observe(el);
       });

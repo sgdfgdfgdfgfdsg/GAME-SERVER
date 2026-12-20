@@ -37,6 +37,41 @@ function useCopy(text: string) {
   return [state, copy] as const;
 }
 
+
+export function ServerCard({ server, lang }: { server: ReturnType<typeof configuredServer>; lang: Lang }) {
+  const en = lang === "en";
+  const prefix = en ? "/en" : "";
+  const config = usePublicSiteConfig();
+  const live = useLive(server.battlemetricsId);
+  const wipe = configuredWipe(config, lang);
+  const command = "client.connect " + server.address;
+  const [copied, copy] = useCopy(command);
+  const free = live?.online ? Math.max(0, live.maxPlayers - live.players) : null;
+  const pct = live?.online && live.maxPlayers ? Math.min(100, Math.round(live.players / live.maxPlayers * 100)) : 0;
+  return (
+  <article className="gh-server">
+      <div className="gh-server-art" aria-hidden="true" />
+      <div className="gh-server-body">
+        <div className="gh-server-top">
+          <span className="gh-tag">{server.rates}</span>
+          <span className={"gh-pop" + (live?.online ? " is-online" : "")}><i aria-hidden="true" />{live?.online ? live.players + "/" + live.maxPlayers : (en ? "Checking…" : "Проверяем…")}</span>
+        </div>
+        <h3><a href={prefix + "/servers/" + server.slug}>{server.name}</a></h3>
+        <p>{en ? `${server.region}, ${server.map} map, teams up to ${server.teamLimit}. Standard rates, no gameplay plugins.` : `${server.region === "Europe" ? "Европа" : server.region}, карта ${server.map === "Procedural" ? "Procedural" : server.map}, команды до ${server.teamLimit}. Стандартные рейты, без игровых плагинов.`}</p>
+        <div className="gh-bar" role="img" aria-label={en ? "Server population" : "Заполненность сервера"}><span style={{ width: pct + "%" }} /></div>
+        <dl className="gh-server-facts">
+          <div><dt>{en ? "Open slots" : "Свободно слотов"}</dt><dd>{free ?? "—"}</dd></div>
+          <div><dt>{en ? "Next wipe" : "Следующий вайп"}</dt><dd suppressHydrationWarning>{wipe.date.replace(/\s?г\.$/, "")}</dd></div>
+          <div><dt>{en ? "Countdown" : "Осталось"}</dt><dd><WipeCountdown lang={lang} /></dd></div>
+        </dl>
+        <div className="gh-server-actions">
+          <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Connect" : "Играть"}</a>
+          <button type="button" className="gh-btn gh-btn-outline" onClick={() => void copy()}>{copied === "ok" ? (en ? "Copied" : "Скопировано") : copied === "fail" ? (en ? "Copy manually" : "Скопируйте вручную") : command}</button>
+        </div>
+      </div>
+    </article>);
+}
+
 export default function HomeHub({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const prefix = en ? "/en" : "";
@@ -44,10 +79,7 @@ export default function HomeHub({ lang }: { lang: Lang }) {
   const edited = useSiteContent()?.home;
   const server = configuredServer(SITE_CONFIG.server, config);
   const live = useLive(server.battlemetricsId);
-  const wipe = configuredWipe(config, lang);
   const discord = config?.contacts?.discord || "https://discord.gg/rustylub";
-  const command = "client.connect " + server.address;
-  const [copied, copy] = useCopy(command);
   const [wipes, setWipes] = useState<ReturnType<typeof getUpcomingWipes>>([]);
   useEffect(() => setWipes(getUpcomingWipes(3)), []);
 
@@ -56,8 +88,6 @@ export default function HomeHub({ lang }: { lang: Lang }) {
     || (en ? "Classic vanilla Rust x1. No gameplay plugins, no pay-to-win, teams of up to 12." : "Классический Rust Vanilla x1. Без игровых плагинов и доната за преимущество, команды до 12 игроков.");
   const dateFormat = new Intl.DateTimeFormat(en ? "en-GB" : "ru-RU", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
   const wipeLabel = (kind: string) => kind === "global" ? "Global wipe" : (en ? "Map wipe" : "Вайп карты");
-  const free = live?.online ? Math.max(0, live.maxPlayers - live.players) : null;
-  const pct = live?.online && live.maxPlayers ? Math.min(100, Math.round(live.players / live.maxPlayers * 100)) : 0;
 
   const steps = en
     ? [["Pick the server", "Open the server list and choose Rusty.Lub EU Medium."], ["Press Connect", "Steam launches Rust and joins the server for you."], ["Link your accounts", "Sign in with Steam and link Discord to get rewards and stats."]]
@@ -110,27 +140,7 @@ export default function HomeHub({ lang }: { lang: Lang }) {
 
     <section className="gh-section" id="servers">
       <div className="gh-head"><h2>{en ? "Servers" : "Серверы"}</h2><a href={prefix + "/servers"}>{en ? "All details →" : "Подробнее →"}</a></div>
-      <article className="gh-server">
-        <div className="gh-server-art" aria-hidden="true" />
-        <div className="gh-server-body">
-          <div className="gh-server-top">
-            <span className="gh-tag">{server.rates}</span>
-            <span className={"gh-pop" + (live?.online ? " is-online" : "")}><i aria-hidden="true" />{live?.online ? live.players + "/" + live.maxPlayers : (en ? "Checking…" : "Проверяем…")}</span>
-          </div>
-          <h3><a href={prefix + "/servers/" + server.slug}>{server.name}</a></h3>
-          <p>{en ? `${server.region}, ${server.map} map, teams up to ${server.teamLimit}. Standard rates, no gameplay plugins.` : `${server.region === "Europe" ? "Европа" : server.region}, карта ${server.map === "Procedural" ? "Procedural" : server.map}, команды до ${server.teamLimit}. Стандартные рейты, без игровых плагинов.`}</p>
-          <div className="gh-bar" role="img" aria-label={en ? "Server population" : "Заполненность сервера"}><span style={{ width: pct + "%" }} /></div>
-          <dl className="gh-server-facts">
-            <div><dt>{en ? "Open slots" : "Свободно слотов"}</dt><dd>{free ?? "—"}</dd></div>
-            <div><dt>{en ? "Next wipe" : "Следующий вайп"}</dt><dd suppressHydrationWarning>{wipe.date.replace(/\s?г\.$/, "")}</dd></div>
-            <div><dt>{en ? "Countdown" : "Осталось"}</dt><dd><WipeCountdown lang={lang} /></dd></div>
-          </dl>
-          <div className="gh-server-actions">
-            <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Connect" : "Играть"}</a>
-            <button type="button" className="gh-btn gh-btn-outline" onClick={() => void copy()}>{copied === "ok" ? (en ? "Copied" : "Скопировано") : copied === "fail" ? (en ? "Copy manually" : "Скопируйте вручную") : command}</button>
-          </div>
-        </div>
-      </article>
+      <ServerCard server={server} lang={lang} />
     </section>
 
     <section className="gh-section">

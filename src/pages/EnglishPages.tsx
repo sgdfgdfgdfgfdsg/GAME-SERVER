@@ -1,8 +1,9 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Cookies, Privacy, Terms } from "../components/Legal";
 import { SITE_CONFIG, VIP_PRICE_RUB, VIP_SALE_PRICE_RUB, VIP_SALE_END_AT } from "../config/site";
-import HomeHub from "../components/HomeHub";
-import { NextWipe, ServerList, ServerShowcase, ServerOverview, WipeCountdown, UpcomingWipes, WipeDays } from "../components/Server";
+import { usePublicSiteConfig } from "../lib/publicSiteConfig";
+import HomeHub, { ServerCard } from "../components/HomeHub";
+import { NextWipe, configuredServer, ServerShowcase, ServerOverview, WipeCountdown, UpcomingWipes, WipeDays } from "../components/Server";
 
 import PlayerLeaderboard from "../components/PlayerLeaderboard";
 import DiscordBoostCheckout from "../components/DiscordBoostCheckout";
@@ -46,9 +47,10 @@ export function HomePageEn() {
  return <HomeHub lang="en" />;
 }
 export function ServersPageEn() {
+ const config = usePublicSiteConfig();
  return <section className="content-section page-section page-servers">
   {title("Servers","One European server. Press Play to connect through Steam.")}
-  <ServerList lang="en" />
+  <div className="gh gh-page">{SITE_CONFIG.servers.map((server) => <ServerCard key={server.id} server={configuredServer(server, config)} lang="en" />)}</div>
   <ServerOverview server={SITE_CONFIG.server} lang="en" />
   <ServerAnnouncementEn />
  </section>;

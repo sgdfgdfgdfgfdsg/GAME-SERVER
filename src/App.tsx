@@ -70,19 +70,21 @@ type NavItem = readonly [string, string];
 type NavEntry = NavItem | { label: string; items: readonly NavItem[] };
 const ruNav: readonly NavEntry[] = [
   ["/", "Главная"],
-  { label: "Серверы", items: [["/servers", "Серверы"], ["/leaderboards", "Статистика"], ["/wipes", "Расписание вайпов"], ["/clans", "Кланы"]] },
+  ["/servers", "Серверы"],
   ["/store", "Магазин"],
-  { label: "Официальные площадки", items: [["/community", "Все площадки"]] },
-  { label: "Игрокам", items: [["/rules", "Правила"], ["/link", "Привязка аккаунтов"], ["/giveaways", "Розыгрыши"]] },
-  { label: "Поддержка", items: [["/support", "Поддержка"]] },
+  ["/leaderboards", "Статистика"],
+  ["/clans", "Кланы"],
+  { label: "Ещё", items: [["/wipes", "Расписание вайпов"], ["/rules", "Правила"], ["/giveaways", "Розыгрыши"], ["/link", "Привязка аккаунтов"], ["/community", "Официальные площадки"]] },
+  ["/support", "Поддержка"],
 ];
 const enNav: readonly NavEntry[] = [
   ["/", "Home"],
-  { label: "Servers", items: [["/servers", "Servers"], ["/leaderboards", "Leaderboards"], ["/wipes", "Wipe schedule"], ["/clans", "Clans"]] },
+  ["/servers", "Servers"],
   ["/store", "Store"],
-  { label: "Official platforms", items: [["/community", "All platforms"]] },
-  { label: "Players", items: [["/rules", "Rules"], ["/link", "Link Accounts"], ["/giveaways", "Giveaways"]] },
-  { label: "Support", items: [["/support", "Support"]] },
+  ["/leaderboards", "Leaderboards"],
+  ["/clans", "Clans"],
+  { label: "More", items: [["/wipes", "Wipe schedule"], ["/rules", "Rules"], ["/giveaways", "Giveaways"], ["/link", "Link Accounts"], ["/community", "Official platforms"]] },
+  ["/support", "Support"],
 ];
 function App({ initialPath }: { initialPath?: string } = {}) {
   const getPath = () => initialPath ?? (typeof window !== "undefined" ? window.location.pathname.replace(/\/$/, "") || "/" : "/");
@@ -289,17 +291,39 @@ function App({ initialPath }: { initialPath?: string } = {}) {
       <button className="mobile-menu" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? (isEnglish ? "Close menu" : "Закрыть меню") : (isEnglish ? "Open menu" : "Открыть меню")} aria-expanded={menuOpen} aria-controls="primary-navigation">{menuOpen ? "✕" : "☰"}</button>
     </header>
     <main id="main-content"><CmsPageFallback path={routePath} existingPage={activePage || (isEnglish ? <NotFoundPageEn /> : <NotFoundPage />)} isEnglish={isEnglish} /></main>
-    <footer className="footer">
-      <p>© 2026 Rusty.Lub. {isEnglish ? "An unofficial project, not affiliated with Facepunch Studios." : "Неофициальный проект, не связан с Facepunch Studios."}</p>
-      <nav aria-label={isEnglish ? "Footer" : "Нижнее меню"}>
-        <a href={localize("/privacy")}>{isEnglish ? "Privacy" : "Конфиденциальность"}</a>
-        <a href={localize("/terms")}>{isEnglish ? "User Agreement" : "Пользовательское соглашение"}</a>
-        <a href={localize("/cookies")}>Cookies</a>
-        <button type="button" className="footer-cookie-settings" onClick={() => setCookieSettingsOpen(true)}>{isEnglish ? "Cookie settings" : "Настройки cookies"}</button>
-        <a href={localize("/rules")}>{isEnglish ? "Server rules" : "Правила сервера"}</a>
-        <a href={publicConfig?.contacts?.discord || "https://discord.gg/rustylub"} target="_blank" rel="noreferrer">Discord</a>
-        <a href={"mailto:" + (publicConfig?.contacts?.email || "rusty.lub-slq@inbox.ru")}>{publicConfig?.contacts?.email || "rusty.lub-slq@inbox.ru"}</a>
-      </nav>
+    <footer className="footer site-footer">
+      <div className="site-footer-grid">
+        <div className="site-footer-brand">
+          <a className="logo" href={localize("/")} aria-label="Rusty.Lub"><img src={publicConfig?.server?.logoUrl || "/brand/rustylub-logo.jpeg"} width="1280" height="853" alt="" /></a>
+          <p>{isEnglish ? "Classic vanilla Rust servers and a friendly community." : "Классические vanilla-серверы Rust и дружное сообщество."}</p>
+          <div className="site-footer-social">
+            <a href={publicConfig?.contacts?.discord || "https://discord.gg/rustylub"} target="_blank" rel="noreferrer">Discord</a>
+            <a href={publicConfig?.contacts?.telegram || "https://t.me/rustylub"} target="_blank" rel="noreferrer">Telegram</a>
+          </div>
+        </div>
+        <nav aria-label={isEnglish ? "Play" : "Игра"}>
+          <h3>{isEnglish ? "Play" : "Игра"}</h3>
+          <a href={localize("/servers")}>{isEnglish ? "Servers" : "Серверы"}</a>
+          <a href={localize("/wipes")}>{isEnglish ? "Wipe schedule" : "Расписание вайпов"}</a>
+          <a href={localize("/leaderboards")}>{isEnglish ? "Leaderboards" : "Статистика"}</a>
+          <a href={localize("/clans")}>{isEnglish ? "Clans" : "Кланы"}</a>
+        </nav>
+        <nav aria-label={isEnglish ? "Community" : "Сообщество"}>
+          <h3>{isEnglish ? "Community" : "Сообщество"}</h3>
+          <a href={localize("/rules")}>{isEnglish ? "Server rules" : "Правила сервера"}</a>
+          <a href={localize("/giveaways")}>{isEnglish ? "Giveaways" : "Розыгрыши"}</a>
+          <a href={localize("/store")}>{isEnglish ? "Store" : "Магазин"}</a>
+          <a href={localize("/support")}>{isEnglish ? "Support" : "Поддержка"}</a>
+        </nav>
+        <nav aria-label={isEnglish ? "Legal" : "Документы"}>
+          <h3>{isEnglish ? "Legal" : "Документы"}</h3>
+          <a href={localize("/privacy")}>{isEnglish ? "Privacy" : "Конфиденциальность"}</a>
+          <a href={localize("/terms")}>{isEnglish ? "User Agreement" : "Пользовательское соглашение"}</a>
+          <a href={localize("/cookies")}>Cookies</a>
+          <button type="button" className="footer-cookie-settings" onClick={() => setCookieSettingsOpen(true)}>{isEnglish ? "Cookie settings" : "Настройки cookies"}</button>
+        </nav>
+      </div>
+      <p className="site-footer-note">© 2026 Rusty.Lub. {isEnglish ? "An unofficial project, not affiliated with Facepunch Studios." : "Неофициальный проект, не связан с Facepunch Studios."} <a href={"mailto:" + (publicConfig?.contacts?.email || "rusty.lub-slq@inbox.ru")}>{publicConfig?.contacts?.email || "rusty.lub-slq@inbox.ru"}</a></p>
     </footer>
     <SupportChatWidget language={isEnglish ? "en" : "ru"} />
   </div>;

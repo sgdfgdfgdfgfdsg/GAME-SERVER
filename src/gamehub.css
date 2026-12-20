@@ -43,26 +43,26 @@ html, body, .app-shell { background: var(--gh-bg) !important; }
 
 /* ---------- Layout ---------- */
 .gh { --pad: max(clamp(16px, 4vw, 64px), calc((100% - 1240px) / 2)); color: var(--gh-text); }
-main .gh .gh-section, main .gh .gh-stats, main .gh .site-news { padding: clamp(40px, 6vw, 80px) var(--pad) 0; }
+main .gh.gh.gh.gh.gh .gh-section, main .gh.gh.gh.gh.gh .gh-stats, main .gh.gh.gh.gh.gh .site-news { padding: clamp(40px, 6vw, 80px) var(--pad) 0; }
 .gh-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
-main .gh .gh-head h2 { margin: 0; font-family: var(--gh-display); font-size: clamp(1.6rem, 3vw, 2.25rem); text-transform: uppercase; letter-spacing: 0.01em; font-weight: 800; }
-main .gh .gh-head a { color: var(--gh-muted) !important; font-size: 0.9rem; text-decoration: none; white-space: nowrap; }
-main .gh .gh-head a:hover { color: var(--gh-text) !important; }
+main .gh.gh.gh.gh.gh .gh-head h2 { margin: 0; font-family: var(--gh-display); font-size: clamp(1.6rem, 3vw, 2.25rem); text-transform: uppercase; letter-spacing: 0.01em; font-weight: 800; }
+main .gh.gh.gh.gh.gh .gh-head a { color: var(--gh-muted) !important; font-size: 0.9rem; text-decoration: none; white-space: nowrap; }
+main .gh.gh.gh.gh.gh .gh-head a:hover { color: var(--gh-text) !important; }
 
 /* ---------- Buttons ---------- */
-main .gh .gh-btn {
+main .gh.gh.gh.gh.gh .gh-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;
   border: 1px solid transparent; border-radius: 10px; font: 700 0.95rem/1 var(--display); text-decoration: none; cursor: pointer;
   transition: background 0.15s, border-color 0.15s, transform 0.15s;
 }
-main .gh .gh-btn:hover { transform: translateY(-1px); }
-main .gh a.gh-btn-primary, main .gh button.gh-btn-primary { background: var(--gh-accent); color: #fff !important; }
-main .gh a.gh-btn-primary:hover { background: var(--gh-accent-hover); }
-main .gh .gh-btn-outline { background: rgb(255 255 255 / 4%); border-color: rgb(255 255 255 / 22%); color: var(--gh-text) !important; }
-main .gh .gh-btn-outline:hover { background: rgb(255 255 255 / 10%); border-color: rgb(255 255 255 / 40%); }
-main .gh .gh-btn-ghost { color: var(--gh-text) !important; padding: 0 12px; }
-main .gh .gh-btn-ghost:hover { color: var(--gh-accent-hover) !important; }
-main .gh button.gh-btn-outline { font-family: ui-monospace, Consolas, monospace; font-weight: 500; font-size: 0.85rem; overflow-wrap: anywhere; }
+main .gh.gh.gh.gh.gh .gh-btn:hover { transform: translateY(-1px); }
+main .gh.gh.gh.gh.gh a.gh-btn-primary, main .gh.gh.gh.gh.gh button.gh-btn-primary { background: var(--gh-accent); color: #fff !important; }
+main .gh.gh.gh.gh.gh a.gh-btn-primary:hover { background: var(--gh-accent-hover); }
+main .gh.gh.gh.gh.gh .gh-btn-outline { background: rgb(255 255 255 / 4%); border-color: rgb(255 255 255 / 22%); color: var(--gh-text) !important; }
+main .gh.gh.gh.gh.gh .gh-btn-outline:hover { background: rgb(255 255 255 / 10%); border-color: rgb(255 255 255 / 40%); }
+main .gh.gh.gh.gh.gh .gh-btn-ghost { color: var(--gh-text) !important; padding: 0 12px; }
+main .gh.gh.gh.gh.gh .gh-btn-ghost:hover { color: var(--gh-accent-hover) !important; }
+main .gh.gh.gh.gh.gh button.gh-btn-outline { font-family: ui-monospace, Consolas, monospace; font-weight: 500; font-size: 0.85rem; overflow-wrap: anywhere; }
 
 /* ---------- Hero ---------- */
 .gh-hero { position: relative; display: flex; align-items: center; min-height: min(86vh, 820px); padding: 96px var(--pad) 72px; overflow: hidden; isolation: isolate; }
@@ -73,65 +73,65 @@ main .gh button.gh-btn-outline { font-family: ui-monospace, Consolas, monospace;
   linear-gradient(90deg, rgb(11 10 9 / 88%) 0%, rgb(11 10 9 / 55%) 45%, rgb(11 10 9 / 10%) 100%),
   linear-gradient(180deg, rgb(11 10 9 / 45%) 0%, transparent 25%, transparent 50%, var(--gh-bg) 100%); }
 .gh-hero-inner { max-width: 760px; }
-main .gh .gh-kicker { margin: 0 0 14px; color: var(--gh-accent-hover) !important; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
-main .gh .gh-hero h1 {
+main .gh.gh.gh.gh.gh .gh-kicker { margin: 0 0 14px; color: var(--gh-accent-hover) !important; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+main .gh.gh.gh.gh.gh .gh-hero h1 {
   margin: 0 0 20px; color: #fff !important; font-family: var(--gh-display); font-size: clamp(3.4rem, 11vw, 8rem);
   line-height: 0.92; font-weight: 900; letter-spacing: 0.01em; text-transform: uppercase; text-shadow: 0 4px 40px rgb(0 0 0 / 50%);
 }
-main .gh .gh-lead { max-width: 52ch; margin: 0 0 32px; color: #d9d2c9 !important; font-size: clamp(1.05rem, 1.6vw, 1.25rem); }
+main .gh.gh.gh.gh.gh .gh-lead { max-width: 52ch; margin: 0 0 32px; color: #d9d2c9 !important; font-size: clamp(1.05rem, 1.6vw, 1.25rem); }
 .gh-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* ---------- Wipes strip ---------- */
 .gh-wipe-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .gh-wipe-list li { display: grid; gap: 4px; padding: 18px 20px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 12px; }
 .gh-wipe-list li.is-next { border-color: var(--gh-accent); background: linear-gradient(135deg, rgb(227 65 37 / 14%), var(--gh-surface)); }
-main .gh .gh-wipe-list span { color: var(--gh-muted) !important; font-size: 0.85rem; text-transform: capitalize; }
-main .gh .gh-wipe-list strong { color: var(--gh-text) !important; font-size: 1.15rem; }
-main .gh .gh-wipe-list em { color: var(--gh-accent-hover) !important; font-style: normal; font-size: 0.85rem; font-weight: 600; }
+main .gh.gh.gh.gh.gh .gh-wipe-list span { color: var(--gh-muted) !important; font-size: 0.85rem; text-transform: capitalize; }
+main .gh.gh.gh.gh.gh .gh-wipe-list strong { color: var(--gh-text) !important; font-size: 1.15rem; }
+main .gh.gh.gh.gh.gh .gh-wipe-list em { color: var(--gh-accent-hover) !important; font-style: normal; font-size: 0.85rem; font-weight: 600; }
 
 /* ---------- Stats ---------- */
 .gh-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .gh-stats > div { display: grid; gap: 2px; padding: 22px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 12px; text-align: center; }
-main .gh .gh-stats b { color: var(--gh-text) !important; font-family: var(--gh-display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1; font-weight: 800; }
-main .gh .gh-stats span { color: var(--gh-muted) !important; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+main .gh.gh.gh.gh.gh .gh-stats b { color: var(--gh-text) !important; font-family: var(--gh-display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1; font-weight: 800; }
+main .gh.gh.gh.gh.gh .gh-stats span { color: var(--gh-muted) !important; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
 
 /* ---------- Server card ---------- */
 .gh-server { display: grid; grid-template-columns: minmax(240px, 5fr) 7fr; overflow: hidden; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 16px; }
 .gh-server-art { min-height: 280px; background: linear-gradient(90deg, transparent 60%, var(--gh-surface)), linear-gradient(0deg, rgb(11 10 9 / 50%), transparent 60%), url("/brand/hero-bg-poster.jpg") center / cover; }
 .gh-server-body { display: grid; gap: 14px; padding: clamp(20px, 3vw, 32px); }
 .gh-server-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-main .gh .gh-tag { display: inline-block; padding: 4px 10px; background: var(--accent-soft); border-radius: 6px; color: var(--gh-accent-hover) !important; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+main .gh.gh.gh.gh.gh .gh-tag { display: inline-block; padding: 4px 10px; background: var(--accent-soft); border-radius: 6px; color: var(--gh-accent-hover) !important; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .gh-pop { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
-main .gh .gh-pop { color: var(--gh-text) !important; }
+main .gh.gh.gh.gh.gh .gh-pop { color: var(--gh-text) !important; }
 .gh-pop i { width: 9px; height: 9px; border-radius: 50%; background: #6b6259; }
 .gh-pop.is-online i { background: var(--gh-ok); box-shadow: 0 0 0 4px rgb(74 222 128 / 18%); }
-main .gh .gh-server h3 { margin: 0; font-family: var(--gh-display); font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 800; text-transform: uppercase; }
-main .gh .gh-server h3 a:not(.x) { color: var(--gh-text) !important; text-decoration: none; }
-main .gh .gh-server p { margin: 0; max-width: 56ch; }
+main .gh.gh.gh.gh.gh .gh-server h3 { margin: 0; font-family: var(--gh-display); font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 800; text-transform: uppercase; }
+main .gh.gh.gh.gh.gh .gh-server h3 a:not(.x) { color: var(--gh-text) !important; text-decoration: none; }
+main .gh.gh.gh.gh.gh .gh-server p { margin: 0; max-width: 56ch; }
 .gh-bar { height: 6px; overflow: hidden; background: var(--gh-surface-2); border-radius: 99px; }
 .gh-bar span { display: block; height: 100%; background: var(--gh-accent); border-radius: inherit; transition: width 0.6s; }
 .gh-server-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 40px; margin: 0; }
 .gh-server-facts dt { margin: 0; }
 .gh-server-facts dd { margin: 0; }
-main .gh .gh-server-facts dt { color: var(--gh-muted) !important; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
-main .gh .gh-server-facts dd { color: var(--gh-text) !important; font-weight: 700; }
+main .gh.gh.gh.gh.gh .gh-server-facts dt { color: var(--gh-muted) !important; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+main .gh.gh.gh.gh.gh .gh-server-facts dd { color: var(--gh-text) !important; font-weight: 700; }
 .gh-server-facts .countdown { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; font-size: 0.95rem; }
-main .gh .gh-server-facts .countdown span, main .gh .gh-server-facts .countdown b { color: var(--gh-text) !important; font-variant-numeric: tabular-nums; }
+main .gh.gh.gh.gh.gh .gh-server-facts .countdown span, main .gh.gh.gh.gh.gh .gh-server-facts .countdown b { color: var(--gh-text) !important; font-variant-numeric: tabular-nums; }
 .gh-server-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---------- Steps ---------- */
 .gh-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .gh-steps li { padding: 24px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 12px; }
-main .gh .gh-steps li > span { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 14px; background: var(--gh-accent); border-radius: 50%; color: #fff !important; font-weight: 800; }
-main .gh .gh-steps h3, main .gh .gh-grid h3, main .gh .gh-price h3 { margin: 0 0 6px; font-size: 1.15rem; }
-main .gh .gh-steps p, main .gh .gh-grid p, main .gh .gh-price p { margin: 0; }
+main .gh.gh.gh.gh.gh .gh-steps li > span { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 14px; background: var(--gh-accent); border-radius: 50%; color: #fff !important; font-weight: 800; }
+main .gh.gh.gh.gh.gh .gh-steps h3, main .gh.gh.gh.gh.gh .gh-grid h3, main .gh.gh.gh.gh.gh .gh-price h3 { margin: 0 0 6px; font-size: 1.15rem; }
+main .gh.gh.gh.gh.gh .gh-steps p, main .gh.gh.gh.gh.gh .gh-grid p, main .gh.gh.gh.gh.gh .gh-price p { margin: 0; }
 
 /* ---------- Feature grid ---------- */
 .gh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-main .gh .gh-grid a { position: relative; display: block; padding: 24px 52px 24px 24px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 12px; text-decoration: none; transition: border-color 0.15s, transform 0.15s, background 0.15s; }
-main .gh .gh-grid a:hover { border-color: var(--gh-accent); background: var(--gh-surface-2); transform: translateY(-2px); }
-main .gh .gh-grid a h3 { color: var(--gh-text) !important; }
-main .gh .gh-grid a > span { position: absolute; top: 22px; right: 22px; color: var(--gh-accent-hover) !important; font-size: 1.3rem; }
+main .gh.gh.gh.gh.gh .gh-grid a { position: relative; display: block; padding: 24px 52px 24px 24px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 12px; text-decoration: none; transition: border-color 0.15s, transform 0.15s, background 0.15s; }
+main .gh.gh.gh.gh.gh .gh-grid a:hover { border-color: var(--gh-accent); background: var(--gh-surface-2); transform: translateY(-2px); }
+main .gh.gh.gh.gh.gh .gh-grid a h3 { color: var(--gh-text) !important; }
+main .gh.gh.gh.gh.gh .gh-grid a > span { position: absolute; top: 22px; right: 22px; color: var(--gh-accent-hover) !important; font-size: 1.3rem; }
 
 /* ---------- VIP pricing ---------- */
 .gh-pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; max-width: 880px; }
@@ -139,8 +139,8 @@ main .gh .gh-grid a > span { position: absolute; top: 22px; right: 22px; color: 
 .gh-price .gh-btn { justify-self: start; margin-top: 4px; }
 .gh-price-best { border-color: var(--gh-accent); background: linear-gradient(160deg, rgb(227 65 37 / 14%), var(--gh-surface) 60%); }
 .gh-price-row { display: flex; align-items: baseline; gap: 12px; }
-main .gh .gh-price-row b { color: var(--gh-text) !important; font-family: var(--gh-display); font-size: 2.6rem; font-weight: 800; line-height: 1; }
-main .gh .gh-price-row s { color: var(--gh-muted) !important; }
+main .gh.gh.gh.gh.gh .gh-price-row b { color: var(--gh-text) !important; font-family: var(--gh-display); font-size: 2.6rem; font-weight: 800; line-height: 1; }
+main .gh.gh.gh.gh.gh .gh-price-row s { color: var(--gh-muted) !important; }
 .gh-price .gh-tag { justify-self: start; }
 
 /* ---------- FAQ ---------- */
@@ -150,11 +150,11 @@ main .gh .gh-price-row s { color: var(--gh-muted) !important; }
 .gh-faq summary::-webkit-details-marker { display: none; }
 .gh-faq summary::after { content: "+"; float: right; color: var(--gh-accent-hover); font-size: 1.3rem; line-height: 1; }
 .gh-faq details[open] summary::after { content: "−"; }
-main .gh .gh-faq p { margin: 0; padding: 0 22px 20px; }
+main .gh.gh.gh.gh.gh .gh-faq p { margin: 0; padding: 0 22px 20px; }
 
 /* ---------- Shared text colours inside the hub ---------- */
-main .gh :is(p, li, dd, dt, em, small) { color: var(--gh-muted) !important; }
-main .gh h2, main .gh h3 { color: var(--gh-text) !important; }
+main .gh.gh.gh.gh.gh :is(p, li, dd, dt, em, small) { color: var(--gh-muted) !important; }
+main .gh.gh.gh.gh.gh h2, main .gh.gh.gh.gh.gh h3 { color: var(--gh-text) !important; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
@@ -172,4 +172,62 @@ main .gh h2, main .gh h3 { color: var(--gh-text) !important; }
   .gh-cta .gh-btn { flex: 1 1 100%; }
   .gh-head { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { .gh-hero-bg video { display: none; } main .gh .gh-btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gh-hero-bg video { display: none; } main .gh.gh.gh.gh.gh .gh-btn { transition: none; } }
+
+/* =====================================================================
+   Inner pages: servers, wipes, store, rules, support, clans, stats, giveaways, account.
+   The older layers recolour these with !important, so every rule is lifted with `html body`.
+   ===================================================================== */
+html body main a:not(.btn):not(.steam-button):not([class*="giveaway-action"]):not(.nav-link):not(.gh a),
+html body .text-link, html body .store-back-link, html body .contact-details a { color: var(--gh-accent-hover) !important; text-decoration-color: rgb(240 90 62 / 40%) !important; }
+html body main .eyebrow, html body main p.eyebrow, html body .eyebrow { color: var(--gh-accent-hover) !important; background: var(--accent-soft) !important; }
+html body .eyebrow::before { background: var(--gh-accent) !important; box-shadow: 0 0 10px var(--gh-accent) !important; }
+html body .wipe-days dt, html body .clan-role-pill, html body .clan-tag, html body .store-sale-badge, html body [class*="sale-badge"] { background: var(--accent-soft) !important; color: var(--gh-accent-hover) !important; border-color: rgb(227 65 37 / 30%) !important; }
+html body .store-product-icon, html body .store-vip-icon { background: var(--accent-soft) !important; color: var(--gh-accent-hover) !important; box-shadow: inset 0 0 0 1px rgb(227 65 37 / 30%) !important; }
+html body .connect code, html body .connect-line code, html body code { color: var(--gh-accent-hover) !important; }
+html body input:focus, html body select:focus, html body textarea:focus { border-color: var(--gh-accent) !important; box-shadow: 0 0 0 4px rgb(227 65 37 / 20%) !important; }
+html body :focus-visible { outline-color: var(--gh-accent-hover) !important; }
+html body .faq-section summary:hover { color: var(--gh-accent-hover) !important; }
+
+/* buttons */
+html body .store-discord-product .btn, html body .store-discord-product .store-buy-button, html body .btn-red, html body .btn-primary, html body .store-buy-button, html body .giveaway-action, html body .giveaway-entry button, html body .giveaways-page button.btn {
+  background: var(--gh-accent) !important; border: 1px solid var(--gh-accent) !important; color: #fff !important; box-shadow: none !important; filter: none !important; border-radius: 10px !important; font-weight: 700;
+}
+html body main :is(.btn-red, .btn-primary, .store-buy-button, .giveaway-action) :is(span, svg, b) { color: #fff !important; }
+html body .btn-red:hover:not(:disabled), html body .btn-primary:hover:not(:disabled), html body .store-buy-button:hover:not(:disabled), html body .giveaway-action:hover { background: var(--gh-accent-hover) !important; border-color: var(--gh-accent-hover) !important; filter: none !important; }
+html body .btn-ghost { background: rgb(255 255 255 / 4%) !important; border: 1px solid rgb(255 255 255 / 20%) !important; color: var(--gh-text) !important; border-radius: 10px !important; box-shadow: none !important; }
+html body .btn-ghost:hover { background: rgb(255 255 255 / 10%) !important; }
+
+/* surfaces */
+html body main :is(.server-card, .page-panel, .store-product-card, .store-checkout, .account-panel, .clan-panel, .giveaway-feature, .faq-section details, .upcoming-wipes li, .wipe-days > div, .rules-grid > div, .site-news-list article) {
+  background: var(--gh-surface) !important; background-image: none !important; border: 1px solid var(--gh-line) !important; box-shadow: none !important; border-radius: 14px !important;
+}
+html body main .store-product-card:hover, html body main a.server-card:hover { border-color: var(--gh-accent) !important; }
+html body main .faq-section { align-items: start; }
+
+/* page heading */
+html body main .page-section { padding-top: clamp(40px, 6vw, 72px); }
+html body main .page-heading { position: relative; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--gh-line); }
+html body main .page-heading::before { content: ""; display: block; width: 48px; height: 4px; margin-bottom: 18px; background: var(--gh-accent); border-radius: 2px; }
+html body main .page-heading h1 { font-family: var(--gh-display); font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
+html body main .content-section > h2 { font-family: var(--gh-display); text-transform: uppercase; font-weight: 800; letter-spacing: 0.01em; }
+.gh-page { padding: 0; }
+.gh-page .gh-server { margin-bottom: 24px; }
+
+/* footer */
+html body .site-footer { display: block !important; margin-top: clamp(48px, 8vw, 96px); padding: 56px var(--gutter) 28px !important; background: var(--gh-surface) !important; border-top: 1px solid var(--gh-line) !important; }
+.site-footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 40px; }
+html body .site-footer nav { display: flex !important; flex-direction: column; align-items: flex-start; gap: 10px; }
+html body .site-footer h3 { margin: 0 0 6px; color: var(--gh-text) !important; font: 700 0.78rem/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; }
+html body .site-footer a, html body .site-footer .footer-cookie-settings { color: var(--gh-muted) !important; font-size: 0.92rem !important; }
+html body .site-footer a:hover, html body .site-footer .footer-cookie-settings:hover { color: var(--gh-text) !important; }
+.site-footer-brand p { margin: 14px 0; max-width: 34ch; color: var(--gh-muted) !important; }
+.site-footer-brand .logo img { width: 52px !important; height: 52px !important; }
+.site-footer-social { display: flex; gap: 8px; }
+html body .site-footer-social a { padding: 8px 14px; border: 1px solid var(--gh-line); border-radius: 8px; color: var(--gh-text) !important; font-weight: 600; }
+html body .site-footer-social a:hover { border-color: var(--gh-accent); }
+html body .site-footer-note { margin: 40px 0 0; padding-top: 20px; border-top: 1px solid var(--gh-line); color: var(--gh-muted) !important; font-size: 0.8rem; max-width: none; }
+@media (max-width: 860px) { .site-footer-grid { grid-template-columns: 1fr 1fr; } .site-footer-brand { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .site-footer-grid { grid-template-columns: 1fr; } }
+html body .store-price-current { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: currentColor !important; color: var(--gh-text) !important; font-family: var(--gh-display); font-size: 2.6rem !important; font-weight: 800 !important; }
+html body .store-discord-product .btn:hover { background: var(--gh-accent-hover) !important; }

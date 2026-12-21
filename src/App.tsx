@@ -335,7 +335,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
       <nav id="primary-navigation" className={"main-nav " + (menuOpen ? "nav-open" : "")} aria-label={isEnglish ? "Main navigation" : "Основная навигация"}>
         {nav.map((entry) => "items" in entry
           ? <details className="nav-group" name="nav-group" key={entry.label}>
-              <summary className={entry.items.some(([url]) => routePath === url) ? "is-current" : undefined}>{entry.label}</summary>
+              <summary className={entry.items.some(([url]) => routePath === url || routePath.startsWith(url + "/")) ? "is-current" : undefined}>{entry.label}</summary>
               <div>{entry.items.map(navLink)}</div>
             </details>
           : navLink(entry))}

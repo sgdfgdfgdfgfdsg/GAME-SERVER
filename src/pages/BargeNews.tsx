@@ -1,4 +1,4 @@
-const IMG = "https://files.facepunch.com/s/9009734f8f73.jpg";
+const IMG = "/images/news/barge-spawn.webp";
 const T = {
   ru: {
     path: "/news/barge-spawn", back: "← Все новости", tag: "RUSTY.LUB · ИЗМЕНЕНИЯ ИГРОВОГО ПРОЦЕССА", date: "21 декабря 2026",

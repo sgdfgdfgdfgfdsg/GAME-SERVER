@@ -533,10 +533,11 @@ main .gh .gh-news-mini .gh-news-body h3 { font-size: 1.5rem; margin-bottom: 6px;
 main .gh .gh-news-mini .gh-news-body p:not(.gh-news-meta) { font-size: 13px; line-height: 1.45; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media (max-width: 560px) { .gh-hero { min-height: 0; padding-top: 40px; } main .gh .gh-news-mini { min-height: 210px; } }
 
-/* Bigger home news card */
-main .gh .gh-news-mini { width: min(560px, 100%); min-height: 280px; }
+/* Slightly larger featured news card on the home page */
+main .gh .gh-news-mini { width: min(600px, 100%); min-height: 300px; }
 main .gh .gh-news-mini .gh-news-badge { top: 16px; left: 18px; }
 main .gh .gh-news-mini .gh-news-body { padding: 52px 22px 20px; background: linear-gradient(0deg, rgba(11,10,9,.9) 0%, rgba(11,10,9,.55) 70%, transparent 100%); }
 main .gh .gh-news-mini .gh-news-body h3 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
 main .gh .gh-news-mini .gh-news-body p:not(.gh-news-meta) { font-size: 14px; }
 main .gh .gh-news-mini .gh-news-meta { font-size: 12px; }
+@media (max-width: 560px) { main .gh .gh-news-mini { min-height: 230px; } }

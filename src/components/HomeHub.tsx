@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { SITE_CONFIG, getUpcomingWipes } from "../config/site";
 import { usePublicSiteConfig } from "../lib/publicSiteConfig";
 import { useSiteContent } from "../lib/siteContent";
-import { NewsSection } from "./SiteNews";
 import { WipeCountdown, configuredServer, configuredWipe, type Lang } from "./Server";
 
 type Live = { players: number; maxPlayers: number; online: boolean } | null;
@@ -99,6 +98,11 @@ export default function HomeHub({ lang }: { lang: Lang }) {
     ? [["How do I join?", "Press Play on the server card or paste the connect command into the F1 console in Rust."], ["When are the wipes?", "Global wipe on the first Thursday of the month, map wipe two weeks later. 22:00 Moscow time in winter, 21:00 in summer."], ["Are clans allowed?", "Yes. Alliances are allowed and one team holds up to 12 players."]]
     : [["Как подключиться?", "Нажми «Играть» на карточке сервера или вставь команду подключения в консоль F1 в Rust."], ["Когда вайпы?", "Global wipe — в первый четверг месяца, вайп карты — через две недели. Зимой в 22:00 МСК, летом в 21:00."], ["Можно играть кланом?", "Да. Альянсы разрешены, в одной команде — до 12 игроков."]];
 
+  const featured = en
+    ? { tag: "Gameplay update", date: "21 Dec 2026", title: "Barge spawns added to our server", text: "Barge spawning is now live on Rusty.Lub EU Medium. Open the news page for all the details." }
+    : { tag: "Изменения игры", date: "21 декабря 2026", title: "Спавн барж добавлен на наш сервер", text: "На Rusty.Lub EU Medium добавлен спавн барж. Подробности — на странице новостей." };
+  const extraNews = [...(useSiteContent()?.news || [])].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+
   return <div className="gh">
     <section className="gh-hero">
       <div className="gh-hero-bg" aria-hidden="true">
@@ -122,6 +126,26 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       </div>
     </section>
 
+    <section className="gh-section gh-news" aria-labelledby="gh-news-title">
+      <div className="gh-head"><h2 id="gh-news-title">{en ? "News & updates" : "Новости и обновления"}</h2><a href={prefix + "/news"}>{en ? "All news →" : "Все новости →"}</a></div>
+      <a className="gh-news-hero" href={prefix + "/news"}>
+        <span className="gh-news-badge">{en ? "New" : "Новое"}</span>
+        <div className="gh-news-body">
+          <p className="gh-news-meta">{featured.tag} · <time>{featured.date}</time></p>
+          <h3>{featured.title}</h3>
+          <p>{featured.text}</p>
+          <span className="gh-news-more">{en ? "Read more →" : "Подробнее →"}</span>
+        </div>
+      </a>
+      {extraNews.length > 0 && <div className="gh-news-list">
+        {extraNews.map((item) => <a key={item.id} href={prefix + "/news"}>
+          <time dateTime={item.date}>{new Date(item.date + "T12:00:00Z").toLocaleDateString(en ? "en-GB" : "ru-RU", { day: "numeric", month: "long" })}</time>
+          <h3>{en ? item.titleEn || item.titleRu : item.titleRu || item.titleEn}</h3>
+          <p>{en ? item.bodyEn || item.bodyRu : item.bodyRu || item.bodyEn}</p>
+        </a>)}
+      </div>}
+    </section>
+
     <section className="gh-section gh-wipes" aria-labelledby="gh-wipes-title">
       <div className="gh-head"><h2 id="gh-wipes-title">{en ? "Next wipes" : "Ближайшие вайпы"}</h2><a href={prefix + "/wipes"}>{en ? "Full schedule →" : "Всё расписание →"}</a></div>
       <ul className="gh-wipe-list">
@@ -139,8 +163,6 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       <div><b>{server.maxPlayers}</b><span>{en ? "slots" : "слотов"}</span></div>
       <div><b>2</b><span>{en ? "wipes a month" : "вайпа в месяц"}</span></div>
     </section>
-
-    <NewsSection lang={lang} />
 
     <section className="gh-section" id="servers">
       <div className="gh-head"><h2>{en ? "Servers" : "Серверы"}</h2><a href={prefix + "/servers"}>{en ? "All details →" : "Подробнее →"}</a></div>

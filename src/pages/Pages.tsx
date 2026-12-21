@@ -51,6 +51,8 @@ export const pageMeta: Record<string, { title: string; description: string }> = 
   "/en/store/discord-boosts": { title: "Discord Boosts — Rusty.Lub Store", description: "Order Discord boosts for the Rusty.Lub community." },
   "/en/clans": { title: "Clans — Rusty.Lub", description: "Create a clan, manage members, roles and invitations on Rusty.Lub." },
   "/en/giveaways": { title: "Giveaways — Rusty.Lub", description: "Rusty.Lub giveaway: four prizes, entry requirements and results on December 25 at 22:00 MSK." },
+  "/en/news": { title: "News & announcements — Rusty.Lub", description: "News, important announcements and gameplay updates for Rusty.Lub EU Medium." },
+  "/en/news/giveaways": { title: "Giveaways — Rusty.Lub", description: "Rusty.Lub giveaways, entry requirements and prizes." },
 };
 
 for (const server of SITE_CONFIG.servers) {

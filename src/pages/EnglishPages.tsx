@@ -17,26 +17,30 @@ const discord = <a className="text-link" href="https://discord.gg/rustylub" targ
 export function NewsPageEn() {
  return <section className="content-section page-section page-news">
   {title("News & announcements","Important updates, server changes and Rusty.Lub community events.")}
-  <article className="server-card" style={{ marginTop: 24, padding: 0, overflow: "hidden" }}>
-   <div aria-label="Rust tugboat in a harbor" style={{
-    minHeight: 290, display: "flex", alignItems: "flex-end", padding: "clamp(24px, 5vw, 48px)",
-    backgroundImage: "linear-gradient(90deg, rgba(8, 12, 16, .92) 0%, rgba(8, 12, 16, .68) 58%, rgba(8, 12, 16, .18) 100%), url(https://files.facepunch.com/s/9009734f8f73.jpg)",
-    backgroundSize: "cover", backgroundPosition: "center 48%",
-   }}>
-    <div style={{ maxWidth: 760, color: "#fff" }}>
-     <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
-      <img src="/brand/rustylub-logo.jpeg" alt="Rusty.Lub" width="72" height="54" style={{ width: 72, height: 54, objectFit: "contain", borderRadius: 8 }} />
-      <p className="eyebrow" style={{ margin: 0, color: "#ff5b5b" }}>RUSTY.LUB · GAMEPLAY UPDATE</p>
+  <details className="server-card" style={{ marginTop: 24, padding: 0, overflow: "hidden" }}>
+   <summary style={{ display: "block", cursor: "pointer", listStyle: "none" }}>
+    <div aria-label="Rust tugboat in a harbor" style={{
+     minHeight: 290, display: "flex", alignItems: "flex-end", padding: "clamp(24px, 5vw, 48px)",
+     backgroundImage: "linear-gradient(90deg, rgba(8, 12, 16, .92) 0%, rgba(8, 12, 16, .68) 58%, rgba(8, 12, 16, .18) 100%), url(https://files.facepunch.com/s/9009734f8f73.jpg)",
+     backgroundSize: "cover", backgroundPosition: "center 48%",
+    }}>
+     <div style={{ maxWidth: 760, color: "#fff" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
+       <img src="/brand/rustylub-logo.jpeg" alt="Rusty.Lub" width="72" height="54" style={{ width: 72, height: 54, objectFit: "contain", borderRadius: 8 }} />
+       <p className="eyebrow" style={{ margin: 0, color: "#ff5b5b" }}>RUSTY.LUB · GAMEPLAY UPDATE</p>
+      </div>
+      <h2 style={{ fontSize: "clamp(30px, 5vw, 52px)", lineHeight: 1.02, margin: "0 0 14px", textTransform: "uppercase" }}>BARGE SPAWNS ADDED TO OUR SERVER</h2>
+      <p style={{ fontSize: "clamp(16px, 2vw, 20px)", lineHeight: 1.5, margin: 0, color: "rgba(255,255,255,.9)" }}>Barge spawning has been added to Rusty.Lub EU Medium. Open for details.</p>
      </div>
-     <h2 style={{ fontSize: "clamp(30px, 5vw, 52px)", lineHeight: 1.02, margin: "0 0 14px", textTransform: "uppercase" }}>TUGBOATS ARE BACK</h2>
-     <p style={{ fontSize: "clamp(16px, 2vw, 20px)", lineHeight: 1.5, margin: 0, color: "rgba(255,255,255,.9)" }}>Up to 6 tugboats can now be active on Rusty.Lub EU Medium at the same time.</p>
     </div>
-   </div>
+   </summary>
    <div style={{ padding: "24px clamp(20px, 4vw, 36px)" }}>
-    <p>We are keeping the classic Rusty.Lub format while adding a new gameplay feature: tugboats can now spawn again at Small Harbor and Large Harbor.</p>
-    <p style={{ marginBottom: 0 }}>When a slot becomes available, the system checks the active count and restores a tugboat after a 60–90 minute delay if needed. The map-wide limit is 6 active tugboats.</p>
+    <p>Barges spawn at Small Harbor and Large Harbor. No more than 6 barges can be active across the entire map at the same time.</p>
+    <p>New barges spawn at intervals of 1.5 to 2 hours. If a barge is destroyed, the system starts a cooldown before another one can appear, provided the map-wide limit has not been reached.</p>
+    <p style={{ marginBottom: 14 }}>The limit applies to the whole map, not separately to each harbor.</p>
+    <a className="text-link" href="/en/news/giveaways" style={{ fontSize: 13 }}>Go to the giveaway</a>
    </div>
-  </article>
+  </details>
   <article className="server-card" style={{ marginTop: 18 }}>
    <p className="eyebrow">RUSTY.LUB · COMMUNITY</p>
    <h2>Giveaways</h2>

@@ -504,7 +504,7 @@ html body .store-discord-product .btn:hover { background: var(--gh-accent-hover)
 }
 
 /* Home news */
-main .gh .gh-news-hero { position: relative; display: block; min-height: clamp(220px, 28vw, 320px); border: 1px solid var(--gh-line); border-radius: 18px; overflow: hidden; color: var(--gh-text); text-decoration: none; background: linear-gradient(90deg, rgba(11,10,9,.94) 0%, rgba(11,10,9,.72) 55%, rgba(11,10,9,.25) 100%), url(https://files.facepunch.com/s/9009734f8f73.jpg) center 48% / cover; transition: border-color .25s, transform .25s; }
+main .gh .gh-news-hero { position: relative; display: block; min-height: clamp(220px, 28vw, 320px); border: 1px solid var(--gh-line); border-radius: 18px; overflow: hidden; color: var(--gh-text); text-decoration: none; background: linear-gradient(90deg, rgba(11,10,9,.94) 0%, rgba(11,10,9,.72) 55%, rgba(11,10,9,.25) 100%), url(/images/news/barge-spawn.webp) center 48% / cover; transition: border-color .25s, transform .25s; }
 main .gh .gh-news-hero:hover { border-color: var(--gh-accent); transform: translateY(-3px); }
 main .gh .gh-news-badge { position: absolute; top: 18px; left: 18px; background: var(--gh-accent); color: #fff; font: 800 12px/1 var(--gh-display); letter-spacing: .12em; text-transform: uppercase; padding: 7px 12px; border-radius: 8px; }
 main .gh .gh-news-body { position: absolute; left: 0; bottom: 0; max-width: 720px; padding: clamp(20px, 3.5vw, 40px); }

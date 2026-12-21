@@ -9,7 +9,7 @@ import GiveawaysPage from "./pages/GiveawaysPage";
 import TextOverrides from "./components/TextOverrides";
 import { CookieConsent } from "./components/CookieConsent";
 import {
-  HomePage, ServersPage, CommunityPage, ServerDetailsPage, WipesPage, RulesPage, SupportPage, PrivacyPage, CookiesPage, TermsPage,
+  HomePage, ServersPage, CommunityPage, ServerDetailsPage, WipesPage, RulesPage, SupportPage, PrivacyPage, CookiesPage, TermsPage, NewsPage,
   AccountPage, LinkPage, LeaderboardsPage, StorePage, StoreVipPage, StoreVipSuccessPage, StoreDiscordBoostsPage, NotFoundPage, pageMeta,
 } from "./pages/Pages";
 import ClansPage from "./components/ClansPage";
@@ -17,7 +17,7 @@ import PublicPlayerProfile from "./components/PublicPlayerProfile";
 import { NotificationsBell } from "./components/NotificationsBell";
 import { SupportChatWidget } from "./components/SupportChatWidget";
 import {
-  HomePageEn, ServersPageEn, CommunityPageEn, ServerDetailsPageEn, WipesPageEn, RulesPageEn, SupportPageEn, PrivacyPageEn, CookiesPageEn,
+  HomePageEn, ServersPageEn, CommunityPageEn, ServerDetailsPageEn, WipesPageEn, RulesPageEn, SupportPageEn, PrivacyPageEn, CookiesPageEn, NewsPageEn,
   TermsPageEn, AccountPageEn, LinkPageEn, LeaderboardsPageEn, StorePageEn, StoreVipPageEn, StoreDiscordBoostsPageEn, NotFoundPageEn,
 } from "./pages/EnglishPages";
 
@@ -74,7 +74,8 @@ const ruNav: readonly NavEntry[] = [
   ["/store", "Магазин"],
   ["/leaderboards", "Статистика"],
   ["/clans", "Кланы"],
-  { label: "Ещё", items: [["/wipes", "Расписание вайпов"], ["/rules", "Правила"], ["/giveaways", "Розыгрыши"], ["/link", "Привязка аккаунтов"], ["/community", "Официальные площадки"]] },
+  { label: "Новости", items: [["/news", "Все новости"], ["/news/giveaways", "Розыгрыши"]] },
+  { label: "Ещё", items: [["/wipes", "Расписание вайпов"], ["/rules", "Правила"], ["/link", "Привязка аккаунтов"], ["/community", "Официальные площадки"]] },
   ["/support", "Поддержка"],
 ];
 const enNav: readonly NavEntry[] = [
@@ -83,7 +84,8 @@ const enNav: readonly NavEntry[] = [
   ["/store", "Store"],
   ["/leaderboards", "Leaderboards"],
   ["/clans", "Clans"],
-  { label: "More", items: [["/wipes", "Wipe schedule"], ["/rules", "Rules"], ["/giveaways", "Giveaways"], ["/link", "Link Accounts"], ["/community", "Official platforms"]] },
+  { label: "News", items: [["/news", "All news"], ["/news/giveaways", "Giveaways"]] },
+  { label: "More", items: [["/wipes", "Wipe schedule"], ["/rules", "Rules"], ["/link", "Link Accounts"], ["/community", "Official platforms"]] },
   ["/support", "Support"],
 ];
 function App({ initialPath }: { initialPath?: string } = {}) {
@@ -101,7 +103,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const cmsPageSlug = routePath === "/" ? "/" : routePath.replace(/^\/+/, "");
   const cmsPageExists = ((publicConfig?.pages || []) as { slug?: string }[]).some((page) => page.slug === cmsPageSlug);
   const publicConfigLoaded = publicConfig !== null;
-  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || cmsPageExists;
+  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways", "/news", "/news/giveaways"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || cmsPageExists;
   const visitStatusReady = isKnownPublicPath || publicConfigLoaded;
   const nav = isEnglish ? enNav : ruNav;
   const localize = (route: string) => isEnglish
@@ -295,13 +297,13 @@ function App({ initialPath }: { initialPath?: string } = {}) {
     "/": <HomePage />, "/servers": <ServersPage />, "/community": <CommunityPage />, "/wipes": <WipesPage />,
     "/rules": <RulesPage />, "/support": <SupportPage />, "/privacy": <PrivacyPage />, "/cookies": <CookiesPage />,
     "/terms": <TermsPage />, "/account": <AccountPage />, "/link": <LinkPage />,
-    "/leaderboards": <LeaderboardsPage />, "/store": <StorePage />, "/store/vip": <StoreVipPage />, "/store/vip/success": <StoreVipSuccessPage />, "/store/discord-boosts": <StoreDiscordBoostsPage />, "/clans": <ClansPage language="ru" />, "/giveaways": <GiveawaysPage />,
+    "/leaderboards": <LeaderboardsPage />, "/store": <StorePage />, "/store/vip": <StoreVipPage />, "/store/vip/success": <StoreVipSuccessPage />, "/store/discord-boosts": <StoreDiscordBoostsPage />, "/clans": <ClansPage language="ru" />, "/giveaways": <GiveawaysPage />, "/news": <NewsPage />, "/news/giveaways": <GiveawaysPage />,
   };
   const enPages: Record<string, ReactNode> = {
     "/": <HomePageEn />, "/servers": <ServersPageEn />, "/community": <CommunityPageEn />, "/wipes": <WipesPageEn />,
     "/rules": <RulesPageEn />, "/support": <SupportPageEn />, "/privacy": <PrivacyPageEn />, "/cookies": <CookiesPageEn />,
     "/terms": <TermsPageEn />, "/account": <AccountPageEn />, "/link": <LinkPageEn />,
-    "/leaderboards": <LeaderboardsPageEn />, "/store": <StorePageEn />, "/store/vip": <StoreVipPageEn />, "/store/vip/success": <StoreVipSuccessPage language="en" />, "/store/discord-boosts": <StoreDiscordBoostsPageEn />, "/clans": <ClansPage language="en" />, "/giveaways": <GiveawaysPage language="en" />,
+    "/leaderboards": <LeaderboardsPageEn />, "/store": <StorePageEn />, "/store/vip": <StoreVipPageEn />, "/store/vip/success": <StoreVipSuccessPage language="en" />, "/store/discord-boosts": <StoreDiscordBoostsPageEn />, "/clans": <ClansPage language="en" />, "/giveaways": <GiveawaysPage language="en" />, "/news": <NewsPageEn />, "/news/giveaways": <GiveawaysPage language="en" />,
   };
   const currentPages = isEnglish ? enPages : ruPages;
   const serverSlug = /^\/servers\/([a-z0-9-]+)$/.exec(routePath)?.[1];
@@ -333,7 +335,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
       <nav id="primary-navigation" className={"main-nav " + (menuOpen ? "nav-open" : "")} aria-label={isEnglish ? "Main navigation" : "Основная навигация"}>
         {nav.map((entry) => "items" in entry
           ? <details className="nav-group" name="nav-group" key={entry.label}>
-              <summary className={entry.items.some(([url]) => routePath === url) ? "is-current" : undefined}>{entry.label}</summary>
+              <summary className={entry.items.some(([url]) => routePath === url || routePath.startsWith(url + "/")) ? "is-current" : undefined}>{entry.label}</summary>
               <div>{entry.items.map(navLink)}</div>
             </details>
           : navLink(entry))}
@@ -366,7 +368,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
         <nav aria-label={isEnglish ? "Community" : "Сообщество"}>
           <h3>{isEnglish ? "Community" : "Сообщество"}</h3>
           <a href={localize("/rules")}>{isEnglish ? "Server rules" : "Правила сервера"}</a>
-          <a href={localize("/giveaways")}>{isEnglish ? "Giveaways" : "Розыгрыши"}</a>
+          <a href={localize("/news")}>{isEnglish ? "News" : "Новости"}</a>
           <a href={localize("/store")}>{isEnglish ? "Store" : "Магазин"}</a>
           <a href={localize("/support")}>{isEnglish ? "Support" : "Поддержка"}</a>
         </nav>

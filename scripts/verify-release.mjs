@@ -43,6 +43,8 @@ const routes = [
   ["/link", "link/index.html", "ru"],
   ["/leaderboards", "leaderboards/index.html", "ru"],
   ["/store", "store/index.html", "ru"],
+  ["/news", "news/index.html", "ru"],
+  ["/news/giveaways", "news/giveaways/index.html", "ru"],
   ["/en", "en/index.html", "en"],
   ["/en/servers", "en/servers/index.html", "en"],
   ["/en/wipes", "en/wipes/index.html", "en"],
@@ -55,6 +57,8 @@ const routes = [
   ["/en/link", "en/link/index.html", "en"],
   ["/en/leaderboards", "en/leaderboards/index.html", "en"],
   ["/en/store", "en/store/index.html", "en"],
+  ["/en/news", "en/news/index.html", "en"],
+  ["/en/news/giveaways", "en/news/giveaways/index.html", "en"],
 ];
 routes.push(...serverRoutes.map((route) => [route, path.join(route.slice(1), "index.html"), route.startsWith("/en/") ? "en" : "ru"]));
 for (const [route, file, language] of routes) {
@@ -162,4 +166,4 @@ assert.ok(adminApiGateFound, "standalone admin must retain server-side Steam/adm
 const branded404 = await fs.readFile(path.join(dist, "404.html"), "utf8");
 assert.ok(branded404.includes("Страница не найдена"), "Russian 404 must use the site's branded not-found page");
 assert.ok(branded404.includes("На главную"), "Russian 404 must link back to the homepage");
-console.log("Release verification passed: 26 public routes, standalone secured /admin-v2 dashboard, RU/EN 404, metadata, OG artwork, sitemap and secret scan.");
+console.log("Release verification passed: 30 public routes, standalone secured /admin-v2 dashboard, RU/EN 404, metadata, OG artwork, sitemap and secret scan.");

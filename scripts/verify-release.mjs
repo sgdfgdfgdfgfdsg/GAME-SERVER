@@ -45,6 +45,7 @@ const routes = [
   ["/store", "store/index.html", "ru"],
   ["/news", "news/index.html", "ru"],
   ["/news/giveaways", "news/giveaways/index.html", "ru"],
+  ["/news/barge-spawn", "news/barge-spawn/index.html", "ru"],
   ["/en", "en/index.html", "en"],
   ["/en/servers", "en/servers/index.html", "en"],
   ["/en/wipes", "en/wipes/index.html", "en"],
@@ -59,6 +60,7 @@ const routes = [
   ["/en/store", "en/store/index.html", "en"],
   ["/en/news", "en/news/index.html", "en"],
   ["/en/news/giveaways", "en/news/giveaways/index.html", "en"],
+  ["/en/news/barge-spawn", "en/news/barge-spawn/index.html", "en"],
 ];
 routes.push(...serverRoutes.map((route) => [route, path.join(route.slice(1), "index.html"), route.startsWith("/en/") ? "en" : "ru"]));
 for (const [route, file, language] of routes) {

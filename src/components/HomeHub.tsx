@@ -123,7 +123,7 @@ export default function HomeHub({ lang }: { lang: Lang }) {
           <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Play now" : "Играть"}</a>
           <a className="gh-btn gh-btn-ghost" href={discord} target="_blank" rel="noreferrer">Discord</a>
         </div>
-        <a className="gh-news-hero gh-news-mini" href={prefix + "/news"}>
+        <a className="gh-news-hero gh-news-mini" href={prefix + "/news/barge-spawn"}>
           <span className="gh-news-badge">{en ? "New" : "Новое"}</span>
           <div className="gh-news-body">
             <p className="gh-news-meta">{featured.tag} · <time>{featured.date}</time></p>

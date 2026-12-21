@@ -9,7 +9,7 @@ import GiveawaysPage from "./pages/GiveawaysPage";
 import TextOverrides from "./components/TextOverrides";
 import { CookieConsent } from "./components/CookieConsent";
 import {
-  HomePage, ServersPage, CommunityPage, ServerDetailsPage, WipesPage, RulesPage, SupportPage, PrivacyPage, CookiesPage, TermsPage, NewsPage,
+  HomePage, ServersPage, CommunityPage, ServerDetailsPage, WipesPage, RulesPage, SupportPage, PrivacyPage, CookiesPage, TermsPage, NewsPage, BargeNewsPage,
   AccountPage, LinkPage, LeaderboardsPage, StorePage, StoreVipPage, StoreVipSuccessPage, StoreDiscordBoostsPage, NotFoundPage, pageMeta,
 } from "./pages/Pages";
 import ClansPage from "./components/ClansPage";
@@ -17,7 +17,7 @@ import PublicPlayerProfile from "./components/PublicPlayerProfile";
 import { NotificationsBell } from "./components/NotificationsBell";
 import { SupportChatWidget } from "./components/SupportChatWidget";
 import {
-  HomePageEn, ServersPageEn, CommunityPageEn, ServerDetailsPageEn, WipesPageEn, RulesPageEn, SupportPageEn, PrivacyPageEn, CookiesPageEn, NewsPageEn,
+  HomePageEn, ServersPageEn, CommunityPageEn, ServerDetailsPageEn, WipesPageEn, RulesPageEn, SupportPageEn, PrivacyPageEn, CookiesPageEn, NewsPageEn, BargeNewsPageEn,
   TermsPageEn, AccountPageEn, LinkPageEn, LeaderboardsPageEn, StorePageEn, StoreVipPageEn, StoreDiscordBoostsPageEn, NotFoundPageEn,
 } from "./pages/EnglishPages";
 
@@ -103,7 +103,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const cmsPageSlug = routePath === "/" ? "/" : routePath.replace(/^\/+/, "");
   const cmsPageExists = ((publicConfig?.pages || []) as { slug?: string }[]).some((page) => page.slug === cmsPageSlug);
   const publicConfigLoaded = publicConfig !== null;
-  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways", "/news", "/news/giveaways"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || cmsPageExists;
+  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways", "/news", "/news/giveaways", "/news/barge-spawn"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || cmsPageExists;
   const visitStatusReady = isKnownPublicPath || publicConfigLoaded;
   const nav = isEnglish ? enNav : ruNav;
   const localize = (route: string) => isEnglish
@@ -297,13 +297,13 @@ function App({ initialPath }: { initialPath?: string } = {}) {
     "/": <HomePage />, "/servers": <ServersPage />, "/community": <CommunityPage />, "/wipes": <WipesPage />,
     "/rules": <RulesPage />, "/support": <SupportPage />, "/privacy": <PrivacyPage />, "/cookies": <CookiesPage />,
     "/terms": <TermsPage />, "/account": <AccountPage />, "/link": <LinkPage />,
-    "/leaderboards": <LeaderboardsPage />, "/store": <StorePage />, "/store/vip": <StoreVipPage />, "/store/vip/success": <StoreVipSuccessPage />, "/store/discord-boosts": <StoreDiscordBoostsPage />, "/clans": <ClansPage language="ru" />, "/giveaways": <GiveawaysPage />, "/news": <NewsPage />, "/news/giveaways": <GiveawaysPage />,
+    "/leaderboards": <LeaderboardsPage />, "/store": <StorePage />, "/store/vip": <StoreVipPage />, "/store/vip/success": <StoreVipSuccessPage />, "/store/discord-boosts": <StoreDiscordBoostsPage />, "/clans": <ClansPage language="ru" />, "/giveaways": <GiveawaysPage />, "/news": <NewsPage />, "/news/giveaways": <GiveawaysPage />, "/news/barge-spawn": <BargeNewsPage />,
   };
   const enPages: Record<string, ReactNode> = {
     "/": <HomePageEn />, "/servers": <ServersPageEn />, "/community": <CommunityPageEn />, "/wipes": <WipesPageEn />,
     "/rules": <RulesPageEn />, "/support": <SupportPageEn />, "/privacy": <PrivacyPageEn />, "/cookies": <CookiesPageEn />,
     "/terms": <TermsPageEn />, "/account": <AccountPageEn />, "/link": <LinkPageEn />,
-    "/leaderboards": <LeaderboardsPageEn />, "/store": <StorePageEn />, "/store/vip": <StoreVipPageEn />, "/store/vip/success": <StoreVipSuccessPage language="en" />, "/store/discord-boosts": <StoreDiscordBoostsPageEn />, "/clans": <ClansPage language="en" />, "/giveaways": <GiveawaysPage language="en" />, "/news": <NewsPageEn />, "/news/giveaways": <GiveawaysPage language="en" />,
+    "/leaderboards": <LeaderboardsPageEn />, "/store": <StorePageEn />, "/store/vip": <StoreVipPageEn />, "/store/vip/success": <StoreVipSuccessPage language="en" />, "/store/discord-boosts": <StoreDiscordBoostsPageEn />, "/clans": <ClansPage language="en" />, "/giveaways": <GiveawaysPage language="en" />, "/news": <NewsPageEn />, "/news/giveaways": <GiveawaysPage language="en" />, "/news/barge-spawn": <BargeNewsPageEn />,
   };
   const currentPages = isEnglish ? enPages : ruPages;
   const serverSlug = /^\/servers\/([a-z0-9-]+)$/.exec(routePath)?.[1];

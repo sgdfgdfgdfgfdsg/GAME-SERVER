@@ -60,11 +60,25 @@ function PageTitle({ title, subtitle }: { title: ReactNode; subtitle?: string })
   return <div className="section-heading page-heading"><div><h1>{title}</h1>{subtitle && <p className="page-lead">{subtitle}</p>}</div></div>;
 }
 function ServerAnnouncement() {
- return <article className="server-card" style={{ marginTop: 24 }}>
-  <p className="eyebrow">RUSTY.LUB · ОБЪЯВЛЕНИЕ</p>
-  <h2>Важное объявление для игроков</h2>
-  <p>Подробности и актуальная информация опубликованы в официальном Telegram.</p>
-  <a className="text-link" href="https://t.me/rustylub/58" target="_blank" rel="noreferrer">Читать объявление в Telegram</a>
+ return <article className="server-card" style={{ marginTop: 24, padding: 0, overflow: "hidden" }}>
+  <div aria-label="Буксир Rust в порту" style={{
+   minHeight: 290, display: "flex", alignItems: "flex-end", padding: "clamp(24px, 5vw, 48px)",
+   backgroundImage: "linear-gradient(90deg, rgba(8, 12, 16, .92) 0%, rgba(8, 12, 16, .68) 58%, rgba(8, 12, 16, .18) 100%), url(https://files.facepunch.com/s/9009734f8f73.jpg)",
+   backgroundSize: "cover", backgroundPosition: "center 48%",
+  }}>
+   <div style={{ maxWidth: 760, color: "#fff" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
+     <img src="/brand/rustylub-logo.jpeg" alt="Rusty.Lub" width="72" height="54" style={{ width: 72, height: 54, objectFit: "contain", borderRadius: 8 }} />
+     <p className="eyebrow" style={{ margin: 0, color: "#ff5b5b" }}>RUSTY.LUB · ИЗМЕНЕНИЯ ИГРОВОГО ПРОЦЕССА</p>
+    </div>
+    <h2 style={{ fontSize: "clamp(30px, 5vw, 52px)", lineHeight: 1.02, margin: "0 0 14px", textTransform: "uppercase" }}>БАРЖИ ВЕРНУЛИСЬ</h2>
+    <p style={{ fontSize: "clamp(16px, 2vw, 20px)", lineHeight: 1.5, margin: 0, color: "rgba(255,255,255,.9)" }}>На Rusty.Lub EU Medium теперь может находиться до 6 барж одновременно на одной карте.</p>
+   </div>
+  </div>
+  <div style={{ padding: "24px clamp(20px, 4vw, 36px)" }}>
+   <p>Мы сохраняем классический формат Rusty.Lub, но добавляем новую механику: буксиры снова появляются в портах Small Harbor и Large Harbor.</p>
+   <p style={{ marginBottom: 0 }}>Когда место освобождается, система проверяет количество барж и при необходимости восстанавливает его с задержкой 60–90 минут. Максимум — 6 активных барж на всю карту.</p>
+  </div>
  </article>;
 }
 function DiscordLink() { const config = usePublicSiteConfig(); return <a className="text-link" href={config?.contacts?.discord || "https://discord.gg/rustylub"} target="_blank" rel="noreferrer">Открыть Discord</a>; }

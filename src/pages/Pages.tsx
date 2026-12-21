@@ -66,26 +66,30 @@ function PageTitle({ title, subtitle }: { title: ReactNode; subtitle?: string })
 export function NewsPage() {
  return <section className="content-section page-section page-news">
   <PageTitle title="Новости и объявления" subtitle="Важные изменения, обновления сервера и события сообщества Rusty.Lub." />
-  <article className="server-card" style={{ marginTop: 24, padding: 0, overflow: "hidden" }}>
-   <div aria-label="Буксир Rust в порту" style={{
-    minHeight: 290, display: "flex", alignItems: "flex-end", padding: "clamp(24px, 5vw, 48px)",
-    backgroundImage: "linear-gradient(90deg, rgba(8, 12, 16, .92) 0%, rgba(8, 12, 16, .68) 58%, rgba(8, 12, 16, .18) 100%), url(https://files.facepunch.com/s/9009734f8f73.jpg)",
-    backgroundSize: "cover", backgroundPosition: "center 48%",
-   }}>
-    <div style={{ maxWidth: 760, color: "#fff" }}>
-     <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
-      <img src="/brand/rustylub-logo.jpeg" alt="Rusty.Lub" width="72" height="54" style={{ width: 72, height: 54, objectFit: "contain", borderRadius: 8 }} />
-      <p className="eyebrow" style={{ margin: 0, color: "#ff5b5b" }}>RUSTY.LUB · ИЗМЕНЕНИЯ ИГРОВОГО ПРОЦЕССА</p>
+  <details className="server-card" style={{ marginTop: 24, padding: 0, overflow: "hidden" }}>
+   <summary style={{ display: "block", cursor: "pointer", listStyle: "none" }}>
+    <div aria-label="Буксир Rust в порту" style={{
+     minHeight: 290, display: "flex", alignItems: "flex-end", padding: "clamp(24px, 5vw, 48px)",
+     backgroundImage: "linear-gradient(90deg, rgba(8, 12, 16, .92) 0%, rgba(8, 12, 16, .68) 58%, rgba(8, 12, 16, .18) 100%), url(https://files.facepunch.com/s/9009734f8f73.jpg)",
+     backgroundSize: "cover", backgroundPosition: "center 48%",
+    }}>
+     <div style={{ maxWidth: 760, color: "#fff" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20 }}>
+       <img src="/brand/rustylub-logo.jpeg" alt="Rusty.Lub" width="72" height="54" style={{ width: 72, height: 54, objectFit: "contain", borderRadius: 8 }} />
+       <p className="eyebrow" style={{ margin: 0, color: "#ff5b5b" }}>RUSTY.LUB · ИЗМЕНЕНИЯ ИГРОВОГО ПРОЦЕССА</p>
+      </div>
+      <h2 style={{ fontSize: "clamp(30px, 5vw, 52px)", lineHeight: 1.02, margin: "0 0 14px", textTransform: "uppercase" }}>СПАВН БАРЖ ДОБАВЛЕН НА НАШ СЕРВЕР</h2>
+      <p style={{ fontSize: "clamp(16px, 2vw, 20px)", lineHeight: 1.5, margin: 0, color: "rgba(255,255,255,.9)" }}>На Rusty.Lub EU Medium добавлен спавн барж. Нажмите, чтобы узнать подробности.</p>
      </div>
-     <h2 style={{ fontSize: "clamp(30px, 5vw, 52px)", lineHeight: 1.02, margin: "0 0 14px", textTransform: "uppercase" }}>БАРЖИ ВЕРНУЛИСЬ</h2>
-     <p style={{ fontSize: "clamp(16px, 2vw, 20px)", lineHeight: 1.5, margin: 0, color: "rgba(255,255,255,.9)" }}>На Rusty.Lub EU Medium теперь может находиться до 6 барж одновременно на одной карте.</p>
     </div>
-   </div>
+   </summary>
    <div style={{ padding: "24px clamp(20px, 4vw, 36px)" }}>
-    <p>Мы сохраняем классический формат Rusty.Lub, но добавляем новую механику: буксиры снова появляются в портах Small Harbor и Large Harbor.</p>
-    <p style={{ marginBottom: 0 }}>Когда место освобождается, система проверяет количество барж и при необходимости восстанавливает его с задержкой 60–90 минут. Максимум — 6 активных барж на всю карту.</p>
+    <p>Баржи появляются в портах Small Harbor и Large Harbor. На всей карте одновременно может находиться не более 6 барж.</p>
+    <p>Новые баржи появляются с интервалом от 1,5 до 2 часов. Если баржа уничтожена, система запускает ожидание, после которого может появиться новая, если общий лимит не достигнут.</p>
+    <p style={{ marginBottom: 14 }}>Лимит учитывается для всей карты, а не отдельно для каждого порта.</p>
+    <a className="text-link" href="/news/giveaways" style={{ fontSize: 13 }}>Перейти на розыгрыш</a>
    </div>
-  </article>
+  </details>
   <article className="server-card" style={{ marginTop: 18 }}>
    <p className="eyebrow">RUSTY.LUB · СООБЩЕСТВО</p>
    <h2>Розыгрыши</h2>

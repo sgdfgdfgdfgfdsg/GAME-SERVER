@@ -90,7 +90,9 @@ export const SUM_KEYS = [
   "bradleyKills",
   "airdropsLooted",
   "fishCaught",
-  "itemsCrafted"
+  "itemsCrafted",
+  "raidBlocksDestroyed",
+  "raidDoorsDestroyed"
 ];
 export const MAX_KEYS = ["longestKill"];
 

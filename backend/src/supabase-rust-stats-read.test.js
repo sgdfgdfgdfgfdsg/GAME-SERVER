@@ -128,44 +128,65 @@ test("persists and reads public stats consent without a Firebase UID", async () 
   assert.equal(calls.some((call) => call.url.endsWith("/public_stats_consent_events")), true);
 });
 
-test("publishes only explicitly consented stat categories", async () => {
+const EXTRA_NULL = ["headshots","bulletsFired","bulletsHit","longestKill","npcKills","animalKills","heliKills","bradleyKills","suicides","wounds","rocketsLaunched","hvRocketsLaunched","c4Thrown","satchelsThrown","raidBlocksDestroyed","raidDoorsDestroyed","blocksPlaced","upgrades","wood","stones","metalOre","sulfurOre","hqmOre"];
+
+test("keeps the categories a player explicitly chose", async () => {
   const adapter = adapterFor(async (url) => {
     const parsed = new URL(url);
     if (parsed.pathname.endsWith("/rust_stats_meta")) return json([{ payload: { currentWipeId: "wipe-current" } }]);
     if (parsed.pathname.endsWith("/public_stats_consents")) return json([{
-      legacy_user_uid: "steam_76561199180387602",
+      legacy_user_uid: "steam_76561199180387602", enabled: true,
       payload: { steamId64: "76561199180387602", dataCategories: ["displayName", "kills", "kd"] },
     }]);
     if (parsed.pathname.endsWith("/rust_stats_players")) return json([{
-      steam_id64: "76561199180387602",
-      display_name: "Owner",
-      stats: { kills: 10, deaths: 2, playtimeSeconds: 7200 },
+      steam_id64: "76561199180387602", display_name: "Owner",
+      stats: { kills: 10, deaths: 2, playtimeSeconds: 7200, headshots: 4, bulletsFired: 100, bulletsHit: 40, wood: 500 },
     }]);
     throw new Error("unexpected request");
   });
   const result = await adapter.getPublicPlayerStats({ scope: "current", sort: "kills", limit: 20 });
   assert.equal(result.wipeId, "wipe-current");
-  assert.deepEqual(result.players, [{
-    displayName: "Owner",
-    kills: 10,
-    deaths: null,
-    kd: 5,
-    playtimeSeconds: null,
-    resourcesGathered: null,
-    pvpKills: null,
-  }]);
+  assert.equal(result.players.length, 1);
+  const [player] = result.players;
+  assert.match(player.key, /^[0-9a-f]{12}$/);
+  assert.equal(player.steamId64, undefined);
+  assert.equal(player.displayName, "Owner");
+  assert.equal(player.kills, 10);
+  assert.equal(player.kd, 5);
+  assert.equal(player.deaths, null);
+  assert.equal(player.playtimeSeconds, null);
+  assert.equal(player.headshots, 4);
+  assert.equal(player.accuracy, 40);
+  assert.equal(player.wood, null);
 });
 
-test("keeps the public stats response empty when no consent is recorded", async () => {
+test("lists everybody by default, hides opted-out players and never exposes SteamIDs", async () => {
   const adapter = adapterFor(async (url) => {
     const parsed = new URL(url);
     if (parsed.pathname.endsWith("/rust_stats_meta")) return json([{ payload: { currentWipeId: "wipe-current" } }]);
-    if (parsed.pathname.endsWith("/public_stats_consents")) return json([]);
+    if (parsed.pathname.endsWith("/public_stats_consents")) return json([{
+      legacy_user_uid: "steam_76561199180387603", enabled: false,
+      payload: { steamId64: "76561199180387603", dataCategories: [] },
+    }]);
+    if (parsed.pathname.endsWith("/rust_stats_players")) return json([
+      { steam_id64: "76561199180387601", display_name: "Default", stats: { kills: 7, deaths: 1, playtimeSeconds: 600, resourcesGathered: 90, wood: 40 } },
+      { steam_id64: "76561199180387603", display_name: "Hidden", stats: { kills: 99, deaths: 1 } },
+      { steam_id64: "76561199180387604", display_name: "Idle", stats: {} },
+    ]);
     throw new Error("unexpected request");
   });
   const result = await adapter.getPublicPlayerStats({ scope: "current" });
-  assert.equal(result.players.length, 0);
-  assert.equal(result.consentRequired, true);
+  assert.equal(result.consentRequired, false);
+  assert.equal(result.players.length, 1);
+  assert.equal(result.total, 1);
+  const [player] = result.players;
+  assert.equal(player.displayName, "Default");
+  assert.equal(player.steamId64, undefined);
+  assert.equal(player.kills, 7);
+  assert.equal(player.kd, 7);
+  assert.equal(player.pvpKills, 0);
+  for (const field of EXTRA_NULL) assert.notEqual(player[field], undefined);
+  assert.equal(JSON.stringify(result).includes("7656119918038"), false);
 });
 
 test("lists and manages wipe records in Supabase", async () => {

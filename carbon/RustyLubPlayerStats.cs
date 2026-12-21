@@ -8,11 +8,12 @@ using UnityEngine;
 
 namespace Oxide.Plugins
 {
-    [Info("RustyLubPlayerStats", "Rusty.Lub", "2.1.0")]
+    [Info("RustyLubPlayerStats", "Rusty.Lub", "2.2.0")]
     [Description("Collects Rust player statistics and reliably sends them to the Rusty.Lub website.")]
     public class RustyLubPlayerStats : RustPlugin
     {
-        private const int BatchSize = 40;
+        // Small batches keep every request far below the backend body limit (a big batch with many counters used to be rejected forever).
+        private const int BatchSize = 12;
         private const int MaxQueueSize = 10000;
         private const int FlushSeconds = 60;
         private const string DefaultEndpoint = "https://rustylub-auth.onrender.com/internal/rust-stats/event";
@@ -36,6 +37,10 @@ namespace Oxide.Plugins
         private float _nextRetryDelaySeconds;
         private DateTime _nextRetryUtc = DateTime.MinValue;
         private DateTime _lastWipeStartUtc = DateTime.MinValue;
+        // Last player who wounded a victim: a downed player who bleeds out has no attacker in OnEntityDeath, so the kill would be lost.
+        private readonly Dictionary<ulong, KeyValuePair<ulong, DateTime>> _woundedBy = new Dictionary<ulong, KeyValuePair<ulong, DateTime>>();
+        // Collectible pickups can reach more than one hook overload; remember the last ones to never count a pickup twice.
+        private readonly Dictionary<ulong, DateTime> _recentPickups = new Dictionary<ulong, DateTime>();
 
         private class PluginConfig
         {
@@ -55,6 +60,7 @@ namespace Oxide.Plugins
         private class PlayerBuffer
         {
             public string DisplayName;
+            public DateTime Created = DateTime.UtcNow;
             public readonly Dictionary<string, int> Add = new Dictionary<string, int>();
             public int LongestKill;
         }
@@ -115,7 +121,7 @@ namespace Oxide.Plugins
             _retryTimer = timer.Every(_config.RetryInterval, ProcessQueue);
             _flushTimer = timer.Every(FlushSeconds, FlushStats);
             _activityTimer = timer.Every(10f, TrackActivityTime);
-            PrintWarning("RustyLubPlayerStats 2.0.0 loaded. Statistics flush interval: " + FlushSeconds + " seconds. Pending events: " + _queue.Count + ".");
+            PrintWarning("RustyLubPlayerStats 2.2.0 loaded. Statistics flush interval: " + FlushSeconds + " seconds. Pending events: " + _queue.Count + ".");
             PrepareNextWipePeriod();
             ProcessQueue();
         }
@@ -222,6 +228,12 @@ namespace Oxide.Plugins
                 data = new PlayerBuffer();
                 _buffer[playerId] = data;
             }
+            if (string.IsNullOrEmpty(displayName) && string.IsNullOrEmpty(data.DisplayName))
+            {
+                // Never send an empty name: it could overwrite the real one on the website.
+                BasePlayer online = BasePlayer.FindByID(playerId) ?? BasePlayer.FindSleeping(playerId);
+                if (online != null) displayName = online.displayName;
+            }
             if (!string.IsNullOrEmpty(displayName)) data.DisplayName = displayName;
             int current;
             data.Add.TryGetValue(key, out current);
@@ -285,7 +297,11 @@ namespace Oxide.Plugins
                         prefab.IndexOf("hotairballoon", StringComparison.OrdinalIgnoreCase) >= 0)
                         Add(player, "flyingSeconds", sampleSeconds);
                     else if (prefab.IndexOf("modularcar", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        prefab.IndexOf("car", StringComparison.OrdinalIgnoreCase) >= 0)
+                        prefab.IndexOf("sedan", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        prefab.IndexOf("motorbike", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        prefab.IndexOf("bicycle", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        prefab.IndexOf("snowmobile", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        prefab.IndexOf("tomaha", StringComparison.OrdinalIgnoreCase) >= 0)
                         Add(player, "drivingSeconds", sampleSeconds);
                 }
 
@@ -319,6 +335,7 @@ namespace Oxide.Plugins
             if (!IsValidPlayer(player)) return;
             AddPlaytime(player, DateTime.UtcNow);
             _sessions.Remove(player.userID);
+            _woundedBy.Remove(player.userID);
         }
 
         // Every minute, take a snapshot and enqueue it. Buffer counters are cleared
@@ -346,6 +363,7 @@ namespace Oxide.Plugins
                 List<ulong> playerIds = new List<ulong>(_buffer.Keys);
                 List<Dictionary<string, object>> newEvents = new List<Dictionary<string, object>>();
                 List<object> batch = new List<object>();
+                List<ulong> sentIds = new List<ulong>();
 
                 foreach (ulong playerId in playerIds)
                 {
@@ -357,12 +375,21 @@ namespace Oxide.Plugins
                     Dictionary<string, int> maxima = new Dictionary<string, int>();
                     if (data.LongestKill > 0) maxima["longestKill"] = data.LongestKill;
 
+                    // A buffer without a known name stays in memory until the player is seen again (or is flushed with a fallback after 30 minutes).
+                    if (string.IsNullOrEmpty(data.DisplayName))
+                    {
+                        BasePlayer known = BasePlayer.FindByID(playerId) ?? BasePlayer.FindSleeping(playerId);
+                        if (known != null) data.DisplayName = known.displayName;
+                        else if ((DateTime.UtcNow - data.Created).TotalMinutes < 30) continue;
+                    }
+
                     Dictionary<string, object> row = new Dictionary<string, object>();
                     row["playerId"] = playerId.ToString();
-                    row["displayName"] = data.DisplayName ?? "";
+                    row["displayName"] = string.IsNullOrEmpty(data.DisplayName) ? "Unknown player" : data.DisplayName;
                     row["add"] = additions;
                     row["max"] = maxima;
                     batch.Add(row);
+                    sentIds.Add(playerId);
 
                     if (batch.Count == BatchSize)
                     {
@@ -391,7 +418,7 @@ namespace Oxide.Plugins
                     return;
                 }
 
-                foreach (ulong playerId in playerIds) _buffer.Remove(playerId);
+                foreach (ulong playerId in sentIds) _buffer.Remove(playerId);
                 PrintWarning("Statistics snapshot queued: " + newEvents.Count + " batch(es). Pending events: " + _queue.Count + ".");
                 ProcessQueue();
             }
@@ -503,6 +530,39 @@ namespace Oxide.Plugins
 
                     string detail = string.IsNullOrEmpty(response) ? "no response body" : response;
                     if (detail.Length > 400) detail = detail.Substring(0, 400);
+
+                    // A request the backend will never accept (too large / invalid) must not block the whole queue forever.
+                    if (code == 400 || code == 413 || code == 422)
+                    {
+                        if (_queue.Count > 0 && object.ReferenceEquals(_queue[0], current)) _queue.RemoveAt(0);
+                        List<object> players = null;
+                        if (current.ContainsKey("players"))
+                        {
+                            players = current["players"] as List<object>;
+                            if (players == null)
+                            {
+                                // After a restart the queue is read back from JSON as a JArray.
+                                Newtonsoft.Json.Linq.JArray array = current["players"] as Newtonsoft.Json.Linq.JArray;
+                                if (array != null) players = new List<object>(array.ToObject<List<object>>());
+                            }
+                        }
+                        if (eventType == "stats_batch" && players != null && players.Count > 1)
+                        {
+                            int half = players.Count / 2;
+                            _queue.Insert(0, CreateBatchEvent(players.GetRange(half, players.Count - half)));
+                            _queue.Insert(0, CreateBatchEvent(players.GetRange(0, half)));
+                            PrintError("Statistics event " + eventId + " was rejected (HTTP " + code + "); it was split into two smaller batches. " + detail);
+                        }
+                        else
+                        {
+                            PrintError("Statistics event " + eventId + " (" + eventType + ") was rejected permanently (HTTP " + code + ") and dropped so the queue can continue. " + detail);
+                        }
+                        SaveQueue();
+                        _nextRetryUtc = DateTime.MinValue;
+                        ProcessQueue();
+                        return;
+                    }
+
                     float retryIn = ScheduleRetry();
                     PrintError("Statistics delivery failed for event " + eventId + ": HTTP/status " + code + ". Event retained for retry. Next retry in " + retryIn + " seconds. " + detail);
                 }, this, RequestMethod.POST, headers, 20f);
@@ -532,6 +592,16 @@ namespace Oxide.Plugins
 
             BasePlayer victim = entity as BasePlayer;
             BasePlayer attacker = info == null ? null : info.InitiatorPlayer;
+
+            // Bled out while downed: credit the player who downed the victim in the last two minutes.
+            if (IsValidPlayer(victim) && !IsValidPlayer(attacker) &&
+                (info == null || info.damageTypes == null || info.damageTypes.GetMajorityDamageType() == Rust.DamageType.Bleeding))
+            {
+                KeyValuePair<ulong, DateTime> wounder;
+                if (_woundedBy.TryGetValue(victim.userID, out wounder) && (DateTime.UtcNow - wounder.Value).TotalSeconds <= 120)
+                    attacker = BasePlayer.FindByID(wounder.Key);
+            }
+            if (IsValidPlayer(victim)) _woundedBy.Remove(victim.userID);
 
             if (IsValidPlayer(victim))
             {
@@ -565,6 +635,15 @@ namespace Oxide.Plugins
                 Add(attacker, "npcKills");
                 return;
             }
+
+            // Raiding: structures and doors that belong to somebody else and were destroyed by this player.
+            if (entity.OwnerID != 0UL && entity.OwnerID != attacker.userID)
+            {
+                if (entity is BuildingBlock) { Add(attacker, "raidBlocksDestroyed"); return; }
+                if (entity is Door) { Add(attacker, "raidDoorsDestroyed"); return; }
+            }
+
+            if (entity is BaseAnimalNPC) { Add(attacker, "animalKills"); return; }
 
             string prefab = entity.ShortPrefabName ?? "";
             if (prefab.IndexOf("submarine", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -604,6 +683,7 @@ namespace Oxide.Plugins
                 return;
             }
             if (!IsValidPlayer(attacker)) return;
+            _woundedBy[player.userID] = new KeyValuePair<ulong, DateTime>(attacker.userID, DateTime.UtcNow);
             Add(attacker, "wounds");
         }
 
@@ -616,8 +696,12 @@ namespace Oxide.Plugins
         private void OnPlayerAttack(BasePlayer attacker, HitInfo info)
         {
             if (!IsValidPlayer(attacker) || info == null || !info.IsProjectile()) return;
-            BasePlayer target = info.HitEntity as BasePlayer;
-            if (IsValidPlayer(target) && target.userID != attacker.userID) Add(attacker, "bulletsHit");
+            // Count hits on living targets (players, NPCs, animals) so accuracy = bulletsHit / bulletsFired is meaningful.
+            BaseCombatEntity target = info.HitEntity as BaseCombatEntity;
+            if (target == null) return;
+            BasePlayer targetPlayer = target as BasePlayer;
+            if (targetPlayer != null && targetPlayer.userID == attacker.userID) return;
+            if (targetPlayer != null || target is BaseAnimalNPC) Add(attacker, "bulletsHit");
         }
 
         private void OnDispenserGather(ResourceDispenser dispenser, BasePlayer player, Item item)
@@ -644,6 +728,15 @@ namespace Oxide.Plugins
         private void RecordCollectible(CollectibleEntity collectible, BasePlayer player)
         {
             if (collectible == null || collectible.itemList == null || !IsValidPlayer(player)) return;
+            if (collectible.net != null)
+            {
+                ulong pickupId = collectible.net.ID.Value;
+                DateTime seen;
+                DateTime now = DateTime.UtcNow;
+                if (_recentPickups.TryGetValue(pickupId, out seen) && (now - seen).TotalSeconds < 3) return;
+                if (_recentPickups.Count > 2000) _recentPickups.Clear();
+                _recentPickups[pickupId] = now;
+            }
             foreach (ItemAmount amount in collectible.itemList)
             {
                 if (amount != null && amount.itemDef != null)

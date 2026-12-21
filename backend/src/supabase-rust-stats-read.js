@@ -244,6 +244,8 @@ export function createSupabaseRustStatsReadAdapter({ projectUrl, secretKey, fetc
     const rows = await request("public_stats_consents?select=enabled,payload&legacy_user_uid=eq." +
       encodeURIComponent("steam_" + steamId64) + "&limit=1");
     const payload = rows[0]?.payload && typeof rows[0].payload === "object" ? rows[0].payload : {};
+    // No record yet = listed by default with the basic categories (opt-out model).
+    if (!rows[0]) return { enabled: true, isDefault: true, dataCategories: ["displayName", "kills", "deaths", "kd", "playtimeSeconds", "resourcesGathered", "pvpKills"], documentVersion: null, publicId: null };
     return {
       enabled: rows[0]?.enabled === true,
       dataCategories: Array.isArray(payload.dataCategories) ? payload.dataCategories : [],
@@ -285,51 +287,65 @@ export function createSupabaseRustStatsReadAdapter({ projectUrl, secretKey, fetc
     });
   }
 
-  async function getPublicPlayerStats({ scope = "current", wipeId = null, sort = "kills", limit = 50 } = {}) {
+  // Public leaderboard. Everybody who has statistics is listed by default (nickname + gameplay numbers, never the SteamID).
+  // A player who withdrew in the account page is hidden completely; a player with an explicit grant keeps the categories they chose.
+  const DEFAULT_PUBLIC_CATEGORIES = ["displayName", "kills", "deaths", "kd", "playtimeSeconds", "resourcesGathered", "pvpKills"];
+  const EXTRA_FIELDS = {
+    kills: ["headshots", "bulletsFired", "bulletsHit", "longestKill", "npcKills", "animalKills", "heliKills", "bradleyKills", "suicides", "wounds",
+      "rocketsLaunched", "hvRocketsLaunched", "c4Thrown", "satchelsThrown", "raidBlocksDestroyed", "raidDoorsDestroyed"],
+    resourcesGathered: ["blocksPlaced", "upgrades", "wood", "stones", "metalOre", "sulfurOre", "hqmOre"],
+  };
+
+  async function getPublicPlayerStats({ scope = "current", wipeId = null, sort = "kills", limit = 100, keySecret = "" } = {}) {
     const metaRows = scope === "alltime" ? [] : await request("rust_stats_meta?select=payload&id=eq.current&limit=1");
     const selectedWipeId = scope === "alltime" ? null : (wipeId || metaRows[0]?.payload?.currentWipeId || null);
-    const empty = { scope, wipeId: selectedWipeId, consentRequired: true, consentVersion: "public-stats-2026-12-15-v4", players: [] };
+    const empty = { scope, wipeId: selectedWipeId, consentRequired: false, defaultVisible: true, consentVersion: "public-stats-2026-12-15-v4", players: [] };
     if (scope !== "alltime" && !selectedWipeId) return empty;
-    const consentRows = await requestPaged("public_stats_consents?select=legacy_user_uid,payload&enabled=eq.true&order=legacy_user_uid.asc");
+    const consentRows = await requestPaged("public_stats_consents?select=legacy_user_uid,enabled,payload&order=legacy_user_uid.asc");
     const consentById = new Map();
+    const hidden = new Set();
     for (const row of consentRows || []) {
       const steamId64 = row.payload?.steamId64 ||
         (/^steam_(7656119[0-9]{10})$/.exec(row.legacy_user_uid || "") || [])[1];
+      if (!steamId64) continue;
+      if (row.enabled !== true) { hidden.add(steamId64); continue; }
       const categories = row.payload?.dataCategories;
-      if (steamId64 && Array.isArray(categories) && categories.length) consentById.set(steamId64, new Set(categories));
+      if (Array.isArray(categories) && categories.length) consentById.set(steamId64, new Set(categories));
+      else hidden.add(steamId64);
     }
-    const ids = [...consentById.keys()];
-    if (!ids.length) return empty;
     const table = scope === "alltime" ? "rust_stats_lifetime" : "rust_stats_players";
-    const rowGroups = [];
-    for (let offset = 0; offset < ids.length; offset += 200) {
-      const chunk = ids.slice(offset, offset + 200);
-      const query = table + "?select=steam_id64,display_name,stats" +
-        (scope === "alltime" ? "" : "&wipe_id=eq." + encodeURIComponent(selectedWipeId)) +
-        "&steam_id64=in.(" + chunk.map((id) => encodeURIComponent(id)).join(",") + ")&limit=1000";
-      rowGroups.push(request(query));
-    }
-    const rows = (await Promise.all(rowGroups)).flat();
-    const players = (rows || []).flatMap((row) => {
-      const categories = consentById.get(row.steam_id64);
-      if (!categories) return [];
+    const rows = await requestPaged(table + "?select=steam_id64,display_name,stats" +
+      (scope === "alltime" ? "" : "&wipe_id=eq." + encodeURIComponent(selectedWipeId)) + "&order=steam_id64.asc");
+    const num = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+    const players = [];
+    for (const row of rows || []) {
+      if (!/^7656119[0-9]{10}$/.test(row.steam_id64 || "") || hidden.has(row.steam_id64)) continue;
       const data = row.stats && typeof row.stats === "object" ? row.stats : {};
-      const kills = Number(data.kills || 0);
-      const deaths = Number(data.deaths || 0);
-      const name = String(row.display_name || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0,64);
-      return [{
+      const categories = consentById.get(row.steam_id64) || new Set(DEFAULT_PUBLIC_CATEGORIES);
+      const kills = num(data.kills);
+      const deaths = num(data.deaths);
+      if (kills + deaths + num(data.playtimeSeconds) + num(data.resourcesGathered) <= 0) continue;
+      const name = String(row.display_name || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 64);
+      const player = {
+        key: crypto.createHmac("sha256", keySecret || "rusty-lub-public-stats").update(row.steam_id64).digest("hex").slice(0, 12),
         ...(categories.has("steamProfileLink") ? { steamId64: row.steam_id64 } : {}),
         displayName: categories.has("displayName") ? (name || "Unknown player") : "__anonymous__",
         kills: categories.has("kills") ? kills : null,
         deaths: categories.has("deaths") ? deaths : null,
         kd: categories.has("kd") ? (deaths > 0 ? Number((kills / deaths).toFixed(2)) : kills) : null,
-        playtimeSeconds: categories.has("playtimeSeconds") ? Number(data.playtimeSeconds || 0) : null,
-        resourcesGathered: categories.has("resourcesGathered") ? Number(data.resourcesGathered || 0) : null,
-        pvpKills: categories.has("pvpKills") ? Number(data.pvpKills || 0) : null,
-      }];
-    });
-    players.sort((a,b) => Number(b[sort] || 0) - Number(a[sort] || 0) || a.displayName.localeCompare(b.displayName));
-    return { ...empty, players: players.slice(0, Math.max(1, Math.min(100, Number(limit) || 50))) };
+        playtimeSeconds: categories.has("playtimeSeconds") ? num(data.playtimeSeconds) : null,
+        resourcesGathered: categories.has("resourcesGathered") ? num(data.resourcesGathered) : null,
+        pvpKills: categories.has("pvpKills") ? num(data.pvpKills) : null,
+      };
+      for (const [category, fields] of Object.entries(EXTRA_FIELDS)) {
+        for (const field of fields) player[field] = categories.has(category) ? num(data[field]) : null;
+      }
+      player.accuracy = categories.has("kills") && num(data.bulletsFired) >= 50 ? Number(Math.min(100, (num(data.bulletsHit) / num(data.bulletsFired)) * 100).toFixed(1)) : null;
+      player.headshotRate = categories.has("kills") && kills >= 5 ? Number(Math.min(100, (num(data.headshots) / kills) * 100).toFixed(1)) : null;
+      players.push(player);
+    }
+    players.sort((a, b) => Number(b[sort] || 0) - Number(a[sort] || 0) || a.displayName.localeCompare(b.displayName));
+    return { ...empty, total: players.length, players: players.slice(0, Math.max(1, Math.min(500, Number(limit) || 100))) };
   }
 
   return { readPlayerStats, readPlayerRank, listWipes, getWipeMeta, listWipeRecords, updateWipe, deleteWipe, getActivityPoints, listLeaderboard, adjustActivityPoints, resetActivityPoints, getPublicStatsConsent, savePublicStatsConsent, getPublicPlayerStats };

@@ -921,8 +921,8 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
           <small>{t("ПУБЛИЧНЫЙ РЕЙТИНГ", "PUBLIC LEADERBOARD")}</small>
           {publicStatsConsent === null && <p className="account-disclaimer">{t("Загружаем настройку публикации…", "Loading publication setting…")}</p>}
           <p>{t(
-            "Отдельное согласие на публикацию. Выбери отдельно, какие именно сведения показывать: игровой ник, ссылку на Steam, убийства, смерти, K/D, время в игре, собранные ресурсы и PvP-убийства. Разрешённые сведения используются только для рейтинга Rusty.Lub и не передаются проектом третьим лицам для других целей. Согласие добровольное и может быть отозвано здесь в любой момент.",
-            "Separate consent for publication. Choose exactly which data to show: in-game name, Steam link, kills, deaths, K/D, playtime, gathered resources and PvP kills. Permitted data is used only for the Rusty.Lub leaderboard and is not transferred by the project to third parties for other purposes. Consent is voluntary and can be withdrawn here at any time."
+            "По умолчанию ты показываешься в публичном рейтинге Rusty.Lub по игровому нику и игровым показателям. Ссылка на Steam не публикуется, пока ты сам её не включишь. Здесь можно полностью скрыть себя из рейтинга или выбрать, какие именно сведения показывать. Данные используются только для рейтинга и не передаются проектом третьим лицам для других целей.",
+            "By default you appear in the public Rusty.Lub leaderboard by in-game name and gameplay numbers. Your Steam link is not published unless you turn it on. Here you can hide yourself completely or choose exactly which data to show. The data is used only for the leaderboard and is not transferred by the project to third parties for other purposes."
           )}</p>
           <div className="account-public-stats-categories">
             <label><input type="checkbox" checked={publicStatsCategories.includes("displayName")} disabled={publicStatsConsent === null || publicStatsConsentBusy} onChange={(event) => updatePublicStatsCategory("displayName", event.target.checked)} /><span>{t("Игровой ник", "In-game name")}</span></label>
@@ -942,7 +942,7 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
               disabled={publicStatsConsent === null || publicStatsConsentBusy}
               onChange={(event) => void updatePublicStatsConsent(event.target.checked, publicStatsCategories)}
             />
-            <span>{t("Разрешаю публикацию выбранных категорий в публичном рейтинге Rusty.Lub.", "I agree to publish the selected categories in the Rusty.Lub public leaderboard.")}</span>
+            <span>{t("Показывать меня в публичном рейтинге Rusty.Lub (выключи, чтобы скрыться).", "Show me in the public Rusty.Lub leaderboard (turn off to hide).")}</span>
           </label>
           <p className="account-disclaimer">{t("Получатель — все посетители сайта. Публикуются только отмеченные категории; дополнительные ограничения можно направить на почту из Политики конфиденциальности. Согласие не требуется для игры или использования аккаунта.", "Recipient: all website visitors. Only checked categories are published; additional restrictions can be sent to the contact email in the Privacy Policy. Consent is not required to play or use your account.")}</p>
           {error && <p className="form-message form-error" role="alert">{error}</p>}

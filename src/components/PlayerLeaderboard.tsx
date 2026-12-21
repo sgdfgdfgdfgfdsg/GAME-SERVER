@@ -2,16 +2,48 @@ import { useEffect, useMemo, useState } from "react";
 import { auth } from "../lib/auth";
 
 type Scope = "current" | "alltime";
-type Sort = "kills" | "deaths" | "playtimeSeconds" | "resourcesGathered" | "pvpKills";
-type Player = { steamId64?: string; displayName: string; kills: number | null; deaths: number | null; kd: number | null; playtimeSeconds: number | null; resourcesGathered: number | null; pvpKills: number | null };
+type Num = number | null | undefined;
+type Player = {
+  key?: string; steamId64?: string; displayName: string;
+  kills: Num; deaths: Num; kd: Num; playtimeSeconds: Num; resourcesGathered: Num; pvpKills: Num;
+  headshots?: Num; headshotRate?: Num; accuracy?: Num; longestKill?: Num; bulletsFired?: Num; suicides?: Num;
+  npcKills?: Num; animalKills?: Num; heliKills?: Num; bradleyKills?: Num;
+  rocketsLaunched?: Num; hvRocketsLaunched?: Num; c4Thrown?: Num; satchelsThrown?: Num; raidBlocksDestroyed?: Num; raidDoorsDestroyed?: Num;
+  blocksPlaced?: Num; upgrades?: Num; wood?: Num; stones?: Num; metalOre?: Num; sulfurOre?: Num; hqmOre?: Num;
+};
 type Wipe = { wipeId: string; kind: string; label: string; startedAt: string | null };
-type StatsResponse = { scope: Scope; wipeId: string | null; consentRequired: boolean; consentVersion: string; players: Player[] };
-type Props = { lang: "ru" | "en" };
+type StatsResponse = { scope: Scope; wipeId: string | null; total?: number; players: Player[] };
+type Lang = "ru" | "en";
+type Props = { lang: Lang };
+type Group = "combat" | "raid" | "pve" | "build" | "general";
+type Metric = { key: string; title: string; get: (p: Player) => Num; show: (p: Player) => string; pool?: (p: Player) => boolean };
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 const labels = {
-  ru: { title: "Игровая статистика", subtitle: "Рейтинг игроков Rusty.Lub EU Medium. Публикуются только игроки, отдельно разрешившие показ статистики в личном кабинете.", current: "Текущий вайп", alltime: "За всё время", kills: "Убийства", deaths: "Смерти", kd: "K/D", playtime: "Время в игре", resources: "Ресурсы", pvp: "PvP убийства", player: "Игрок", anonymous: "Игрок без имени", loading: "Загружаем статистику…", empty: "Публичных данных пока нет. Игроки появятся здесь после отдельного разрешения на публикацию в личном кабинете.", error: "Статистика пока недоступна. Загляни позже.", wipeHistory: "Архив вайпов", currentPeriod: "Текущий период", rank: "Место", hours: "ч", days: "д", updated: "Обновление автоматически раз в минуту." },
-  en: { title: "Player statistics", subtitle: "Rusty.Lub EU Medium leaderboard. Only players who separately enable publication in their account are shown.", current: "Current wipe", alltime: "All time", kills: "Kills", deaths: "Deaths", kd: "K/D", playtime: "Playtime", resources: "Resources", pvp: "PvP kills", player: "Player", anonymous: "Anonymous player", loading: "Loading statistics…", empty: "No public data yet. Players appear here only after they separately enable publication in their account.", error: "Statistics are not available yet. Check back later.", wipeHistory: "Wipe archive", currentPeriod: "Current period", rank: "Rank", hours: "h", days: "d", updated: "Automatically refreshed every minute." }
+  ru: {
+    title: "Игровая статистика", current: "Текущий вайп", alltime: "За всё время", kills: "Убийства", deaths: "Смерти", kd: "K/D",
+    playtime: "Время в игре", resources: "Ресурсы", pvp: "PvP убийства", player: "Игрок", anonymous: "Игрок без имени",
+    loading: "Загружаем статистику…", empty: "Пока нет данных. Игроки появятся здесь, как только сыграют на сервере.",
+    error: "Статистика пока недоступна. Загляни позже.", wipeHistory: "Архив вайпов", currentPeriod: "Текущий период", rank: "Место",
+    hours: "ч", days: "д", updated: "Обновляется раз в минуту. Скрыть себя из рейтинга можно в личном кабинете.",
+    groups: { combat: "Бой", raid: "Рейды", pve: "PvE-охота", build: "Строительство и фарм", general: "Общее" },
+    headshots: "Хедшоты", headshotRate: "% хедшотов", accuracy: "Точность", longestKill: "Дальний выстрел", raidBlocks: "Разрушено стен", raidDoors: "Разрушено дверей",
+    explosives: "Взрывчатка", npc: "Убийства NPC", animals: "Охота на животных", bradley: "Bradley APC", heli: "Вертолёт", blocks: "Построено блоков", upgrades: "Улучшения",
+    wood: "Дерево", stones: "Камень", ores: "Руда", m: "м", players: "Все игроки", search: "Поиск по нику", card: "Карточка игрока", close: "Закрыть", of: "из",
+    places: "Места в рейтингах", steam: "Профиль Steam", noData: "Нет данных"
+  },
+  en: {
+    title: "Player statistics", current: "Current wipe", alltime: "All time", kills: "Kills", deaths: "Deaths", kd: "K/D",
+    playtime: "Playtime", resources: "Resources", pvp: "PvP kills", player: "Player", anonymous: "Anonymous player",
+    loading: "Loading statistics…", empty: "No data yet. Players appear here as soon as they play on the server.",
+    error: "Statistics are not available yet. Check back later.", wipeHistory: "Wipe archive", currentPeriod: "Current period", rank: "Rank",
+    hours: "h", days: "d", updated: "Refreshed every minute. You can hide yourself from the leaderboard in your account.",
+    groups: { combat: "Combat", raid: "Raiding", pve: "PvE hunting", build: "Building & farming", general: "Overall" },
+    headshots: "Headshots", headshotRate: "Headshot %", accuracy: "Accuracy", longestKill: "Longest shot", raidBlocks: "Walls destroyed", raidDoors: "Doors destroyed",
+    explosives: "Explosives", npc: "NPC kills", animals: "Animals hunted", bradley: "Bradley APC", heli: "Helicopter", blocks: "Blocks built", upgrades: "Upgrades",
+    wood: "Wood", stones: "Stone", ores: "Ore", m: "m", players: "All players", search: "Search by name", card: "Player card", close: "Close", of: "of",
+    places: "Leaderboard places", steam: "Steam profile", noData: "No data"
+  }
 } as const;
 
 async function authHeaders(): Promise<Record<string, string>> {
@@ -21,7 +53,7 @@ async function authHeaders(): Promise<Record<string, string>> {
   } catch { return {}; }
 }
 
-function formatPlaytime(seconds: number, lang: "ru" | "en") {
+function formatPlaytime(seconds: number, lang: Lang) {
   const hours = Math.floor(Math.max(0, seconds) / 3600);
   const days = Math.floor(hours / 24);
   const rest = hours % 24;
@@ -29,27 +61,32 @@ function formatPlaytime(seconds: number, lang: "ru" | "en") {
   return days > 0 ? days + t.days + " " + rest + t.hours : hours + t.hours;
 }
 
+const sum = (...values: Num[]) => values.some((v) => v != null) ? values.reduce<number>((a, v) => a + (v ?? 0), 0) : null;
+
 export default function PlayerLeaderboard({ lang }: Props) {
   const t = labels[lang];
+  const locale = lang === "ru" ? "ru-RU" : "en-GB";
   const [scope, setScope] = useState<Scope>("current");
-  const [sort, setSort] = useState<Sort>("kills");
+  const [group, setGroup] = useState<Group>("combat");
   const [wipeId, setWipeId] = useState("");
   const [query, setQuery] = useState("");
+  const [tableSort, setTableSort] = useState<string>("kills");
   const [players, setPlayers] = useState<Player[]>([]);
   const [wipes, setWipes] = useState<Wipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+
   useEffect(() => {
     let active = true;
-    const loadWipes = async () => {
+    (async () => {
       try {
         const response = await fetch(API_BASE + "/public/player-stats/wipes", { headers: await authHeaders(), cache: "no-store" });
         if (!response.ok) throw new Error("unavailable");
         const data = await response.json() as { wipes?: Wipe[] };
         if (active) setWipes(Array.isArray(data.wipes) ? data.wipes : []);
       } catch { if (active) setWipes([]); }
-    };
-    void loadWipes();
+    })();
     return () => { active = false; };
   }, []);
 
@@ -58,13 +95,13 @@ export default function PlayerLeaderboard({ lang }: Props) {
     const load = async () => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({ scope, sort: "kills", limit: "100" });
+        const params = new URLSearchParams({ scope, sort: "kills", limit: "500" });
         if (scope === "current" && wipeId) params.set("wipeId", wipeId);
         const response = await fetch(API_BASE + "/public/player-stats?" + params.toString(), { headers: await authHeaders(), cache: "no-store" });
         if (!response.ok) throw new Error("unavailable");
         const data = await response.json() as StatsResponse;
-        if (data.consentRequired !== true || !Array.isArray(data.players)) throw new Error("consent_gate_not_active");
-        if (active) { setPlayers(data.players); setFailed(false); }
+        if (!Array.isArray(data.players)) throw new Error("bad_response");
+        if (active) { setPlayers(data.players.map((p, i) => ({ ...p, key: p.key || p.steamId64 || p.displayName + i }))); setFailed(false); }
       } catch {
         if (active) { setPlayers([]); setFailed(true); }
       } finally { if (active) setLoading(false); }
@@ -74,26 +111,70 @@ export default function PlayerLeaderboard({ lang }: Props) {
     return () => { active = false; window.clearInterval(timer); };
   }, [scope, wipeId]);
 
+  useEffect(() => {
+    if (!openKey) return undefined;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpenKey(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openKey]);
+
   const selectedWipe = useMemo(() => wipes.find((wipe) => wipe.wipeId === wipeId), [wipes, wipeId]);
   const nameOf = (p: Player) => p.displayName === "__anonymous__" ? t.anonymous : p.displayName;
-  const num = (v: number | null | undefined) => v ?? -1;
-  const sorted = useMemo(() => [...players].sort((a, b) => num(b[sort]) - num(a[sort])), [players, sort]);
-  const filtered = useMemo(() => { const q = query.trim().toLowerCase(); return q ? sorted.filter((p) => nameOf(p).toLowerCase().includes(q)) : sorted; }, [sorted, query]);
-  const fmt = (n: number | null | undefined) => n == null ? "—" : n.toLocaleString(lang === "ru" ? "ru-RU" : "en-GB");
-  const cats: { key: string; title: string; get: (p: Player) => number | null; show: (p: Player) => string; pool?: (p: Player) => boolean }[] = [
-    { key: "kills", title: t.kills, get: (p) => p.kills, show: (p) => fmt(p.kills) },
-    { key: "pvp", title: t.pvp, get: (p) => p.pvpKills, show: (p) => fmt(p.pvpKills) },
-    { key: "kd", title: t.kd, get: (p) => p.kd, show: (p) => p.kd == null ? "—" : p.kd.toFixed(2), pool: (p) => (p.kills ?? 0) >= 10 },
-    { key: "deaths", title: t.deaths, get: (p) => p.deaths, show: (p) => fmt(p.deaths) },
-    { key: "play", title: t.playtime, get: (p) => p.playtimeSeconds, show: (p) => p.playtimeSeconds == null ? "—" : formatPlaytime(p.playtimeSeconds, lang) },
-    { key: "res", title: t.resources, get: (p) => p.resourcesGathered, show: (p) => fmt(p.resourcesGathered) }
-  ];
-  const top = (c: (typeof cats)[number]) => players.filter((p) => c.get(p) != null && (c.pool ? c.pool(p) : true)).sort((a, b) => (c.get(b) as number) - (c.get(a) as number)).slice(0, 5);
-  const podium = [...players].sort((a, b) => num(b.kills) - num(a.kills)).slice(0, 3);
+  const fmt = (n: Num) => n == null ? "—" : n.toLocaleString(locale);
+  const pct = (n: Num) => n == null ? "—" : n.toFixed(1) + "%";
+
+  const metrics: Record<string, Metric> = useMemo(() => ({
+    kills: { key: "kills", title: t.kills, get: (p) => p.kills, show: (p) => fmt(p.kills) },
+    kd: { key: "kd", title: t.kd, get: (p) => p.kd, show: (p) => p.kd == null ? "—" : p.kd.toFixed(2), pool: (p) => (p.kills ?? 0) >= 10 },
+    deaths: { key: "deaths", title: t.deaths, get: (p) => p.deaths, show: (p) => fmt(p.deaths) },
+    headshots: { key: "headshots", title: t.headshots, get: (p) => p.headshots, show: (p) => fmt(p.headshots) },
+    headshotRate: { key: "headshotRate", title: t.headshotRate, get: (p) => p.headshotRate, show: (p) => pct(p.headshotRate) },
+    accuracy: { key: "accuracy", title: t.accuracy, get: (p) => p.accuracy, show: (p) => pct(p.accuracy) },
+    longestKill: { key: "longestKill", title: t.longestKill, get: (p) => p.longestKill, show: (p) => fmt(p.longestKill) + " " + t.m },
+    raidBlocks: { key: "raidBlocks", title: t.raidBlocks, get: (p) => p.raidBlocksDestroyed, show: (p) => fmt(p.raidBlocksDestroyed) },
+    raidDoors: { key: "raidDoors", title: t.raidDoors, get: (p) => p.raidDoorsDestroyed, show: (p) => fmt(p.raidDoorsDestroyed) },
+    explosives: { key: "explosives", title: t.explosives, get: (p) => sum(p.c4Thrown, p.satchelsThrown, p.rocketsLaunched, p.hvRocketsLaunched), show: (p) => fmt(sum(p.c4Thrown, p.satchelsThrown, p.rocketsLaunched, p.hvRocketsLaunched)) },
+    npc: { key: "npc", title: t.npc, get: (p) => p.npcKills, show: (p) => fmt(p.npcKills) },
+    animals: { key: "animals", title: t.animals, get: (p) => p.animalKills, show: (p) => fmt(p.animalKills) },
+    bradley: { key: "bradley", title: t.bradley, get: (p) => p.bradleyKills, show: (p) => fmt(p.bradleyKills) },
+    heli: { key: "heli", title: t.heli, get: (p) => p.heliKills, show: (p) => fmt(p.heliKills) },
+    blocks: { key: "blocks", title: t.blocks, get: (p) => p.blocksPlaced, show: (p) => fmt(p.blocksPlaced) },
+    upgrades: { key: "upgrades", title: t.upgrades, get: (p) => p.upgrades, show: (p) => fmt(p.upgrades) },
+    wood: { key: "wood", title: t.wood, get: (p) => p.wood, show: (p) => fmt(p.wood) },
+    stones: { key: "stones", title: t.stones, get: (p) => p.stones, show: (p) => fmt(p.stones) },
+    ores: { key: "ores", title: t.ores, get: (p) => sum(p.metalOre, p.sulfurOre, p.hqmOre), show: (p) => fmt(sum(p.metalOre, p.sulfurOre, p.hqmOre)) },
+    resources: { key: "resources", title: t.resources, get: (p) => p.resourcesGathered, show: (p) => fmt(p.resourcesGathered) },
+    playtime: { key: "playtime", title: t.playtime, get: (p) => p.playtimeSeconds, show: (p) => p.playtimeSeconds == null ? "—" : formatPlaytime(p.playtimeSeconds, lang) },
+    pvp: { key: "pvp", title: t.pvp, get: (p) => p.pvpKills, show: (p) => fmt(p.pvpKills) }
+  }), [t, lang, locale]);
+
+  const groupMetrics: Record<Group, string[]> = {
+    combat: ["kills", "kd", "headshotRate", "accuracy", "longestKill", "deaths"],
+    raid: ["raidBlocks", "raidDoors", "explosives"],
+    pve: ["npc", "animals", "bradley", "heli"],
+    build: ["blocks", "upgrades", "wood", "stones", "ores", "resources"],
+    general: ["playtime", "resources", "kills", "deaths"]
+  };
+
+  const top = (m: Metric) => players
+    .filter((p) => (m.get(p) ?? 0) > 0 && (m.pool ? m.pool(p) : true))
+    .sort((a, b) => (m.get(b) as number) - (m.get(a) as number)).slice(0, 5);
+  const rankOf = (p: Player, m: Metric) => {
+    const mine = m.get(p);
+    if (mine == null || mine <= 0 || (m.pool && !m.pool(p))) return null;
+    const pool = players.filter((q) => (m.get(q) ?? 0) > 0 && (m.pool ? m.pool(q) : true));
+    return { rank: pool.filter((q) => (m.get(q) as number) > mine).length + 1, of: pool.length };
+  };
+
+  const podium = useMemo(() => [...players].sort((a, b) => (b.kills ?? -1) - (a.kills ?? -1)).slice(0, 3), [players]);
   const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
-  const place = (p: Player) => podium.indexOf(p) + 1;
-  const Name = ({ p }: { p: Player }) => p.steamId64 ? <a href={"https://steamcommunity.com/profiles/" + p.steamId64} target="_blank" rel="noreferrer">{nameOf(p)}</a> : <>{nameOf(p)}</>;
-  const sortTh = (value: Sort, label: string) => <th><button type="button" className={"lb-th" + (sort === value ? " is-active" : "")} onClick={() => setSort(value)}>{label}{sort === value ? " ↓" : ""}</button></th>;
+  const sortMetric = metrics[tableSort] || metrics.kills;
+  const sorted = useMemo(() => [...players].sort((a, b) => (sortMetric.get(b) ?? -1) - (sortMetric.get(a) ?? -1)), [players, sortMetric]);
+  const filtered = useMemo(() => { const q = query.trim().toLowerCase(); return q ? sorted.filter((p) => nameOf(p).toLowerCase().includes(q)) : sorted; }, [sorted, query]);
+  const opened = openKey ? players.find((p) => p.key === openKey) : undefined;
+
+  const Name = ({ p }: { p: Player }) => <button type="button" className="lb-name-btn" onClick={() => setOpenKey(p.key || null)}>{nameOf(p)}</button>;
+  const sortTh = (key: string, label: string) => <th><button type="button" className={"lb-th" + (tableSort === key ? " is-active" : "")} onClick={() => setTableSort(key)}>{label}{tableSort === key ? " ↓" : ""}</button></th>;
 
   return <section className="player-stats lb" aria-label={t.title}>
     <div className="lb-toolbar">
@@ -107,34 +188,54 @@ export default function PlayerLeaderboard({ lang }: Props) {
           <option value="">{t.currentPeriod}</option>
           {wipes.map((wipe) => <option key={wipe.wipeId} value={wipe.wipeId}>{wipe.label}{wipe.kind === "global" ? " · Global" : wipe.kind === "map" ? " · Map" : ""}</option>)}
         </select>
-        {selectedWipe?.startedAt && <span>{new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(selectedWipe.startedAt))}</span>}
+        {selectedWipe?.startedAt && <span>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(selectedWipe.startedAt))}</span>}
       </div>}
     </div>
-    {loading ? <div className="server-card stats-message" role="status">{t.loading}</div>
+    {loading && players.length === 0 ? <div className="server-card stats-message" role="status">{t.loading}</div>
       : failed ? <div className="server-card stats-message" role="status">{t.error}</div>
       : players.length === 0 ? <div className="server-card stats-message">{t.empty}</div>
       : <>
-        <div className="lb-podium">{podiumOrder.map((p) => <div key={(p.steamId64 || p.displayName) + "p"} className={"lb-pod lb-pod-" + place(p)}>
-          <span className="lb-medal">{place(p)}</span>
+        <div className="lb-podium">{podiumOrder.map((p) => <div key={p.key + "p"} className={"lb-pod lb-pod-" + (podium.indexOf(p) + 1)}>
+          <span className="lb-medal">{podium.indexOf(p) + 1}</span>
           <strong className="lb-pod-name"><Name p={p} /></strong>
           <div className="lb-pod-kills"><b>{fmt(p.kills)}</b><span>{t.kills}</span></div>
           <div className="lb-pod-sub"><span>{t.deaths}: {fmt(p.deaths)}</span><span>{t.kd}: {p.kd == null ? "—" : p.kd.toFixed(2)}</span></div>
         </div>)}</div>
-        <div className="lb-cats">{cats.map((c) => <div key={c.key} className="lb-cat">
-          <h3>{c.title}</h3>
-          <ol>{top(c).map((p, i) => <li key={(p.steamId64 || p.displayName) + c.key}><span className="lb-pos">{i + 1}</span><span className="lb-nm"><Name p={p} /></span><b>{c.show(p)}</b></li>)}</ol>
+        <div className="lb-groups" role="tablist">{(Object.keys(groupMetrics) as Group[]).map((g) =>
+          <button key={g} type="button" role="tab" aria-selected={group === g} className={group === g ? "is-active" : ""} onClick={() => setGroup(g)}>{t.groups[g]}</button>)}</div>
+        <div className="lb-cats" key={group}>{groupMetrics[group].map((k) => metrics[k]).map((m) => <div key={m.key} className="lb-cat">
+          <h3>{m.title}</h3>
+          <ol>{top(m).map((p, i) => <li key={p.key + m.key}><span className="lb-pos">{i + 1}</span><span className="lb-nm"><Name p={p} /></span><b>{m.show(p)}</b></li>)}
+            {top(m).length === 0 && <li className="lb-none">{t.noData}</li>}</ol>
         </div>)}</div>
-        <div className="lb-all-head"><h3>{lang === "ru" ? "Все игроки" : "All players"} <small>{filtered.length}</small></h3>
-          <input type="search" className="lb-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={lang === "ru" ? "Поиск по нику" : "Search by name"} aria-label={lang === "ru" ? "Поиск по нику" : "Search by name"} /></div>
+        <div className="lb-all-head"><h3>{t.players} <small>{filtered.length}</small></h3>
+          <input type="search" className="lb-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} /></div>
         <div className="stats-table-wrap"><table className="stats-table">
-          <thead><tr><th>{t.rank}</th><th>{t.player}</th>{sortTh("kills", t.kills)}{sortTh("deaths", t.deaths)}<th>{t.kd}</th>{sortTh("playtimeSeconds", t.playtime)}{sortTh("resourcesGathered", t.resources)}{sortTh("pvpKills", t.pvp)}</tr></thead>
-          <tbody>{filtered.map((player) => <tr key={player.steamId64 || player.displayName}>
-            <td className="stats-rank">{sorted.indexOf(player) + 1}</td>
-            <td><Name p={player} /></td>
-            <td>{fmt(player.kills)}</td><td>{fmt(player.deaths)}</td><td>{player.kd == null ? "—" : player.kd.toFixed(2)}</td>
-            <td>{player.playtimeSeconds == null ? "—" : formatPlaytime(player.playtimeSeconds, lang)}</td><td>{fmt(player.resourcesGathered)}</td><td>{fmt(player.pvpKills)}</td>
+          <thead><tr><th>{t.rank}</th><th>{t.player}</th>{sortTh("kills", t.kills)}{sortTh("deaths", t.deaths)}{sortTh("kd", t.kd)}{sortTh("playtime", t.playtime)}{sortTh("resources", t.resources)}{sortTh("accuracy", t.accuracy)}</tr></thead>
+          <tbody>{filtered.map((p) => <tr key={p.key}>
+            <td className="stats-rank">{sorted.indexOf(p) + 1}</td>
+            <td><Name p={p} /></td>
+            <td>{fmt(p.kills)}</td><td>{fmt(p.deaths)}</td><td>{p.kd == null ? "—" : p.kd.toFixed(2)}</td>
+            <td>{metrics.playtime.show(p)}</td><td>{fmt(p.resourcesGathered)}</td><td>{pct(p.accuracy)}</td>
           </tr>)}</tbody>
         </table></div></>}
     <p className="stats-footnote">{t.updated}</p>
+    {opened && <div className="lb-modal" role="dialog" aria-modal="true" aria-label={t.card} onClick={() => setOpenKey(null)}>
+      <div className="lb-modal-card" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="lb-modal-close" onClick={() => setOpenKey(null)} aria-label={t.close}>×</button>
+        <span className="lb-modal-eyebrow">{t.card}</span>
+        <h2>{nameOf(opened)}</h2>
+        <div className="lb-modal-kpis">
+          <div><b>{fmt(opened.kills)}</b><span>{t.kills}</span></div>
+          <div><b>{fmt(opened.deaths)}</b><span>{t.deaths}</span></div>
+          <div><b>{opened.kd == null ? "—" : opened.kd.toFixed(2)}</b><span>{t.kd}</span></div>
+          <div><b>{metrics.playtime.show(opened)}</b><span>{t.playtime}</span></div>
+        </div>
+        <h3>{t.places}</h3>
+        <ul className="lb-modal-ranks">{Object.values(metrics).map((m) => ({ m, r: rankOf(opened, m) })).filter((x) => x.r).map(({ m, r }) =>
+          <li key={m.key}><span>{m.title}</span><b>{m.show(opened)}</b><em>#{r!.rank} <small>{t.of} {r!.of}</small></em></li>)}</ul>
+        {opened.steamId64 && <a className="text-link" href={"https://steamcommunity.com/profiles/" + opened.steamId64} target="_blank" rel="noreferrer">{t.steam}</a>}
+      </div>
+    </div>}
   </section>;
 }

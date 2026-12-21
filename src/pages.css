@@ -530,3 +530,27 @@ html body main :is(.page-heading h1, .gh-hero h1, .shop-card h2, .shop-price b, 
 html body main :is(p, li, dd) { color-scheme: dark; font-weight: 450; }
 html body main :is(.shop-eyebrow, .gh-kicker, .store-product-eyebrow, .eyebrow, .rustoria-eyebrow) { font-weight: 700; letter-spacing: 0.18em; font-size: 0.72rem; }
 html body :is(.btn, .gh-btn) { font-weight: 700; letter-spacing: 0.02em; }
+
+/* ===== Leaderboard: groups + player card ===== */
+html body main .lb-groups { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 16px; }
+html body main .lb-groups button { min-height: 42px; padding: 0 18px; border: 0 !important; border-radius: 10px !important; background: transparent !important; color: var(--gh-muted) !important; font-weight: 700; cursor: pointer; transition: background-color var(--dur), color var(--dur); }
+html body main .lb-groups button:hover { color: var(--gh-text) !important; background: rgb(255 255 255 / 6%) !important; }
+html body main .lb-groups button.is-active { background: var(--gh-accent) !important; color: #fff !important; }
+html body main button.lb-name-btn { all: unset; cursor: pointer; color: var(--gh-text); font-weight: 700; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: inline-block; vertical-align: bottom; }
+html body main button.lb-name-btn:hover, html body main button.lb-name-btn:focus-visible { color: var(--gh-accent-hover); text-decoration: underline; text-underline-offset: 4px; }
+html body main .lb-pod-name button.lb-name-btn { white-space: normal; text-align: center; }
+html body main .lb-none { color: var(--gh-muted); padding: 8px 10px; grid-template-columns: 1fr !important; }
+.lb-modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 70%); backdrop-filter: blur(6px); animation: pg-rise 0.25s ease; }
+.lb-modal-card { position: relative; width: min(640px, 100%); max-height: 90vh; overflow: auto; padding: clamp(22px, 4vw, 36px); border-radius: 24px; background: linear-gradient(160deg, rgb(227 65 37 / 16%), #141210 55%); border: 1px solid #2b2622; color: #f5f2ee; display: grid; gap: 16px; }
+.lb-modal-card h2 { margin: 0; font: 800 clamp(2rem, 6vw, 3rem)/1 "Sofia Sans Condensed", sans-serif; overflow-wrap: anywhere; color: #fff; }
+.lb-modal-card h3 { margin: 6px 0 0; font: 800 1.1rem "Sofia Sans Condensed", sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #a59d93; }
+.lb-modal-eyebrow { font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #f05a3e; }
+.lb-modal-close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #2b2622; background: rgb(255 255 255 / 6%); color: #fff; font-size: 1.4rem; cursor: pointer; }
+.lb-modal-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.lb-modal-kpis div { padding: 14px; border-radius: 14px; background: rgb(255 255 255 / 5%); border: 1px solid #2b2622; display: grid; gap: 2px; }
+.lb-modal-kpis b { font: 800 1.6rem "Sofia Sans Condensed", sans-serif; color: #fff; }
+.lb-modal-kpis span { color: #a59d93; font-size: .78rem; }
+.lb-modal-ranks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lb-modal-ranks li { display: grid; grid-template-columns: minmax(0, 1fr) auto 90px; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: rgb(255 255 255 / 4%); }
+.lb-modal-ranks span { color: #a59d93; } .lb-modal-ranks b { color: #fff; } .lb-modal-ranks em { font-style: normal; font-weight: 800; color: #f05a3e; text-align: right; } .lb-modal-ranks small { color: #a59d93; font-weight: 500; }
+@media (max-width: 560px) { .lb-modal-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lb-modal-ranks li { grid-template-columns: minmax(0, 1fr) auto; } .lb-modal-ranks em { grid-column: 1 / -1; text-align: left; } }

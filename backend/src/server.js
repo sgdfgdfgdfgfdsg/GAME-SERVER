@@ -254,7 +254,7 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 if (process.env.NODE_ENV === "production" && !IP_HASH_SECRET) console.warn("IP_HASH_SECRET is not configured; multi-account IP correlation is disabled.");
 // Game statistics arrive in batches, so this one route accepts a larger body.
-app.use("/internal/rust-stats/event", express.json({ limit: "64kb", type: "application/json" }));
+app.use("/internal/rust-stats/event", express.json({ limit: "256kb", type: "application/json" }));
 app.use("/cms", express.json({ limit: "64kb", type: "application/json" }));
 app.use("/api/integrations/rust/f7-report", express.json({ limit: "16kb", type: "application/json" }));
 app.use("/api/server/reports", express.json({ limit: "16kb", type: "application/json" }));
@@ -2578,15 +2578,15 @@ app.get("/me/activity-points", async (req, res) => {
   }
 });
 
-// Public leaderboard: open to everyone. Only players who explicitly consented are returned, and only the categories they allowed.
+// Public leaderboard: open to everyone. All players with statistics are listed by default (nickname + gameplay numbers); anybody who opted out in the account is hidden, and explicit grants keep their chosen categories.
 app.get("/public/player-stats", async (req, res) => {
   const scope = req.query.scope === "alltime" ? "alltime" : "current";
   const allowedSort = ["kills", "deaths", "playtimeSeconds", "resourcesGathered", "pvpKills"];
   const sort = allowedSort.includes(String(req.query.sort)) ? String(req.query.sort) : "kills";
-  const limit = Math.max(1, Math.min(100, Number.parseInt(String(req.query.limit || "50"), 10) || 50));
+  const limit = Math.max(1, Math.min(500, Number.parseInt(String(req.query.limit || "100"), 10) || 100));
   try {
     if (supabaseRustStatsSessionRead) {
-      const result = await supabaseRustStatsSessionRead.getPublicPlayerStats({ scope, wipeId: typeof req.query.wipeId === "string" ? req.query.wipeId : null, sort, limit });
+      const result = await supabaseRustStatsSessionRead.getPublicPlayerStats({ scope, wipeId: typeof req.query.wipeId === "string" ? req.query.wipeId : null, sort, limit, keySecret: RUST_STATS_INGEST_SECRET });
       res.setHeader("Cache-Control", "public, max-age=30");
       return res.status(200).json(result);
     }

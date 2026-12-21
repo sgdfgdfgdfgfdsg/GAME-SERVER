@@ -61,3 +61,14 @@ Install:
 
 The scheduler mirrors the calendar and hour rules in `RustyLubPlayerStats.GetWipeHour()`: first Thursday is global wipe, 14 days later is map wipe; the December 17, 2026 map wipe is explicitly scheduled for 19:00 MSK. Other months use the existing seasonal hours (21:00 MSK April–October, 22:00 MSK otherwise). If the server starts within six hours after a scheduled time, it catches up once. Keep the two `GetWipeHour()` implementations in sync when changing the wipe calendar.
 
+
+## Player statistics (`RustyLubPlayerStats.cs`, v2.2.0)
+
+Collects per-player counters and sends them to `/internal/rust-stats/event` every 60 seconds in small batches (12 players per request).
+
+- Set `Ingestion secret` in `carbon/config/RustyLubPlayerStats.json` to the same value as `RUST_STATS_INGEST_SECRET` on the backend (32+ characters). Without it the plugin only warns and keeps counters in memory.
+- Failed requests are retried with back-off. A request the backend permanently rejects (HTTP 400/413/422) is split in half, or dropped when it is a single player, so one bad batch can never block the queue.
+- Kill credit: a downed player who bleeds out is credited to the last player who downed them (within 2 minutes).
+- Accuracy = `bulletsHit / bulletsFired`; hits are counted on players and animals.
+- Raiding: `raidBlocksDestroyed` / `raidDoorsDestroyed` count other players' building blocks and doors destroyed by a player, plus C4, satchel and rocket counters.
+- After updating, reload with `c.reload RustyLubPlayerStats` and watch the console for `statistics event ... accepted by backend: HTTP 202`.

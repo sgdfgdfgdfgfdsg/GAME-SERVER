@@ -113,7 +113,7 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       </div>
       <div className="gh-hero-inner">
         <p className="gh-kicker">{en ? "Official Rust community" : "Официальное Rust-сообщество"}</p>
-        <h1>{title}</h1>
+        <h1>{title.includes(".") ? <>{title.slice(0, title.indexOf("."))}<span className="gh-accent">{title.slice(title.indexOf("."))}</span></> : title}</h1>
         <p className="gh-lead gh-lead-desktop">{tagline}</p>
         <details className="gh-mobile-description">
           <summary>{en ? "About the server" : "О сервере"}</summary>
@@ -123,28 +123,28 @@ export default function HomeHub({ lang }: { lang: Lang }) {
           <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Play now" : "Играть"}</a>
           <a className="gh-btn gh-btn-ghost" href={discord} target="_blank" rel="noreferrer">Discord</a>
         </div>
+        <a className="gh-news-hero gh-news-mini" href={prefix + "/news"}>
+          <span className="gh-news-badge">{en ? "New" : "Новое"}</span>
+          <div className="gh-news-body">
+            <p className="gh-news-meta">{featured.tag} · <time>{featured.date}</time></p>
+            <h3>{featured.title}</h3>
+            <p>{featured.text}</p>
+            <span className="gh-news-more">{en ? "Read more →" : "Подробнее →"}</span>
+          </div>
+        </a>
       </div>
     </section>
 
-    <section className="gh-section gh-news" aria-labelledby="gh-news-title">
-      <div className="gh-head"><h2 id="gh-news-title">{en ? "News & updates" : "Новости и обновления"}</h2><a href={prefix + "/news"}>{en ? "All news →" : "Все новости →"}</a></div>
-      <a className="gh-news-hero" href={prefix + "/news"}>
-        <span className="gh-news-badge">{en ? "New" : "Новое"}</span>
-        <div className="gh-news-body">
-          <p className="gh-news-meta">{featured.tag} · <time>{featured.date}</time></p>
-          <h3>{featured.title}</h3>
-          <p>{featured.text}</p>
-          <span className="gh-news-more">{en ? "Read more →" : "Подробнее →"}</span>
-        </div>
-      </a>
-      {extraNews.length > 0 && <div className="gh-news-list">
+    {extraNews.length > 0 && <section className="gh-section gh-news" aria-labelledby="gh-news-title">
+      <div className="gh-head"><h2 id="gh-news-title">{en ? "More news" : "Ещё новости"}</h2><a href={prefix + "/news"}>{en ? "All news →" : "Все новости →"}</a></div>
+      <div className="gh-news-list">
         {extraNews.map((item) => <a key={item.id} href={prefix + "/news"}>
           <time dateTime={item.date}>{new Date(item.date + "T12:00:00Z").toLocaleDateString(en ? "en-GB" : "ru-RU", { day: "numeric", month: "long" })}</time>
           <h3>{en ? item.titleEn || item.titleRu : item.titleRu || item.titleEn}</h3>
           <p>{en ? item.bodyEn || item.bodyRu : item.bodyRu || item.bodyEn}</p>
         </a>)}
-      </div>}
-    </section>
+      </div>
+    </section>}
 
     <section className="gh-section gh-wipes" aria-labelledby="gh-wipes-title">
       <div className="gh-head"><h2 id="gh-wipes-title">{en ? "Next wipes" : "Ближайшие вайпы"}</h2><a href={prefix + "/wipes"}>{en ? "Full schedule →" : "Всё расписание →"}</a></div>

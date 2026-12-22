@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { apiBase } from '../lib/api'
 import { loadPublicSiteConfig, usePublicSiteConfig } from '../lib/publicSiteConfig'
 
-type Section={id:string;type:'hero'|'text'|'cards'|'table'|'gallery'|'html';title:string;visible:boolean;design?:{background?:string;color?:string;borderRadius?:number;paddingTop?:number;paddingBottom?:number;maxWidth?:number;widthPercent?:number;minHeight?:number;float?:'left'|'right'|'none';textAlign?:'left'|'center'|'right'};content:{text?:string;eyebrow?:string;buttonText?:string;buttonUrl?:string;image?:string;html?:string;items?:{title?:string;text?:string;image?:string;value?:string}[]}}
+type Section={id:string;type:'hero'|'text'|'cards'|'table'|'gallery'|'html';title:string;visible:boolean;design?:{background?:string;color?:string;borderRadius?:number;paddingTop?:number;paddingBottom?:number;maxWidth?:number;widthPercent?:number;minHeight?:number;columns?:number;float?:'left'|'right'|'none';textAlign?:'left'|'center'|'right'};content:{text?:string;eyebrow?:string;buttonText?:string;buttonUrl?:string;image?:string;html?:string;items?:{title?:string;text?:string;image?:string;value?:string}[]}}
 type CmsSettings={maintenanceMode?:boolean;maintenanceMessage?:string;seo?:{title?:string;description?:string;keywords?:string;ogTitle?:string;ogDescription?:string;ogImage?:string;favicon?:string}}
 type CmsResult={page:{title:string;slug?:string;seo:{title?:string;description?:string;image?:string;ogTitle?:string;ogDescription?:string;ogImage?:string;canonical?:string;robots?:string};sections:Section[]};settings:CmsSettings}
 type CmsPageRecord=CmsResult['page'] & {slug:string}

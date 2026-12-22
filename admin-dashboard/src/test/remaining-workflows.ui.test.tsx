@@ -87,7 +87,7 @@ describe('Page builder remaining workflows', () => {
     await user.click(screen.getByRole('article', { name: 'Выбрать блок Safe HTML' }))
     const sandbox = screen.getByTitle('Safe HTML')
     expect(sandbox).toHaveAttribute('sandbox', '')
-    await user.click(screen.getByRole('button', { name: 'Сохранить', exact: true }))
+    await user.click(screen.getByRole('button', { name: /^Сохранить$/ }))
     await waitFor(() => expect(api).toHaveBeenCalledWith('/cms/pages/page-1', expect.objectContaining({ method: 'PATCH' })))
 
     await user.click(screen.getByRole('button', { name: 'Открыть историю' }))

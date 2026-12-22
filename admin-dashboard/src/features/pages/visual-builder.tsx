@@ -184,6 +184,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
     if (historyIndex >= history.length - 1) return
     const index = historyIndex + 1
     setHistoryIndex(index)
+    lastEmitted.current = JSON.stringify(history[index])
     onChange(clone(history[index]))
   }
 

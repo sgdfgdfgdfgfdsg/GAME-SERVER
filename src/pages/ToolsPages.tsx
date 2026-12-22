@@ -143,10 +143,11 @@ export function RaidTool({ lang }: { lang: Lang }) {
       lines.push({ id: t.id, qty: n, weapon, count });
     }
     const k = reserve ? 1.2 : 1;
-    const weapons = crafted.map((w) => ({ w, count: Math.ceil((need[w.id] || 0) * k) })).filter((x) => x.count > 0);
-    const sum = (f: (w: (typeof crafted)[number]) => number) => weapons.reduce((s, x) => s + f(x.w) * x.count, 0);
+    const weapons = RAID_WEAPONS.map((w) => ({ w, count: Math.ceil((need[w.id] || 0) * k) })).filter((x) => x.count > 0);
+    const craftableWeapons = weapons.filter((x) => x.w.craftable !== false);
+    const sum = (f: (w: (typeof crafted)[number]) => number) => craftableWeapons.reduce((s, x) => s + f(x.w) * x.count, 0);
     const extra: Record<string, number> = {};
-    for (const { w, count } of weapons) for (const e of w.extraCosts ?? []) extra[e.id] = (extra[e.id] || 0) + e.amount * count;
+    for (const { w, count } of craftableWeapons) for (const e of w.extraCosts ?? []) extra[e.id] = (extra[e.id] || 0) + e.amount * count;
     return { lines, weapons, sulfur: sum((w) => w.sulfurPer), charcoal: sum((w) => w.charcoalPer), gp: sum((w) => w.gpPer), metal: sum((w) => w.metalPer), extra };
   }, [qty, method, reserve, crafted]);
 
@@ -172,7 +173,7 @@ export function RaidTool({ lang }: { lang: Lang }) {
           <label className="tl-check"><input type="checkbox" checked={reserve} onChange={(e) => setReserve(e.target.checked)} />{tr(lang, "+20% запас", "+20% reserve")}</label></div>
         <div className="tl-icons" role="group">
           <button type="button" aria-pressed={method === "best"} onClick={() => setMethod("best")}>{tr(lang, "Дешевле", "Cheapest")}</button>
-          {crafted.map((w) => <button type="button" key={w.id} aria-pressed={method === w.id} title={WEAPON_NAME[w.id][lang]} onClick={() => setMethod(w.id)}><Icon id={w.id} size={26} /></button>)}
+          {RAID_WEAPONS.map((w) => <button type="button" key={w.id} aria-pressed={method === w.id} title={WEAPON_NAME[w.id][lang]} onClick={() => setMethod(w.id)}><Icon id={w.id} size={26} /></button>)}
         </div>
         {picked === 0 ? <p className="tl-empty">{tr(lang, "Выберите цели слева.", "Pick targets on the left.")}</p> : <>
           <div className="tl-kpis">

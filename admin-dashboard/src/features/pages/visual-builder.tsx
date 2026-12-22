@@ -14,7 +14,7 @@ export type BuilderSection = {
   order: number
   design?: {
     background?: string; color?: string; borderRadius?: number; paddingTop?: number
-    paddingBottom?: number; maxWidth?: number; textAlign?: 'left' | 'center' | 'right'
+    paddingBottom?: number; maxWidth?: number; widthPercent?: number; minHeight?: number; float?: 'left' | 'right' | 'none'; textAlign?: 'left' | 'center' | 'right'
   }
   content: {
     text?: string; eyebrow?: string; buttonText?: string; buttonUrl?: string
@@ -55,7 +55,7 @@ function newBlock(type: BuilderSection['type']): BuilderSection {
   }
   return {
     id: crypto.randomUUID(), type, title: labels[type], visible: true, order: 0,
-    design: { textAlign: 'left', paddingTop: 24, paddingBottom: 24, maxWidth: 0, borderRadius: 12 },
+    design: { textAlign: 'left', paddingTop: 24, paddingBottom: 24, maxWidth: 0, widthPercent: 100, float: 'none', borderRadius: 12 },
     content: { text: '', eyebrow: '', buttonText: '', buttonUrl: '', image: '', html: '', items: [] },
   }
 }
@@ -72,6 +72,9 @@ function CanvasBlock({ section, selected, device, onSelect }: {
     paddingBottom: design.paddingBottom ? design.paddingBottom + 'px' : undefined,
     maxWidth: design.maxWidth ? design.maxWidth + 'px' : undefined,
     textAlign: design.textAlign || 'left', margin: '0 auto 18px',
+    width: design.widthPercent && design.widthPercent < 100 ? design.widthPercent + '%' : undefined,
+    float: design.float === 'left' || design.float === 'right' ? design.float : undefined,
+    minHeight: design.minHeight ? design.minHeight + 'px' : undefined,
     outline: selected ? '2px solid var(--tblr-primary)' : '1px solid var(--tblr-border-color)',
     outlineOffset: selected ? 2 : 0, cursor: 'pointer', opacity: section.visible ? 1 : .42,
   }
@@ -84,7 +87,7 @@ function CanvasBlock({ section, selected, device, onSelect }: {
     </div>}
     {section.type === 'text' && <div className="rl-builder-text"><h2>{section.title || 'Заголовок блока'}</h2><p>{content.text || 'Текстовый блок. Нажмите, чтобы изменить содержимое.'}</p></div>}
     {(section.type === 'cards' || section.type === 'gallery') && <div className="rl-builder-content"><h2>{section.title}</h2><div className={'rl-builder-cards ' + (device === 'mobile' ? 'is-mobile' : '')}>
-      {(content.items || []).length ? (content.items || []).map((item, index) => <div className="rl-builder-card" key={index}>{item.image && <img src={item.image} alt="" /> }<strong>{item.title || 'Название карточки'}</strong><p>{item.text || 'Описание карточки'}</p></div>) : <div className="rl-builder-placeholder">Добавьте карточки в свойствах блока</div>}
+      {(content.items || []).length ? (content.items || []).map((item, index) => <div className="rl-builder-card" key={index}>{item.image && <img src={item.image} alt="" /> }<strong>{item.title || 'Название карточки'}</strong><p>{item.text || 'Описание карточки'}</p>{item.value && <small className="rl-builder-card-value">{item.value}</small>}</div>) : <div className="rl-builder-placeholder">Добавьте карточки в свойствах блока</div>}
     </div></div>}
     {section.type === 'table' && <div className="rl-builder-content"><h2>{section.title}</h2><table><tbody>{(content.items || []).length ? (content.items || []).map((item, index) => <tr key={index}><td>{item.title || 'Позиция'}</td><td>{item.text || 'Описание'}</td><td>{item.value || 'Значение'}</td></tr>) : <tr><td colSpan={3}>Добавьте строки таблицы в свойствах блока</td></tr>}</tbody></table></div>}
     {section.type === 'html' && <div className="rl-builder-content"><h3>{section.title}</h3><div className="rl-builder-placeholder">HTML-блок · {content.html ? 'Код добавлен' : 'Код пока не добавлен'}</div></div>}
@@ -201,11 +204,11 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
 
       <main className="rl-builder-canvas-wrap">
         <div className="rl-builder-canvas-meta"><span>Предпросмотр страницы</span><span>{device === 'desktop' ? 'Ширина 100%' : device === 'tablet' ? '768 px' : '375 px'}</span></div>
-        <div className={'rl-builder-canvas is-' + device}>
+        <div className={'rl-builder-canvas is-' + device} style={{ display: 'flow-root' }}>
           {ordered.filter(section => section.visible).map(section => <div key={section.id}
             draggable onDragStart={() => setDragId(section.id)} onDragOver={event => event.preventDefault()}
             onDrop={() => { move(dragId, section.id); setDragId('') }} onDragEnd={() => setDragId('')}
-            className={selectedId === section.id ? 'is-selected' : ''}>
+            className={selectedId === section.id ? 'is-selected' : ''} style={{ width: section.design?.widthPercent && section.design.widthPercent < 100 ? section.design.widthPercent + '%' : '100%', float: section.design?.float === 'left' || section.design?.float === 'right' ? section.design.float : 'none', boxSizing: 'border-box' }}>
             <CanvasBlock section={section} selected={selectedId === section.id} device={device} onSelect={() => setSelectedId(section.id)} />
           </div>)}
           {!ordered.length && <div className="rl-builder-empty"><IconBox size={34} /><strong>Страница пока пустая</strong><span>Добавьте блок слева, и он появится здесь.</span></div>}
@@ -236,7 +239,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
               <label className="form-label">Заголовок</label><input className="form-control form-control-sm mb-2" value={item.title || ''} onChange={event => updateItem(index, { title: event.target.value })} />
               <label className="form-label">Описание</label><textarea className="form-control form-control-sm mb-2" rows={2} value={item.text || ''} onChange={event => updateItem(index, { text: event.target.value })} />
               {selected.type !== 'table' && <><label className="form-label">Изображение</label><div className="input-group input-group-sm mb-2"><input className="form-control" value={item.image || ''} onChange={event => updateItem(index, { image: event.target.value })} /><button type="button" className="btn btn-outline-secondary" onClick={() => onPickImage(selected.id, index)}>Выбрать</button></div></>}
-              {selected.type === 'table' && <><label className="form-label">Значение</label><input className="form-control form-control-sm mb-2" value={item.value || ''} onChange={event => updateItem(index, { value: event.target.value })} /></>}
+              {(selected.type === 'table' || selected.type === 'cards') && <><label className="form-label">{selected.type === 'cards' ? 'Цена / значение' : 'Значение'}</label><input className="form-control form-control-sm mb-2" value={item.value || ''} onChange={event => updateItem(index, { value: event.target.value })} /></>}
             </div>)}
           </div>}
           <hr />
@@ -244,6 +247,9 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
           <label className="form-label">Фон блока</label><input type="text" className="form-control form-control-sm mb-2" placeholder="#17191d или transparent" value={selected.design?.background || ''} onChange={event => updateSelected({ design: { background: event.target.value } })} />
           <label className="form-label">Цвет текста</label><input type="text" className="form-control form-control-sm mb-2" placeholder="#ffffff" value={selected.design?.color || ''} onChange={event => updateSelected({ design: { color: event.target.value } })} />
           <label className="form-label">Выравнивание</label><select className="form-select form-select-sm mb-2" value={selected.design?.textAlign || 'left'} onChange={event => updateSelected({ design: { textAlign: event.target.value as 'left' | 'center' | 'right' } })}><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select>
+          <label className="form-label">Ширина блока, %</label><input type="number" min="20" max="100" className="form-control form-control-sm mb-2" value={selected.design?.widthPercent ?? 100} onChange={event => updateSelected({ design: { widthPercent: Math.max(20, Math.min(100, Number(event.target.value) || 100)) } })} />
+          <label className="form-label">Расположение</label><select className="form-select form-select-sm mb-2" value={selected.design?.float || 'none'} onChange={event => updateSelected({ design: { float: event.target.value as 'left' | 'right' | 'none' } })}><option value="none">Отдельной строкой</option><option value="left">Слева</option><option value="right">Справа</option></select>
+          <label className="form-label">Минимальная высота, px</label><input type="number" min="0" max="2400" className="form-control form-control-sm mb-2" value={selected.design?.minHeight || 0} onChange={event => updateSelected({ design: { minHeight: Number(event.target.value) } })} />
           <label className="form-label">Ширина контента, px (0 = авто)</label><input type="number" min="0" max="2400" className="form-control form-control-sm mb-2" value={selected.design?.maxWidth || 0} onChange={event => updateSelected({ design: { maxWidth: Number(event.target.value) } })} />
           <div className="row g-2"><div className="col-6"><label className="form-label">Отступ сверху</label><input type="number" min="0" max="2400" className="form-control form-control-sm" value={selected.design?.paddingTop || 0} onChange={event => updateSelected({ design: { paddingTop: Number(event.target.value) } })} /></div><div className="col-6"><label className="form-label">Отступ снизу</label><input type="number" min="0" max="2400" className="form-control form-control-sm" value={selected.design?.paddingBottom || 0} onChange={event => updateSelected({ design: { paddingBottom: Number(event.target.value) } })} /></div></div>
           <label className="form-label mt-2">Скругление, px</label><input type="number" min="0" max="240" className="form-control form-control-sm mb-3" value={selected.design?.borderRadius || 0} onChange={event => updateSelected({ design: { borderRadius: Number(event.target.value) } })} />

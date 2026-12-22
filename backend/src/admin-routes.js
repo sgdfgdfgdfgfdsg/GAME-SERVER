@@ -1835,7 +1835,7 @@ export function registerAdminRoutes({
   const safePageLink = (value) => {
     const link = cleanText(value || "", 2048);
     if (!link) return "";
-    if (/^[a-z][a-z\\d+.-]*:/i.test(link) && !/^(https?:|mailto:|tel:)/i.test(link)) return "";
+    if (/^[a-z][a-z0-9+.-]*:/i.test(link) && !/^(https?:|mailto:|tel:)/i.test(link)) return "";
     return link;
   };
   const pageSections = (value) => {

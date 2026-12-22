@@ -24,4 +24,14 @@
   <url><loc>https://rusty-lub.online/en/privacy</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
   <url><loc>https://rusty-lub.online/en/cookies</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
   <url><loc>https://rusty-lub.online/en/terms</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://rusty-lub.online/tools</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://rusty-lub.online/tools/raid</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://rusty-lub.online/tools/craft</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://rusty-lub.online/tools/recycler</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://rusty-lub.online/tools/binds</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://rusty-lub.online/en/tools</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://rusty-lub.online/en/tools/raid</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://rusty-lub.online/en/tools/craft</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://rusty-lub.online/en/tools/recycler</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://rusty-lub.online/en/tools/binds</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

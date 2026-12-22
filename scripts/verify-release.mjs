@@ -46,6 +46,11 @@ const routes = [
   ["/news", "news/index.html", "ru"],
   ["/news/giveaways", "news/giveaways/index.html", "ru"],
   ["/news/barge-spawn", "news/barge-spawn/index.html", "ru"],
+  ["/tools", "tools/index.html", "ru"],
+  ["/tools/raid", "tools/raid/index.html", "ru"],
+  ["/tools/craft", "tools/craft/index.html", "ru"],
+  ["/tools/recycler", "tools/recycler/index.html", "ru"],
+  ["/tools/binds", "tools/binds/index.html", "ru"],
   ["/en", "en/index.html", "en"],
   ["/en/servers", "en/servers/index.html", "en"],
   ["/en/wipes", "en/wipes/index.html", "en"],
@@ -61,6 +66,11 @@ const routes = [
   ["/en/news", "en/news/index.html", "en"],
   ["/en/news/giveaways", "en/news/giveaways/index.html", "en"],
   ["/en/news/barge-spawn", "en/news/barge-spawn/index.html", "en"],
+  ["/en/tools", "en/tools/index.html", "en"],
+  ["/en/tools/raid", "en/tools/raid/index.html", "en"],
+  ["/en/tools/craft", "en/tools/craft/index.html", "en"],
+  ["/en/tools/recycler", "en/tools/recycler/index.html", "en"],
+  ["/en/tools/binds", "en/tools/binds/index.html", "en"],
 ];
 routes.push(...serverRoutes.map((route) => [route, path.join(route.slice(1), "index.html"), route.startsWith("/en/") ? "en" : "ru"]));
 for (const [route, file, language] of routes) {

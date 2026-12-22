@@ -1,3 +1,4 @@
+import { ToolsHub, RaidTool, CraftTool, RecyclerTool, BindsTool, toolsMeta } from "./pages/ToolsPages";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { auth, onAuthStateChanged } from "./lib/auth";
 import { usePublicSiteConfig } from "./lib/publicSiteConfig";
@@ -67,6 +68,7 @@ function ToastViewport({ language }: { language: "ru" | "en" }) {
   </div>;
 }
 
+Object.assign(pageMeta, toolsMeta);
 type NavItem = readonly [string, string];
 type NavEntry = NavItem | { label: string; items: readonly NavItem[] };
 const ruNav: readonly NavEntry[] = [
@@ -74,6 +76,7 @@ const ruNav: readonly NavEntry[] = [
   ["/servers", "Серверы"],
   ["/store", "Магазин"],
   ["/leaderboards", "Статистика"],
+  ["/tools", "Инструменты"],
   { label: "Новости", items: [["/news", "Все новости"], ["/news/giveaways", "Розыгрыши"]] },
   ["/support", "Поддержка"],
   { label: "Ещё", items: [["/clans", "Кланы"], ["/wipes", "Расписание вайпов"], ["/rules", "Правила"], ["/link", "Привязка аккаунтов"], ["/community", "Официальные площадки"]] },
@@ -83,6 +86,7 @@ const enNav: readonly NavEntry[] = [
   ["/servers", "Servers"],
   ["/store", "Store"],
   ["/leaderboards", "Leaderboards"],
+  ["/tools", "Tools"],
   { label: "News", items: [["/news", "All news"], ["/news/giveaways", "Giveaways"]] },
   ["/support", "Support"],
   { label: "More", items: [["/clans", "Clans"], ["/wipes", "Wipe schedule"], ["/rules", "Rules"], ["/link", "Link Accounts"], ["/community", "Official platforms"]] },
@@ -104,7 +108,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const cmsPageSlug = routePath === "/" ? "/" : routePath.replace(/^\/+/, "");
   const cmsPageExists = ((publicConfig?.pages || []) as { slug?: string }[]).some((page) => page.slug === cmsPageSlug);
   const publicConfigLoaded = publicConfig !== null;
-  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways", "/news", "/news/giveaways", "/news/barge-spawn"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || Boolean(playerStatsKey) || cmsPageExists;
+  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways", "/news", "/news/giveaways", "/news/barge-spawn", "/tools", "/tools/raid", "/tools/craft", "/tools/recycler", "/tools/binds"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || Boolean(playerStatsKey) || cmsPageExists;
   const visitStatusReady = isKnownPublicPath || publicConfigLoaded;
   const nav = isEnglish ? enNav : ruNav;
   const localize = (route: string) => isEnglish
@@ -301,13 +305,13 @@ function App({ initialPath }: { initialPath?: string } = {}) {
     "/": <HomePage />, "/servers": <ServersPage />, "/community": <CommunityPage />, "/wipes": <WipesPage />,
     "/rules": <RulesPage />, "/support": <SupportPage />, "/privacy": <PrivacyPage />, "/cookies": <CookiesPage />,
     "/terms": <TermsPage />, "/account": <AccountPage />, "/link": <LinkPage />,
-    "/leaderboards": <LeaderboardsPage />, "/store": <StorePage />, "/store/vip": <StoreVipPage />, "/store/vip/success": <StoreVipSuccessPage />, "/store/discord-boosts": <StoreDiscordBoostsPage />, "/clans": <ClansPage language="ru" />, "/giveaways": <GiveawaysPage />, "/news": <NewsPage />, "/news/giveaways": <GiveawaysPage />, "/news/barge-spawn": <BargeNewsPage />,
+    "/leaderboards": <LeaderboardsPage />, "/store": <StorePage />, "/store/vip": <StoreVipPage />, "/store/vip/success": <StoreVipSuccessPage />, "/store/discord-boosts": <StoreDiscordBoostsPage />, "/clans": <ClansPage language="ru" />, "/giveaways": <GiveawaysPage />, "/news": <NewsPage />, "/news/giveaways": <GiveawaysPage />, "/news/barge-spawn": <BargeNewsPage />, "/tools": <ToolsHub lang="ru" />, "/tools/raid": <RaidTool lang="ru" />, "/tools/craft": <CraftTool lang="ru" />, "/tools/recycler": <RecyclerTool lang="ru" />, "/tools/binds": <BindsTool lang="ru" />,
   };
   const enPages: Record<string, ReactNode> = {
     "/": <HomePageEn />, "/servers": <ServersPageEn />, "/community": <CommunityPageEn />, "/wipes": <WipesPageEn />,
     "/rules": <RulesPageEn />, "/support": <SupportPageEn />, "/privacy": <PrivacyPageEn />, "/cookies": <CookiesPageEn />,
     "/terms": <TermsPageEn />, "/account": <AccountPageEn />, "/link": <LinkPageEn />,
-    "/leaderboards": <LeaderboardsPageEn />, "/store": <StorePageEn />, "/store/vip": <StoreVipPageEn />, "/store/vip/success": <StoreVipSuccessPage language="en" />, "/store/discord-boosts": <StoreDiscordBoostsPageEn />, "/clans": <ClansPage language="en" />, "/giveaways": <GiveawaysPage language="en" />, "/news": <NewsPageEn />, "/news/giveaways": <GiveawaysPage language="en" />, "/news/barge-spawn": <BargeNewsPageEn />,
+    "/leaderboards": <LeaderboardsPageEn />, "/store": <StorePageEn />, "/store/vip": <StoreVipPageEn />, "/store/vip/success": <StoreVipSuccessPage language="en" />, "/store/discord-boosts": <StoreDiscordBoostsPageEn />, "/clans": <ClansPage language="en" />, "/giveaways": <GiveawaysPage language="en" />, "/news": <NewsPageEn />, "/news/giveaways": <GiveawaysPage language="en" />, "/news/barge-spawn": <BargeNewsPageEn />, "/tools": <ToolsHub lang="en" />, "/tools/raid": <RaidTool lang="en" />, "/tools/craft": <CraftTool lang="en" />, "/tools/recycler": <RecyclerTool lang="en" />, "/tools/binds": <BindsTool lang="en" />,
   };
   const currentPages = isEnglish ? enPages : ruPages;
   const serverSlug = /^\/servers\/([a-z0-9-]+)$/.exec(routePath)?.[1];

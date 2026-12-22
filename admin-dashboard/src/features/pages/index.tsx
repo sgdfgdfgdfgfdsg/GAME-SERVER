@@ -274,7 +274,7 @@ export function PagesPage() {
   async function deletePage() {
     if (!draft || !window.confirm('Удалить страницу «' + draft.title + '» и её историю версий?')) return
     setSaving(true); setError('')
-    try { await apiFetch('/cms/pages/' + encodeURIComponent(draft.id), { method: 'DELETE' }); setDraft(null); setSelectedId(''); await loadPages() }
+    try { await apiFetch('/cms/pages/' + encodeURIComponent(draft.id), { method: 'DELETE' }); setDraft(null); setDirty(false); setSelectedId(''); await loadPages() }
     catch (e) { setError(errorMessage(e)) }
     finally { setSaving(false) }
   }

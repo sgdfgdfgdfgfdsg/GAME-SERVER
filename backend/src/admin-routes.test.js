@@ -798,7 +798,7 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
     const patched = await t.call(OWNER, "PATCH", "/cms/pages/" + pageId, {
       title: "О проекте Rusty.Lub", status: "published",
       sections: [
-        { id: "intro", type: "hero", title: "Hero", visible: true, design: { background: "#101010", widthPercent: 50, float: "left", minHeight: 320, columns: 2 }, content: { text: "Updated" } },
+        { id: "intro", type: "hero", title: "Hero", visible: true, design: { background: "#101010", widthPercent: 50, float: "left", minHeight: 320, columns: 2 }, content: { text: "Updated", buttonUrl: "javascript:alert(1)" } },
         { id: "copy", type: "text", title: "Описание", visible: false, design: { widthPercent: 500, float: "invalid" }, content: { text: "Скрытый текст" } },
       ],
     }, "rusty-lub-online");
@@ -809,6 +809,7 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
     assert.equal(patched.body.page.sections[0].design.float, "left");
     assert.equal(patched.body.page.sections[0].design.minHeight, 320);
     assert.equal(patched.body.page.sections[0].design.columns, 2);
+    assert.equal(patched.body.page.sections[0].content.buttonUrl, "");
     assert.equal(patched.body.page.sections[1].design.widthPercent, 100);
     assert.equal(patched.body.page.sections[1].design.float, "none");
 

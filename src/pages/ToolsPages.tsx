@@ -80,10 +80,12 @@ const TABS = [
 ] as const;
 export const toolsMeta: Record<string, { title: string; description: string }> = {
   "/tools": { title: "Рейд-калькулятор Rust — C4, ракеты, сера", description: "Посчитайте, сколько C4, ракет и других взрывчаток нужно для рейда и сколько серы, угля и пороха это стоит." },
+  "/tools/raid": { title: "Рейд-калькулятор Rust — C4, ракеты, сера", description: "Посчитайте, сколько C4, ракет и других взрывчаток нужно для рейда и сколько серы, угля и пороха это стоит." },
   "/tools/recycler": { title: "Переработчик Rust — что даёт предмет", description: "Сколько скрапа, МВК и фрагментов даёт переработка предметов Rust в разных типах переработчика." },
   "/tools/craft": { title: "Крафт-калькулятор Rust", description: "Сколько серы, угля и других ресурсов нужно для крафта C4, ракет, гранат." },
   "/tools/binds": { title: "Бинды Rust — готовые команды", description: "Рабочие бинды Rust для консоли: управление, PvP, медицина, фарм." },
   "/en/tools": { title: "Rust Raid Calculator — C4, rockets, sulfur", description: "Work out how much C4, rockets and other explosives a raid needs and the sulfur, charcoal and gunpowder cost." },
+  "/en/tools/raid": { title: "Rust Raid Calculator — C4, rockets, sulfur", description: "Work out how much C4, rockets and other explosives a raid needs and the sulfur, charcoal and gunpowder cost." },
   "/en/tools/recycler": { title: "Rust Recycler — what each item gives", description: "How much scrap, HQM and fragments Rust items give in different recyclers." },
   "/en/tools/craft": { title: "Rust Crafting Calculator", description: "Sulfur, charcoal and other resources needed to craft C4, rockets and grenades." },
   "/en/tools/binds": { title: "Rust Binds — ready commands", description: "Working Rust console binds: movement, PvP, medical, farming." },

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  IconArrowDown, IconArrowUp, IconBox, IconChevronLeft, IconChevronRight, IconColumns,
+  IconArrowDown, IconArrowUp, IconBox, IconColumns,
   IconDeviceFloppy, IconEye, IconEyeOff, IconGripVertical, IconLayout, IconLayoutGrid,
   IconPhoto, IconPlus, IconRedo, IconTrash, IconTypography, IconUndo, IconWorld,
 } from '@tabler/icons-react'
@@ -44,8 +44,7 @@ const blockTypes: { type: BuilderSection['type']; label: string; description: st
 ]
 
 const clone = (value: BuilderSection[]) => value.map(section => ({
-  ...section, design: { ...section.design }, content: { ...section.content },
-  items: undefined,
+  ...section, design: { ...section.design },
   content: { ...section.content, items: (section.content.items || []).map(item => ({ ...item })) },
 }))
 

@@ -685,3 +685,5 @@ html body main .lb.lb.lb .lb-summary div { padding: 0 !important; background: no
 
 /* Responsive layout for CMS-authored page sections only. */
 @media(max-width:760px){.rl-cms-layout>section{float:none!important;width:100%!important;max-width:100%!important}}
+
+@media(max-width:760px){.rl-cms-layout .page-columns{grid-template-columns:1fr!important}}

@@ -70,13 +70,24 @@ describe('Page builder remaining workflows', () => {
     expect(await screen.findByText('Rules')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Текстовый информационный блок/ }))
+    expect(screen.getByRole('article', { name: 'Выбрать блок Новый текстовый блок' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Отменить' }))
+    expect(screen.queryByRole('article', { name: 'Выбрать блок Новый текстовый блок' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Повторить' }))
+    expect(screen.getByRole('article', { name: 'Выбрать блок Новый текстовый блок' })).toBeInTheDocument()
     const inspector = document.querySelector('.rl-builder-inspector') as HTMLElement
     const fields = within(inspector).getAllByRole('textbox')
     await user.clear(fields[0])
     await user.type(fields[0], 'New section')
     await user.clear(fields[1])
     await user.type(fields[1], 'Created in the visual editor')
-    expect(screen.getByRole('article', { name: 'Выбрать блок New section' })).toBeInTheDocument()
+    const widthField = within(inspector).getAllByRole('spinbutton')[0]
+    await user.clear(widthField)
+    await user.type(widthField, '50')
+    await user.selectOptions(within(inspector).getByRole('combobox'), 'left')
+    const newBlockArticle = screen.getByRole('article', { name: 'Выбрать блок New section' })
+    expect(newBlockArticle).toBeInTheDocument()
+    expect(newBlockArticle.parentElement).toHaveStyle({ width: '50%', float: 'left' })
 
     await user.click(within(inspector).getByRole('button', { name: /Вверх/ }))
     expect(screen.getByRole('article', { name: 'Выбрать блок New section' })).toBeInTheDocument()

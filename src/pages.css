@@ -662,3 +662,23 @@ html body main .lb.lb.lb.lb.lb li:hover a.lb-name-btn:not(.x):not(.y):not(.z), h
 html body main section.pl-page.pl-page.pl-page { padding-inline: clamp(20px, 4vw, 72px) !important; padding-block: 32px 64px !important; }
 html body main .pl-page.pl-page a.pl-back:not(.x):not(.y) { color: var(--gh-muted) !important; }
 html body main .pl-page.pl-page a.pl-back:not(.x):not(.y):hover { color: var(--gh-accent-hover) !important; }
+
+/* ===== Leaderboard v4: minimal ===== */
+html body main .lb.lb .lb-summary { display: flex; gap: 28px; margin: 0 0 22px; }
+html body main .lb.lb .lb-summary div { padding: 0; background: none; border: 0; display: flex; align-items: baseline; gap: 8px; }
+html body main .lb.lb .lb-summary b { font: 800 1.6rem/1 var(--gh-display); color: #fff; }
+html body main .lb.lb .lb-summary span { color: var(--gh-muted); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+html body main .lb.lb .lb-podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; margin-bottom: 26px; }
+html body main .lb.lb .lb-pod { display: grid; gap: 12px; justify-items: center; text-align: center; padding: 24px 18px; background: var(--gh-surface); border: 1px solid var(--gh-line); border-radius: 14px; box-shadow: none; transform: none; }
+html body main .lb.lb .lb-pod:hover { transform: translateY(-3px); border-color: var(--gh-accent); box-shadow: none; }
+html body main .lb.lb .lb-pod-1 { border-color: rgb(227 65 37 / 55%); }
+html body main .lb.lb .lb-top { font: 800 clamp(2rem, 4vw, 3rem)/1 var(--gh-display); text-transform: uppercase; color: var(--gh-accent-hover); }
+html body main .lb.lb .lb-pod-name { font-size: 1.15rem; word-break: break-word; }
+html body main .lb.lb .lb-pod-stats { margin: 0; width: 100%; display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--gh-line); }
+html body main .lb.lb .lb-pod-stats div { display: flex; justify-content: space-between; font-size: .9rem; }
+html body main .lb.lb .lb-pod-stats dt { color: var(--gh-muted); }
+html body main .lb.lb .lb-pod-stats dd { margin: 0; color: #fff; font-weight: 700; }
+html body main .lb.lb .lb-all-head { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+@media (max-width: 720px) { html body main .lb.lb .lb-podium { grid-template-columns: 1fr; } }
+html body main .lb.lb.lb .lb-summary { display: flex !important; gap: 32px; }
+html body main .lb.lb.lb .lb-summary div { padding: 0 !important; background: none !important; border: 0 !important; display: flex !important; align-items: baseline; gap: 10px; }

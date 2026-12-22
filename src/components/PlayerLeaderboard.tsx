@@ -28,7 +28,7 @@ export const labels = {
     hours: "ч", days: "д", updated: "Обновляется раз в минуту. Скрыть себя из рейтинга можно в личном кабинете.",
     groups: { combat: "PvP", raid: "Рейды", pve: "Охота", farm: "Фарм и ферма" },
     groupHints: { combat: "Убийства, K/D, хедшоты", raid: "Взрывчатка, стены, двери", pve: "Животные, NPC, боссы", farm: "Ресурсы, урожай, стройка" },
-    totalPlayers: "Игроков", totalKills: "Убийств", totalHours: "Часов онлайн", limitedTag: "Ограничен", limitedHint: "Игрок скрыл подробную статистику", back: "← К рейтингу", pageOf: "Статистика игрока", scopeCurrent: "Этот вайп", scopeAll: "За всё время", notFound: "Игрок не найден или скрыл статистику.", limitedPage: "Этот игрок ограничил публичную статистику. Доступны только K/D, онлайн и рейды.", killsCol: "Убийства",
+    totalPlayers: "Игроков", totalKills: "Убийств", totalHours: "Часов онлайн", top: "Топ", limitedTag: "Ограничен", limitedHint: "Игрок скрыл подробную статистику", back: "← К рейтингу", pageOf: "Статистика игрока", scopeCurrent: "Этот вайп", scopeAll: "За всё время", notFound: "Игрок не найден или скрыл статистику.", limitedPage: "Этот игрок ограничил публичную статистику. Доступны только K/D, онлайн и рейды.", killsCol: "Убийства",
     plants: "Собрано урожая", onlineWipe: "Онлайн за вайп", onlineTotal: "Онлайн на проекте", fish: "Поймано рыбы", hall: "Лидеры вайпов", hallSub: "Тройка лучших по убийствам за каждый вайп", deathsNote: "Смерти считаются без самоубийств.", allStats: "Вся статистика", pvpKills: "PvP убийства",
     headshots: "Хедшоты", headshotRate: "% хедшотов", accuracy: "Точность", longestKill: "Дальний выстрел", raidBlocks: "Разрушено стен", raidDoors: "Разрушено дверей",
     explosives: "Взрывчатка", npc: "Убийства NPC", animals: "Охота на животных", bradley: "Bradley APC", heli: "Вертолёт", blocks: "Построено блоков", upgrades: "Улучшения",
@@ -43,7 +43,7 @@ export const labels = {
     hours: "h", days: "d", updated: "Refreshed every minute. You can hide yourself from the leaderboard in your account.",
     groups: { combat: "PvP", raid: "Raiding", pve: "Hunting", farm: "Farming" },
     groupHints: { combat: "Kills, K/D, headshots", raid: "Explosives, walls, doors", pve: "Animals, NPCs, bosses", farm: "Resources, crops, building" },
-    totalPlayers: "Players", totalKills: "Kills", totalHours: "Hours online", limitedTag: "Limited", limitedHint: "This player hid detailed stats", back: "← Back to leaderboard", pageOf: "Player statistics", scopeCurrent: "This wipe", scopeAll: "All time", notFound: "Player not found or has hidden their statistics.", limitedPage: "This player limited their public statistics. Only K/D, online time and raiding are shown.", killsCol: "Kills",
+    totalPlayers: "Players", totalKills: "Kills", totalHours: "Hours online", top: "Top", limitedTag: "Limited", limitedHint: "This player hid detailed stats", back: "← Back to leaderboard", pageOf: "Player statistics", scopeCurrent: "This wipe", scopeAll: "All time", notFound: "Player not found or has hidden their statistics.", limitedPage: "This player limited their public statistics. Only K/D, online time and raiding are shown.", killsCol: "Kills",
     plants: "Crops harvested", onlineWipe: "Online this wipe", onlineTotal: "Online on the project", fish: "Fish caught", hall: "Wipe leaders", hallSub: "Top three by kills for every wipe", deathsNote: "Deaths do not include suicides.", allStats: "All stats", pvpKills: "PvP kills",
     headshots: "Headshots", headshotRate: "Headshot %", accuracy: "Accuracy", longestKill: "Longest shot", raidBlocks: "Walls destroyed", raidDoors: "Doors destroyed",
     explosives: "Explosives", npc: "NPC kills", animals: "Animals hunted", bradley: "Bradley APC", heli: "Helicopter", blocks: "Blocks built", upgrades: "Upgrades",
@@ -113,7 +113,6 @@ export default function PlayerLeaderboard({ lang }: Props) {
   const t = labels[lang];
   const locale = lang === "ru" ? "ru-RU" : "en-GB";
   const [scope, setScope] = useState<Scope>("current");
-  const [group, setGroup] = useState<Group>("combat");
   const [wipeId, setWipeId] = useState("");
   const [query, setQuery] = useState("");
   const [tableSort, setTableSort] = useState<string>("kills");
@@ -122,7 +121,6 @@ export default function PlayerLeaderboard({ lang }: Props) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [failInfo, setFailInfo] = useState("");
-  const [hall, setHall] = useState<{ wipe: Wipe; top: Player[] }[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -158,43 +156,18 @@ export default function PlayerLeaderboard({ lang }: Props) {
     return () => { active = false; window.clearInterval(timer); };
   }, [scope, wipeId]);
 
-  useEffect(() => {
-    if (wipes.length === 0) { setHall([]); return undefined; }
-    let active = true;
-    (async () => {
-      const headers = await authHeaders();
-      const rows = await Promise.all(wipes.slice(0, 6).map(async (wipe) => {
-        try {
-          const r = await fetch(API_BASE + "/public/player-stats?scope=current&sort=kills&limit=3&wipeId=" + encodeURIComponent(wipe.wipeId), { headers, cache: "no-store" });
-          if (!r.ok) return null;
-          const d = await r.json() as StatsResponse;
-          const topThree = (d.players || []).filter((p) => (p.kills ?? 0) > 0).slice(0, 3);
-          return topThree.length ? { wipe, top: topThree } : null;
-        } catch { return null; }
-      }));
-      if (active) setHall(rows.filter((x): x is { wipe: Wipe; top: Player[] } => x !== null));
-    })();
-    return () => { active = false; };
-  }, [wipes]);
-
   const selectedWipe = useMemo(() => wipes.find((wipe) => wipe.wipeId === wipeId), [wipes, wipeId]);
   const nameOf = (p: Player) => p.displayName === "__anonymous__" ? t.anonymous : p.displayName;
   const fmt = (n: Num) => n == null ? "—" : n.toLocaleString(locale);
 
   const metrics = useMemo(() => makeMetrics(lang), [lang]);
 
-  const groupMetrics = GROUP_METRICS;
 
 
   const prefix = lang === "en" ? "/en" : "";
   const pageHref = (p: Player) => p.key && !p.limited ? prefix + "/leaderboards/player/" + p.key : undefined;
   const go = (p: Player) => { const href = pageHref(p); if (href) window.location.assign(href); };
-  const top = (m: Metric) => players
-    .filter((p) => !p.limited && (m.get(p) ?? 0) > 0 && (m.pool ? m.pool(p) : true))
-    .sort((a, b) => (m.get(b) as number) - (m.get(a) as number)).slice(0, 5);
-
   const podium = useMemo(() => [...players].filter((p) => p.kills != null).sort((a, b) => (b.kills ?? -1) - (a.kills ?? -1)).slice(0, 3), [players]);
-  const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
   const sortMetric = metrics[tableSort] || metrics.kills;
   const sorted = useMemo(() => [...players].sort((a, b) => (sortMetric.get(b) ?? -1) - (sortMetric.get(a) ?? -1)), [players, sortMetric]);
   const filtered = useMemo(() => { const q = query.trim().toLowerCase(); return q ? sorted.filter((p) => nameOf(p).toLowerCase().includes(q)) : sorted; }, [sorted, query]);
@@ -230,28 +203,18 @@ export default function PlayerLeaderboard({ lang }: Props) {
       : <>
         <div className="lb-summary">
           <div><b>{totals.players.toLocaleString(locale)}</b><span>{t.totalPlayers}</span></div>
-          <div><b>{totals.kills.toLocaleString(locale)}</b><span>{t.totalKills}</span></div>
           <div><b>{totals.hours.toLocaleString(locale)}</b><span>{t.totalHours}</span></div>
         </div>
-        {podium.length > 0 && <div className="lb-podium">{podiumOrder.map((p) => { const place = podium.indexOf(p) + 1; return <div key={p.key + "p"} className={"lb-pod lb-pod-" + place} onClick={() => go(p)} role={pageHref(p) ? "link" : undefined}>
-          <span className="lb-medal">{place}</span>
+        {podium.length > 0 && <div className="lb-podium">{podium.map((p) => { const place = podium.indexOf(p) + 1; return <div key={p.key + "p"} className={"lb-pod lb-pod-" + place} onClick={() => go(p)} role={pageHref(p) ? "link" : undefined}>
+          <span className="lb-top">{t.top} {place}</span>
           <strong className="lb-pod-name"><Name p={p} /></strong>
-          <div className="lb-pod-kills"><b>{fmt(p.kills)}</b><span>{t.kills}</span></div>
-          <div className="lb-pod-sub"><span>{t.deaths}: {fmt(p.deaths)}</span><span>{t.kd}: {p.kd == null ? "—" : p.kd.toFixed(2)}</span></div>
+          <dl className="lb-pod-stats">
+            <div><dt>{t.deaths}</dt><dd>{fmt(p.deaths)}</dd></div>
+            <div><dt>{t.kills}</dt><dd>{fmt(p.kills)}</dd></div>
+            <div><dt>{t.kd}</dt><dd>{p.kd == null ? "—" : p.kd.toFixed(2)}</dd></div>
+          </dl>
         </div>; })}</div>}
-        <div className="lb-groups" role="tablist">{(Object.keys(groupMetrics) as Group[]).map((g) =>
-          <button key={g} type="button" role="tab" aria-selected={group === g} className={group === g ? "is-active" : ""} onClick={() => setGroup(g)}><strong>{t.groups[g]}</strong><small>{t.groupHints[g]}</small></button>)}</div>
-        <div className="lb-cats" key={group}>{groupMetrics[group].map((k) => metrics[k]).map((m) => <div key={m.key} className="lb-cat">
-          <h3>{m.title}</h3>
-          <ol>{top(m).map((p, i) => <li key={p.key + m.key} onClick={() => go(p)}><span className="lb-pos">{i + 1}</span><span className="lb-nm"><Name p={p} /></span><b>{m.show(p)}</b></li>)}
-            {top(m).length === 0 && <li className="lb-none">{t.noData}</li>}</ol>
-        </div>)}</div>
-        {hall.length > 0 && <div className="lb-hall"><h3>{t.hall} <small>{t.hallSub}</small></h3>
-          <div className="lb-hall-grid">{hall.map(({ wipe, top: tp }) => <div key={wipe.wipeId} className="lb-hall-card">
-            <h4>{wipe.label}{wipe.kind === "global" ? " · Global" : wipe.kind === "map" ? " · Map" : ""}</h4>
-            <ol>{tp.map((p, i) => <li key={p.key || p.displayName + i} onClick={() => go(p)}><span className={"lb-pos lb-pos-" + (i + 1)}>{i + 1}</span><span className="lb-nm"><Name p={p} /></span><b>{fmt(p.kills)}</b></li>)}</ol>
-          </div>)}</div></div>}
-        <div className="lb-all-head"><h3>{t.players} <small>{filtered.length}</small></h3>
+        <div className="lb-all-head">
           <input type="search" className="lb-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} /></div>
         <div className="stats-table-wrap"><table className="stats-table">
           <thead><tr><th>{t.rank}</th><th>{t.player}</th>{sortTh("kills", t.kills)}{sortTh("deaths", t.deaths)}{sortTh("kd", t.kd)}{sortTh("playtime", t.playtime)}{sortTh("explosives", t.explosives)}</tr></thead>

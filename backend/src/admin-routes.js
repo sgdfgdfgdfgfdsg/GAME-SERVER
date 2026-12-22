@@ -1832,6 +1832,12 @@ export function registerAdminRoutes({
     canonical: safePublicUrl(value?.canonical || "", true),
     robots: ["index,follow", "noindex,follow", "index,nofollow", "noindex,nofollow"].includes(value?.robots) ? value.robots : "index,follow",
   });
+  const safePageLink = (value) => {
+    const link = cleanText(value || "", 2048);
+    if (!link) return "";
+    if (/^[a-z][a-z\\d+.-]*:/i.test(link) && !/^(https?:|mailto:|tel:)/i.test(link)) return "";
+    return link;
+  };
   const pageSections = (value) => {
     if (!Array.isArray(value) || value.length > 50) return null;
     const result = [];
@@ -1862,7 +1868,7 @@ export function registerAdminRoutes({
           text: cleanText(rawContent.text || "", 12000),
           eyebrow: cleanText(rawContent.eyebrow || "", 160),
           buttonText: cleanText(rawContent.buttonText || "", 80),
-          buttonUrl: cleanText(rawContent.buttonUrl || "", 2048),
+          buttonUrl: safePageLink(rawContent.buttonUrl),
           image: cleanText(rawContent.image || "", 2048),
           html,
           items,

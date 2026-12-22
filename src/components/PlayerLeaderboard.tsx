@@ -18,7 +18,7 @@ type Props = { lang: Lang };
 type Group = "combat" | "raid" | "pve" | "build" | "general";
 type Metric = { key: string; title: string; get: (p: Player) => Num; show: (p: Player) => string; pool?: (p: Player) => boolean };
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const API_BASE = (import.meta.env.VITE_API_BASE_URL?.trim() || "https://rustylub-auth.onrender.com").replace(/\/$/, "");
 const labels = {
   ru: {
     title: "Игровая статистика", current: "Текущий вайп", alltime: "За всё время", kills: "Убийства", deaths: "Смерти", kd: "K/D",
@@ -75,6 +75,7 @@ export default function PlayerLeaderboard({ lang }: Props) {
   const [wipes, setWipes] = useState<Wipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [failInfo, setFailInfo] = useState("");
   const [openKey, setOpenKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -98,12 +99,12 @@ export default function PlayerLeaderboard({ lang }: Props) {
         const params = new URLSearchParams({ scope, sort: "kills", limit: "500" });
         if (scope === "current" && wipeId) params.set("wipeId", wipeId);
         const response = await fetch(API_BASE + "/public/player-stats?" + params.toString(), { headers: await authHeaders(), cache: "no-store" });
-        if (!response.ok) throw new Error("unavailable");
+        if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json() as StatsResponse;
         if (!Array.isArray(data.players)) throw new Error("bad_response");
-        if (active) { setPlayers(data.players.map((p, i) => ({ ...p, key: p.key || p.steamId64 || p.displayName + i }))); setFailed(false); }
-      } catch {
-        if (active) { setPlayers([]); setFailed(true); }
+        if (active) { setPlayers(data.players.map((p, i) => ({ ...p, key: p.key || p.steamId64 || p.displayName + i }))); setFailed(false); setFailInfo(""); }
+      } catch (error) {
+        if (active) { setPlayers([]); setFailed(true); setFailInfo(error instanceof Error ? error.message : "error"); }
       } finally { if (active) setLoading(false); }
     };
     void load();
@@ -192,7 +193,7 @@ export default function PlayerLeaderboard({ lang }: Props) {
       </div>}
     </div>
     {loading && players.length === 0 ? <div className="server-card stats-message" role="status">{t.loading}</div>
-      : failed ? <div className="server-card stats-message" role="status">{t.error}</div>
+      : failed ? <div className="server-card stats-message" role="status">{t.error}{failInfo && <small style={{ display: "block", marginTop: 8, opacity: .6 }}>{failInfo}</small>}</div>
       : players.length === 0 ? <div className="server-card stats-message">{t.empty}</div>
       : <>
         <div className="lb-podium">{podiumOrder.map((p) => <div key={p.key + "p"} className={"lb-pod lb-pod-" + (podium.indexOf(p) + 1)}>

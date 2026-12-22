@@ -777,6 +777,16 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
     assert.deepEqual(seeded.body.pages.map((page) => page.slug), ["/", "servers", "rules", "wipes", "news"]);
     assert.ok(seeded.body.pages.every((page) => page.status === "draft"));
 
+    // The homepage is intentionally outside the visual CMS editor scope.
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/pages/home", { title: "Must not change" }, "rusty-lub-online")).status, 403);
+    assert.equal((await t.call(OWNER, "DELETE", "/cms/pages/home", undefined, "rusty-lub-online")).status, 403);
+    assert.equal((await t.call(OWNER, "GET", "/cms/pages/home/versions", undefined, "rusty-lub-online")).status, 403);
+    assert.equal((await t.call(OWNER, "POST", "/cms/pages/home/versions", { label: "Must not create" }, "rusty-lub-online")).status, 403);
+    assert.equal((await t.call(OWNER, "POST", "/cms/pages/home/rollback/not-a-version", {}, "rusty-lub-online")).status, 403);
+    const unchangedHome = await t.call(OWNER, "GET", "/cms/pages/home", undefined, "rusty-lub-online");
+    assert.equal(unchangedHome.body.page.slug, "/");
+    assert.equal(unchangedHome.body.page.title, "Главная");
+
     const created = await t.call(OWNER, "POST", "/cms/pages", {
       slug: "about", title: "О проекте", status: "draft", seo: { title: "About", description: "About Rusty.Lub" },
       sections: [{ id: "intro", type: "hero", title: "О сервере", visible: true, content: { text: "Vanilla Rust" } }],

@@ -128,6 +128,9 @@ describe('Page builder remaining workflows', () => {
     await user.selectOptions(within(cardsInspector).getAllByRole('combobox')[1], '2')
     const cardsArticle = screen.getByRole('article', { name: 'Выбрать блок Новые карточки' })
     expect(cardsArticle.querySelector('.rl-builder-cards')).toHaveStyle({ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' })
+    await user.click(screen.getByRole('button', { name: 'Телефон' }))
+    expect(document.querySelector('.rl-builder-canvas')).toHaveClass('is-mobile')
+    expect(cardsArticle.querySelector('.rl-builder-cards')).toHaveStyle({ gridTemplateColumns: '1fr' })
   })
 })
 

@@ -46,8 +46,12 @@ const blockTypes: { type: BuilderSection['type']; label: string; description: st
 ]
 
 const clone = (value: BuilderSection[]) => value.map(section => ({
-  ...section, design: { ...section.design },
-  content: { ...section.content, items: (section.content.items || []).map(item => ({ ...item })) },
+  ...section,
+  ...(section.design ? { design: { ...section.design } } : {}),
+  content: {
+    ...section.content,
+    ...(Array.isArray(section.content.items) ? { items: section.content.items.map(item => ({ ...item })) } : {}),
+  },
 }))
 
 function newBlock(type: BuilderSection['type']): BuilderSection {

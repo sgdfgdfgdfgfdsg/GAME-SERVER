@@ -256,6 +256,21 @@ export function PagesPage() {
     finally { setSaving(false) }
   }
 
+  async function unpublishPage() {
+    if (!draft || draft.status !== 'published' || !window.confirm('Снять страницу с публикации? Она останется в CMS как черновик.')) return
+    setSaving(true); setError('')
+    try {
+      const result = await apiFetch<{ page: Page }>('/cms/pages/' + encodeURIComponent(draft.id), {
+        method: 'PATCH',
+        body: { status: 'draft' },
+      })
+      setDraft(result.page)
+      setDirty(false)
+      setPages(current => current.map(page => page.id === result.page.id ? result.page : page))
+    } catch (e) { setError(errorMessage(e)) }
+    finally { setSaving(false) }
+  }
+
   async function deletePage() {
     if (!draft || !window.confirm('Удалить страницу «' + draft.title + '» и её историю версий?')) return
     setSaving(true); setError('')
@@ -315,6 +330,8 @@ export function PagesPage() {
           onPickImage={(sectionId, itemIndex) => openMedia(sectionId, itemIndex)}
           onSave={() => void savePage()}
           onPublish={() => void publishPage()}
+          onUnpublish={() => void unpublishPage()}
+          dirty={dirty}
           saving={saving}
           published={draft.status === 'published'}
         />

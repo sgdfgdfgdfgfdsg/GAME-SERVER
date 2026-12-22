@@ -1,224 +1,276 @@
 import { useMemo, useState, type ReactNode } from "react";
+import fandomIcons from "../data/fandomIcons.json";
 import {
-  BIND_PRESETS, DATA_CHECKED, EXPLOSIVES, KEY_NAMES, RAW, RAID_TARGETS, RECIPES, RECYCLABLES, SAFE_ZONE_FACTOR, YIELD_NAMES,
-  type ExplosiveKey, type Lang,
+  BINDS, DATA_CHECKED, ICON_ALIASES, RAID_TARGETS, RAID_WEAPONS, RECYCLER_ITEMS,
+  type Lang, type WeaponId,
 } from "../data/rustTools";
-
-const TOOLS = [
-  { slug: "raid", icon: "💥", ru: ["Рейд-калькулятор", "Сколько C4, ракет и сумок нужно на стены и двери, и во сколько это обойдётся в сере и угле."], en: ["Raid calculator", "How many C4, rockets and satchels your walls and doors need, and what it costs in sulfur and charcoal."] },
-  { slug: "recycler", icon: "♻️", ru: ["Переработчик", "Что вы получите из предметов в переработчике: обычном и в безопасной зоне."], en: ["Recycler", "What items give in the recycler, standard and safe zone."] },
-  { slug: "craft", icon: "🛠️", ru: ["Крафт-калькулятор", "Полный список ресурсов для крафта, включая цепочки: порох, взрывчатка, C4, ракеты, оружие."], en: ["Craft calculator", "The full raw-resource list for a craft, including chains: gunpowder, explosives, C4, rockets, weapons."] },
-  { slug: "binds", icon: "⌨️", ru: ["Бинды", "Конструктор команд для консоли F1: выберите клавишу и действие, скопируйте готовую строку."], en: ["Binds", "A command builder for the F1 console: pick a key and an action, copy the ready line."] },
-] as const;
-
-export const toolsMeta: Record<string, { title: string; description: string }> = {
-  "/tools": { title: "Инструменты для Rust — калькуляторы и бинды", description: "Рейд-калькулятор, переработчик, крафт-калькулятор и бинды для Rust от Rusty.Lub." },
-  "/tools/raid": { title: "Рейд-калькулятор Rust — C4, ракеты, сера", description: "Посчитайте, сколько C4, ракет и сумок нужно для рейда и сколько серы и угля это стоит." },
-  "/tools/recycler": { title: "Переработчик Rust — что даёт предмет", description: "Таблица переработки Rust: скрап, МВК, фрагменты и компоненты, обычный переработчик и безопасная зона." },
-  "/tools/craft": { title: "Крафт-калькулятор Rust", description: "Сколько ресурсов нужно для крафта оружия, C4, ракет и других предметов Rust." },
-  "/tools/binds": { title: "Бинды Rust — конструктор команд", description: "Соберите команду bind для консоли Rust и скопируйте её одним кликом." },
-  "/en/tools": { title: "Rust Tools — calculators and binds", description: "Raid calculator, recycler, crafting calculator and binds for Rust by Rusty.Lub." },
-  "/en/tools/raid": { title: "Rust Raid Calculator — C4, rockets, sulfur", description: "Work out how many C4, rockets and satchels a raid needs and what it costs in sulfur and charcoal." },
-  "/en/tools/recycler": { title: "Rust Recycler — what each item gives", description: "Rust recycling yields: scrap, HQM, fragments and components, standard and safe zone recycler." },
-  "/en/tools/craft": { title: "Rust Crafting Calculator", description: "Raw resources needed to craft weapons, C4, rockets and other Rust items." },
-  "/en/tools/binds": { title: "Rust Binds — command builder", description: "Build a Rust console bind command and copy it in one click." },
-};
 
 const tr = (lang: Lang, ru: string, en: string) => (lang === "ru" ? ru : en);
 const num = (n: number, lang: Lang) => Math.round(n).toLocaleString(lang === "ru" ? "ru-RU" : "en-US");
 
-function Shell({ lang, title, lead, back, children }: { lang: Lang; title: string; lead: string; back?: boolean; children: ReactNode }) {
+/* ---------- Icons: official Facepunch inventory artwork, wiki mirror as a fallback ---------- */
+const SHORT: Record<string, string> = {
+  metal: "metal.fragments", pipes: "metalpipe", explosives: "explosives", charcoal: "charcoal", lowgrade: "lowgradefuel", stash: "stash.small", techTrash: "techparts",
+  coffee_helmet: "coffeecan.helmet", sulfur: "sulfur", gunpowder: "gunpowder", scrap: "scrap", cloth: "cloth", leather: "leather", rope: "rope", wood: "wood",
+  metal_fragments: "metal.fragments", high_quality_metal: "metal.refined", metal_spring: "metalspring", road_signs: "roadsigns", tech_trash: "techparts",
+  smg_body: "smgbody", semi_body: "semibody", rifle_body: "riflebody", metal_pipe: "metalpipe", sewing_kit: "sewingkit", sheet_metal: "sheetmetal",
+  metal_blade: "metalblade", propane_tank: "propanetank", gears: "gears", fuse: "fuse", tarp: "tarp",
+};
+const FAN = fandomIcons as Record<string, string>;
+function iconSources(id: string): string[] {
+  const fromFandom = FAN[id]?.split("/").pop()?.replace(/\.png$/, "");
+  const short = SHORT[id] ?? ICON_ALIASES[id] ?? fromFandom ?? id.replace(/_/g, ".");
+  const out = [`https://files.facepunch.com/rust/item/${short}_512.png`];
+  const mirror = FAN[id] ?? FAN[short];
+  if (mirror) out.push(mirror);
+  return out;
+}
+function Icon({ id, size = 40 }: { id: string; size?: number }) {
+  const sources = useMemo(() => iconSources(id), [id]);
+  const [i, setI] = useState(0);
+  if (i >= sources.length) return <span className="tl-ico tl-ico-empty" style={{ width: size, height: size }} aria-hidden="true">{id.slice(0, 1).toUpperCase()}</span>;
+  return <img className="tl-ico" src={sources[i]} width={size} height={size} alt="" loading="lazy" decoding="async" onError={() => setI(i + 1)} />;
+}
+
+/* ---------- Names ---------- */
+const WEAPON_NAME: Record<WeaponId, { ru: string; en: string }> = {
+  c4: { ru: "C4", en: "C4" }, rocket: { ru: "Ракета", en: "Rocket" }, satchel: { ru: "Сачель", en: "Satchel" },
+  explosive_ammo: { ru: "Разрывной патрон", en: "Explosive ammo" }, beancan: { ru: "Бобовая граната", en: "Beancan" },
+  propane: { ru: "Пропановая бомба", en: "Propane bomb" }, mlrs: { ru: "Ракета MLRS", en: "MLRS rocket" },
+};
+const TARGET_EN: Record<string, string> = {
+  wood_wall: "Wood wall / foundation", stone_wall: "Stone wall / foundation", sheet_wall: "Sheet metal wall", armored_wall: "Armored wall",
+  wood_floor: "Wood floor / ceiling", stone_floor: "Stone floor / ceiling", sheet_floor: "Sheet metal floor / ceiling", armored_floor: "Armored floor / ceiling",
+  high_wood_wall: "High external wood wall", high_stone_wall: "High external stone wall", wood_gate: "Wood external gate", stone_gate: "Stone external gate",
+  wood_window_bars: "Wood window bars", sheet_window_bars: "Metal window bars", reinforced_glass_window: "Reinforced glass window", strengthened_glass_window: "Strengthened glass window",
+  metal_embrasure: "Metal embrasure", chain_link_fence: "Chain link fence", chain_link_gate: "Chain link gate", prison_cell_wall: "Prison cell wall", prison_cell_gate: "Prison cell gate",
+  wood_door: "Wooden door", double_wood_door: "Double wooden door", sheet_door: "Sheet metal door", double_sheet_door: "Double sheet metal door", garage_door: "Garage door",
+  armored_door: "Armored door", double_armored_door: "Double armored door", armored_hatch: "Armored hatch", ladder_hatch: "Ladder hatch", triangle_ladder_hatch: "Triangle ladder hatch",
+  armored_triangle_ladder_hatch: "Armored triangle ladder hatch", tc: "Tool cupboard", auto_turret: "Auto turret", guntrap: "Shotgun trap", flametrap: "Flame turret",
+  floor_grill: "Floor grill", metal_shop_front: "Metal shop front", vending_machine: "Vending machine",
+};
+const RESOURCE: Record<string, { ru: string; en: string }> = {
+  sulfur: { ru: "Сера", en: "Sulfur" }, charcoal: { ru: "Уголь", en: "Charcoal" }, gunpowder: { ru: "Порох", en: "Gunpowder" }, metal: { ru: "Металл. фрагменты", en: "Metal fragments" },
+  scrap: { ru: "Скрап", en: "Scrap" }, metal_fragments: { ru: "Металл. фрагменты", en: "Metal fragments" }, high_quality_metal: { ru: "МВК", en: "HQM" }, cloth: { ru: "Ткань", en: "Cloth" },
+  leather: { ru: "Кожа", en: "Leather" }, rope: { ru: "Верёвка", en: "Rope" }, wood: { ru: "Дерево", en: "Wood" }, metal_spring: { ru: "Пружина", en: "Metal spring" },
+  road_signs: { ru: "Дорожные знаки", en: "Road signs" }, tech_trash: { ru: "Техно-мусор", en: "Tech trash" }, techTrash: { ru: "Техно-мусор", en: "Tech trash" }, smg_body: { ru: "Корпус ПП", en: "SMG body" },
+  semi_body: { ru: "Корпус полуавтомата", en: "Semi body" }, rifle_body: { ru: "Корпус винтовки", en: "Rifle body" }, metal_pipe: { ru: "Труба", en: "Metal pipe" }, pipes: { ru: "Трубы", en: "Metal pipes" },
+  sewing_kit: { ru: "Швейный набор", en: "Sewing kit" }, tarp: { ru: "Брезент", en: "Tarp" }, explosives: { ru: "Взрывчатка", en: "Explosives" }, beancan: { ru: "Бобовые гранаты", en: "Beancans" },
+  stash: { ru: "Маленький тайник", en: "Small stash" }, lowgrade: { ru: "Топливо НК", en: "Low grade fuel" }, lowgradefuel: { ru: "Топливо НК", en: "Low grade fuel" },
+  propanetank: { ru: "Пропановый баллон", en: "Propane tank" },
+};
+const resName = (k: string, lang: Lang) => RESOURCE[k]?.[lang] ?? k;
+
+/* ---------- Shell with sub-navigation ---------- */
+const TABS = [
+  { slug: "", ru: "Рейд", en: "Raid", lead: ["Сколько взрывчатки и ресурсов нужно, чтобы пробить базу.", "How much explosive and resources it takes to break a base."] },
+  { slug: "recycler", ru: "Переработчик", en: "Recycler", lead: ["Сколько ресурсов даст переработка предметов.", "What recycling items gives you."] },
+  { slug: "craft", ru: "Крафт", en: "Craft", lead: ["Ресурсы для крафта взрывчатки и гранат.", "Resources to craft explosives and grenades."] },
+  { slug: "binds", ru: "Бинды", en: "Binds", lead: ["Готовые команды для консоли (F1).", "Ready-made commands for the console (F1)."] },
+] as const;
+export const toolsMeta: Record<string, { title: string; description: string }> = {
+  "/tools": { title: "Рейд-калькулятор Rust — C4, ракеты, сера", description: "Посчитайте, сколько C4, ракет и других взрывчаток нужно для рейда и сколько серы, угля и пороха это стоит." },
+  "/tools/recycler": { title: "Переработчик Rust — что даёт предмет", description: "Сколько скрапа, МВК и фрагментов даёт переработка предметов Rust в разных типах переработчика." },
+  "/tools/craft": { title: "Крафт-калькулятор Rust", description: "Сколько серы, угля и других ресурсов нужно для крафта C4, ракет, гранат." },
+  "/tools/binds": { title: "Бинды Rust — готовые команды", description: "Рабочие бинды Rust для консоли: управление, PvP, медицина, фарм." },
+  "/en/tools": { title: "Rust Raid Calculator — C4, rockets, sulfur", description: "Work out how much C4, rockets and other explosives a raid needs and the sulfur, charcoal and gunpowder cost." },
+  "/en/tools/recycler": { title: "Rust Recycler — what each item gives", description: "How much scrap, HQM and fragments Rust items give in different recyclers." },
+  "/en/tools/craft": { title: "Rust Crafting Calculator", description: "Sulfur, charcoal and other resources needed to craft C4, rockets and grenades." },
+  "/en/tools/binds": { title: "Rust Binds — ready commands", description: "Working Rust console binds: movement, PvP, medical, farming." },
+};
+
+function Shell({ lang, tab, children }: { lang: Lang; tab: string; children: ReactNode }) {
   const p = lang === "en" ? "/en" : "";
+  const current = TABS.find((t) => t.slug === tab)!;
   return <section className="content-section page-section page-tools">
-    <div className="section-heading page-heading"><div><h1>{title}</h1><p className="page-lead">{lead}</p></div></div>
-    {back && <a className="tl-back" href={p + "/tools"}>{tr(lang, "← Все инструменты", "← All tools")}</a>}
+    <div className="section-heading page-heading"><div><h1>{tr(lang, "Инструменты", "Tools")}</h1><p className="page-lead">{current.lead[lang === "ru" ? 0 : 1]}</p></div></div>
+    <nav className="tl-tabs" aria-label={tr(lang, "Инструменты", "Tools")}>
+      {TABS.map((t) => <a key={t.slug} href={`${p}/tools${t.slug ? "/" + t.slug : ""}`} aria-current={t.slug === tab ? "page" : undefined}>{t[lang]}</a>)}
+    </nav>
     {children}
-    <p className="tl-note">{tr(lang, `Данные из открытых справочников Rust, проверены ${DATA_CHECKED}. После патчей значения могут измениться: сверяйтесь с игрой. Для стен показаны значения «с твёрдой стороны», с мягкой стороны взрывчатки нужно меньше.`, `Data from public Rust references, checked ${DATA_CHECKED}. Values can change after patches: verify in game. Wall figures are for the hard side; the soft side needs fewer explosives.`)}</p>
+    <p className="tl-note">{tr(lang, `Данные собраны из открытых справочников Rust и проверены ${DATA_CHECKED}. После патчей значения могут измениться. Для стен указана твёрдая сторона: с мягкой нужно меньше.`, `Data from public Rust references, checked ${DATA_CHECKED}. Values can change after patches. Wall figures are for the hard side; the soft side needs less.`)}</p>
   </section>;
 }
 
-export function ToolsHub({ lang }: { lang: Lang }) {
-  const p = lang === "en" ? "/en" : "";
-  return <section className="content-section page-section page-tools">
-    <div className="section-heading page-heading"><div><h1>{tr(lang, "Инструменты", "Tools")}</h1><p className="page-lead">{tr(lang, "Калькуляторы и справочники для Rust: считайте рейды, крафт и переработку, собирайте бинды.", "Calculators and references for Rust: plan raids, crafts and recycling, build binds.")}</p></div></div>
-    <div className="tl-grid">
-      {TOOLS.map((t) => <a key={t.slug} className="tl-card" href={`${p}/tools/${t.slug}`}>
-        <span className="tl-icon" aria-hidden="true">{t.icon}</span>
-        <h2>{t[lang][0]}</h2><p>{t[lang][1]}</p>
-        <span className="tl-open">{tr(lang, "Открыть →", "Open →")}</span>
-      </a>)}
-    </div>
-    <p className="tl-note">{tr(lang, "Нужна ещё какая-то утилита? Напишите нам в Discord.", "Need another tool? Tell us on Discord.")}</p>
-  </section>;
+function Stepper({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
+  return <div className="tl-stepper">
+    <button type="button" aria-label="−" onClick={() => onChange(Math.max(0, value - 1))}>−</button>
+    <input inputMode="numeric" aria-label={label} value={value} onChange={(e) => onChange(Math.max(0, Math.min(999, parseInt(e.target.value, 10) || 0)))} />
+    <button type="button" aria-label="+" onClick={() => onChange(Math.min(999, value + 1))}>+</button>
+  </div>;
+}
+function Segments<T extends string | number>({ value, options, onChange }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
+  return <div className="tl-seg" role="group">{options.map((o) => <button type="button" key={String(o.v)} aria-pressed={value === o.v} onClick={() => onChange(o.v)}>{o.label}</button>)}</div>;
+}
+function Totals({ rows, lang }: { rows: [string, number][]; lang: Lang }) {
+  return <ul className="tl-list">{rows.map(([k, v]) => <li key={k}><span><Icon id={k} size={26} />{resName(k, lang)}</span><b>{num(v, lang)}</b></li>)}</ul>;
 }
 
 /* ---------------- Raid ---------------- */
+const CATS = [["walls", "Стены и полы", "Walls & floors"], ["doors", "Двери и люки", "Doors & hatches"], ["deployables", "Предметы", "Deployables"]] as const;
 export function RaidTool({ lang }: { lang: Lang }) {
-  const [rows, setRows] = useState<Record<string, number>>({ "stone-wall": 2, "wood-door": 1 });
-  const [method, setMethod] = useState<"best" | ExplosiveKey>("best");
+  const [qty, setQty] = useState<Record<string, number>>({ stone_wall: 2, wood_door: 1 });
+  const [cat, setCat] = useState<(typeof CATS)[number][0]>("walls");
+  const [method, setMethod] = useState<"best" | WeaponId>("best");
   const [reserve, setReserve] = useState(true);
-  const set = (id: string, v: number) => setRows((r) => ({ ...r, [id]: Math.max(0, Math.min(99, v || 0)) }));
+  const [query, setQuery] = useState("");
+  const crafted = RAID_WEAPONS.filter((w) => w.craftable !== false);
+  const targetName = (t: (typeof RAID_TARGETS)[number]) => (lang === "ru" ? t.name : TARGET_EN[t.id] ?? t.name);
+  const visible = RAID_TARGETS.filter((t) => (query ? targetName(t).toLowerCase().includes(query.toLowerCase()) : t.category === cat));
+
   const result = useMemo(() => {
-    const keys = Object.keys(EXPLOSIVES) as ExplosiveKey[];
-    const used: Record<ExplosiveKey, number> = { c4: 0, rocket: 0, satchel: 0 };
-    const lines: { id: string; qty: number; key: ExplosiveKey; count: number; sulfur: number }[] = [];
-    for (const target of RAID_TARGETS) {
-      const qty = rows[target.id] || 0;
-      if (!qty) continue;
-      const options = keys.filter((k) => target.counts[k] != null);
-      const pick = method === "best" ? options.sort((a, b) => target.counts[a]! * EXPLOSIVES[a].sulfur - target.counts[b]! * EXPLOSIVES[b].sulfur)[0]
-        : (target.counts[method] != null ? method : options.sort((a, b) => target.counts[a]! * EXPLOSIVES[a].sulfur - target.counts[b]! * EXPLOSIVES[b].sulfur)[0]);
-      const count = target.counts[pick]! * qty;
-      used[pick] += count;
-      lines.push({ id: target.id, qty, key: pick, count, sulfur: count * EXPLOSIVES[pick].sulfur });
+    const need: Partial<Record<WeaponId, number>> = {};
+    const lines: { id: string; qty: number; weapon: WeaponId; count: number }[] = [];
+    for (const t of RAID_TARGETS) {
+      const n = qty[t.id] || 0;
+      if (!n) continue;
+      const opts = crafted.filter((w) => t[w.id] > 0);
+      if (!opts.length) continue;
+      const cheapest = [...opts].sort((a, b) => t[a.id] * a.sulfurPer - t[b.id] * b.sulfurPer)[0].id;
+      const weapon = method !== "best" && t[method] > 0 ? method : cheapest;
+      const count = t[weapon] * n;
+      need[weapon] = (need[weapon] || 0) + count;
+      lines.push({ id: t.id, qty: n, weapon, count });
     }
     const k = reserve ? 1.2 : 1;
-    const totals = keys.map((key) => ({ key, count: Math.ceil(used[key] * k) }));
-    const sulfur = totals.reduce((s, t) => s + t.count * EXPLOSIVES[t.key].sulfur, 0);
-    const charcoal = totals.reduce((s, t) => s + t.count * EXPLOSIVES[t.key].charcoal, 0);
-    return { lines, totals, sulfur, charcoal };
-  }, [rows, method, reserve]);
+    const weapons = crafted.map((w) => ({ w, count: Math.ceil((need[w.id] || 0) * k) })).filter((x) => x.count > 0);
+    const sum = (f: (w: (typeof crafted)[number]) => number) => weapons.reduce((s, x) => s + f(x.w) * x.count, 0);
+    const extra: Record<string, number> = {};
+    for (const { w, count } of weapons) for (const e of w.extraCosts ?? []) extra[e.id] = (extra[e.id] || 0) + e.amount * count;
+    return { lines, weapons, sulfur: sum((w) => w.sulfurPer), charcoal: sum((w) => w.charcoalPer), gp: sum((w) => w.gpPer), metal: sum((w) => w.metalPer), extra };
+  }, [qty, method, reserve, crafted]);
 
-  return <Shell lang={lang} back title={tr(lang, "Рейд-калькулятор", "Raid calculator")} lead={tr(lang, "Укажите, сколько стен и дверей нужно пробить.", "Enter how many walls and doors you need to break.")}>
+  const set = (id: string, v: number) => setQty((q) => ({ ...q, [id]: v }));
+  const picked = Object.values(qty).filter(Boolean).length;
+  return <Shell lang={lang} tab="">
     <div className="tl-layout">
-      <div className="tl-panel">
-        <h2>{tr(lang, "Что ломаем", "Targets")}</h2>
-        <ul className="tl-rows">
-          {RAID_TARGETS.map((t) => <li key={t.id}>
-            <span>{t.name[lang]}<small>{num(t.hp, lang)} HP</small></span>
-            <div className="tl-stepper">
-              <button type="button" aria-label="−" onClick={() => set(t.id, (rows[t.id] || 0) - 1)}>−</button>
-              <input inputMode="numeric" aria-label={t.name[lang]} value={rows[t.id] || 0} onChange={(e) => set(t.id, parseInt(e.target.value, 10))} />
-              <button type="button" aria-label="+" onClick={() => set(t.id, (rows[t.id] || 0) + 1)}>+</button>
-            </div>
-          </li>)}
-        </ul>
-        <h2>{tr(lang, "Чем ломаем", "Method")}</h2>
-        <div className="tl-chips" role="group">
-          {(["best", "c4", "rocket", "satchel"] as const).map((m) => <button type="button" key={m} aria-pressed={method === m} onClick={() => setMethod(m)}>{m === "best" ? tr(lang, "Самое дешёвое", "Cheapest") : EXPLOSIVES[m].name[lang]}</button>)}
+      <div className="tl-main">
+        <div className="tl-bar">
+          {query ? <span /> : <Segments value={cat} onChange={setCat} options={CATS.map(([v, ru, en]) => ({ v, label: tr(lang, ru, en) }))} />}
+          <input className="tl-search" type="search" placeholder={tr(lang, "Поиск цели", "Search")} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={tr(lang, "Поиск цели", "Search")} />
         </div>
-        <label className="tl-check"><input type="checkbox" checked={reserve} onChange={(e) => setReserve(e.target.checked)} />{tr(lang, "Запас +20% (осечки сумок, промахи)", "+20% reserve (duds, misses)")}</label>
+        <ul className="tl-rows">
+          {visible.map((t) => <li key={t.id} data-active={qty[t.id] ? "" : undefined}>
+            <Icon id={t.id} /><span className="tl-name">{targetName(t)}<small>{num(t.hp, lang)} HP</small></span>
+            <Stepper value={qty[t.id] || 0} onChange={(v) => set(t.id, v)} label={targetName(t)} />
+          </li>)}
+          {visible.length === 0 && <li className="tl-empty">{tr(lang, "Ничего не найдено", "Nothing found")}</li>}
+        </ul>
       </div>
-      <div className="tl-panel tl-result">
-        <h2>{tr(lang, "Итого", "Total")}</h2>
-        {result.lines.length === 0 ? <p className="tl-empty">{tr(lang, "Добавьте цели слева.", "Add targets on the left.")}</p> : <>
+      <aside className="tl-side">
+        <div className="tl-side-head"><span>{tr(lang, "Чем ломаем", "Method")}</span>
+          <label className="tl-check"><input type="checkbox" checked={reserve} onChange={(e) => setReserve(e.target.checked)} />{tr(lang, "+20% запас", "+20% reserve")}</label></div>
+        <div className="tl-icons" role="group">
+          <button type="button" aria-pressed={method === "best"} onClick={() => setMethod("best")}>{tr(lang, "Дешевле", "Cheapest")}</button>
+          {crafted.map((w) => <button type="button" key={w.id} aria-pressed={method === w.id} title={WEAPON_NAME[w.id][lang]} onClick={() => setMethod(w.id)}><Icon id={w.id} size={26} /></button>)}
+        </div>
+        {picked === 0 ? <p className="tl-empty">{tr(lang, "Выберите цели слева.", "Pick targets on the left.")}</p> : <>
           <div className="tl-kpis">
             <div><b>{num(result.sulfur, lang)}</b><span>{tr(lang, "серы", "sulfur")}</span></div>
             <div><b>{num(result.charcoal, lang)}</b><span>{tr(lang, "угля", "charcoal")}</span></div>
           </div>
-          <ul className="tl-list">
-            {result.totals.filter((t) => t.count > 0).map((t) => <li key={t.key}><span>{EXPLOSIVES[t.key].name[lang]}</span><b>× {num(t.count, lang)}</b></li>)}
-          </ul>
-          <h3>{tr(lang, "По целям", "By target")}</h3>
-          <ul className="tl-list tl-list-dim">
-            {result.lines.map((l) => <li key={l.id}><span>{RAID_TARGETS.find((t) => t.id === l.id)!.name[lang]} × {l.qty}</span><b>{l.count} {EXPLOSIVES[l.key].name[lang]}</b></li>)}
-          </ul>
+          <ul className="tl-list">{result.weapons.map(({ w, count }) => <li key={w.id}><span><Icon id={w.id} size={26} />{WEAPON_NAME[w.id][lang]}</span><b>× {num(count, lang)}</b></li>)}</ul>
+          <details className="tl-more"><summary>{tr(lang, "Ресурсы для крафта", "Crafting resources")}</summary>
+            <Totals lang={lang} rows={[["gunpowder", result.gp], ["metal", result.metal], ...Object.entries(result.extra)].filter(([, v]) => (v as number) > 0) as [string, number][]} />
+          </details>
         </>}
-      </div>
-    </div>
-  </Shell>;
-}
-
-/* ---------------- Craft ---------------- */
-function resolve(id: string, qty: number, acc: Record<string, number>) {
-  const r = RECIPES[id];
-  if (!r) { acc[id] = (acc[id] || 0) + qty; return; }
-  for (const [k, v] of Object.entries(r.needs)) resolve(k, v * qty, acc);
-}
-export function CraftTool({ lang }: { lang: Lang }) {
-  const ids = Object.keys(RECIPES);
-  const [id, setId] = useState("c4");
-  const [qty, setQty] = useState(1);
-  const raw = useMemo(() => { const a: Record<string, number> = {}; resolve(id, Math.max(1, qty), a); return Object.entries(a).sort((x, y) => y[1] - x[1]); }, [id, qty]);
-  const direct = Object.entries(RECIPES[id].needs);
-  return <Shell lang={lang} back title={tr(lang, "Крафт-калькулятор", "Craft calculator")} lead={tr(lang, "Выберите предмет и количество: покажем все ресурсы вплоть до базовых.", "Pick an item and amount: we show every resource down to the raw ones.")}>
-    <div className="tl-layout">
-      <div className="tl-panel">
-        <h2>{tr(lang, "Предмет", "Item")}</h2>
-        <div className="tl-chips">{ids.map((i) => <button type="button" key={i} aria-pressed={id === i} onClick={() => setId(i)}>{RECIPES[i].name[lang]}</button>)}</div>
-        <h2>{tr(lang, "Количество", "Amount")}</h2>
-        <div className="tl-stepper"><button type="button" aria-label="−" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
-          <input inputMode="numeric" aria-label={tr(lang, "Количество", "Amount")} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(999, parseInt(e.target.value, 10) || 1)))} />
-          <button type="button" aria-label="+" onClick={() => setQty(Math.min(999, qty + 1))}>+</button></div>
-        <h3>{tr(lang, "Рецепт на 1 шт.", "Recipe for 1")}</h3>
-        <ul className="tl-list tl-list-dim">{direct.map(([k, v]) => <li key={k}><span>{(RECIPES[k]?.name ?? RAW[k])[lang]}</span><b>× {num(v, lang)}</b></li>)}</ul>
-      </div>
-      <div className="tl-panel tl-result">
-        <h2>{tr(lang, "Нужно ресурсов", "Raw resources")}</h2>
-        <ul className="tl-list">{raw.map(([k, v]) => <li key={k}><span>{RAW[k]?.[lang] ?? k}</span><b>{num(v, lang)}</b></li>)}</ul>
-      </div>
+      </aside>
     </div>
   </Shell>;
 }
 
 /* ---------------- Recycler ---------------- */
+const REC_CATS = [["all", "Все", "All"], ["components", "Компоненты", "Components"], ["weapons", "Оружие", "Weapons"], ["armor", "Броня", "Armor"], ["utilities", "Прочее", "Other"]] as const;
 export function RecyclerTool({ lang }: { lang: Lang }) {
-  const [qty, setQty] = useState<Record<string, number>>({ metalpipe: 10 });
-  const [safe, setSafe] = useState(false);
-  const f = safe ? SAFE_ZONE_FACTOR : 1;
+  const [queue, setQueue] = useState<Record<string, number>>({ metal_pipe: 10 });
+  const [eff, setEff] = useState<100 | 80 | 60 | 50>(100);
+  const [cat, setCat] = useState<(typeof REC_CATS)[number][0]>("all");
+  const [query, setQuery] = useState("");
+  const items = RECYCLER_ITEMS.filter((i) => (cat === "all" || i.category === cat) && i.name[lang].toLowerCase().includes(query.toLowerCase()));
   const totals = useMemo(() => {
     const a: Record<string, number> = {};
-    for (const it of RECYCLABLES) { const n = qty[it.id] || 0; if (!n) continue; for (const y of it.out) a[y.item] = (a[y.item] || 0) + y.amount * (y.chance ?? 1) * n * f; }
+    for (const it of RECYCLER_ITEMS) { const n = queue[it.id] || 0; if (!n) continue; for (const [k, v] of Object.entries(it.yields)) { const r = Math.floor(v * (eff / 100) * n); if (r > 0) a[k] = (a[k] || 0) + r; } }
     return Object.entries(a).sort((x, y) => y[1] - x[1]);
-  }, [qty, f]);
-  const set = (id: string, v: number) => setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(9999, v || 0)) }));
-  return <Shell lang={lang} back title={tr(lang, "Переработчик", "Recycler")} lead={tr(lang, "Добавьте предметы и узнайте, сколько ресурсов получите.", "Add items to see how many resources you get.")}>
+  }, [queue, eff]);
+  const set = (id: string, v: number) => setQueue((q) => ({ ...q, [id]: v }));
+  return <Shell lang={lang} tab="recycler">
     <div className="tl-layout">
-      <div className="tl-panel">
-        <h2>{tr(lang, "Тип переработчика", "Recycler type")}</h2>
-        <div className="tl-chips" role="group">
-          <button type="button" aria-pressed={!safe} onClick={() => setSafe(false)}>{tr(lang, "Обычный (монументы)", "Standard (monuments)")}</button>
-          <button type="button" aria-pressed={safe} onClick={() => setSafe(true)}>{tr(lang, "Безопасная зона", "Safe zone")}</button>
+      <div className="tl-main">
+        <div className="tl-bar">
+          <Segments value={cat} onChange={setCat} options={REC_CATS.map(([v, ru, en]) => ({ v, label: tr(lang, ru, en) }))} />
+          <input className="tl-search" type="search" placeholder={tr(lang, "Поиск предмета", "Search")} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={tr(lang, "Поиск предмета", "Search")} />
         </div>
-        <h2>{tr(lang, "Предметы", "Items")}</h2>
-        <ul className="tl-rows">{RECYCLABLES.map((it) => <li key={it.id}><span>{it.name[lang]}</span>
-          <div className="tl-stepper"><button type="button" aria-label="−" onClick={() => set(it.id, (qty[it.id] || 0) - 1)}>−</button>
-            <input inputMode="numeric" aria-label={it.name[lang]} value={qty[it.id] || 0} onChange={(e) => set(it.id, parseInt(e.target.value, 10))} />
-            <button type="button" aria-label="+" onClick={() => set(it.id, (qty[it.id] || 0) + 1)}>+</button></div></li>)}</ul>
+        <ul className="tl-rows">{items.map((it) => <li key={it.id} data-active={queue[it.id] ? "" : undefined}>
+          <Icon id={it.id} /><span className="tl-name">{it.name[lang]}<small>{Object.entries(it.yields).map(([k, v]) => `${v} ${resName(k, lang)}`).join(" · ")}</small></span>
+          <Stepper value={queue[it.id] || 0} onChange={(v) => set(it.id, v)} label={it.name[lang]} />
+        </li>)}
+          {items.length === 0 && <li className="tl-empty">{tr(lang, "Ничего не найдено", "Nothing found")}</li>}</ul>
       </div>
-      <div className="tl-panel tl-result">
-        <h2>{tr(lang, "Вы получите", "You get")}</h2>
-        {totals.length === 0 ? <p className="tl-empty">{tr(lang, "Добавьте предметы слева.", "Add items on the left.")}</p>
-          : <ul className="tl-list">{totals.map(([k, v]) => <li key={k}><span>{YIELD_NAMES[k][lang]}</span><b>≈ {num(v, lang)}</b></li>)}</ul>}
-        <p className="tl-note">{tr(lang, "Это среднее значение: редкие компоненты выпадают с шансом.", "These are averages: rare outputs drop with a chance.")}</p>
+      <aside className="tl-side">
+        <div className="tl-side-head"><span>{tr(lang, "Переработчик", "Recycler")}</span></div>
+        <Segments value={eff} onChange={setEff} options={[{ v: 100, label: tr(lang, "Монумент 100%", "Monument 100%") }, { v: 80, label: tr(lang, "Город 80%", "Safe zone 80%") }, { v: 60, label: "60%" }, { v: 50, label: "50%" }]} />
+        <h3>{tr(lang, "Вы получите", "You get")}</h3>
+        {totals.length === 0 ? <p className="tl-empty">{tr(lang, "Добавьте предметы.", "Add items.")}</p> : <Totals lang={lang} rows={totals} />}
+        <p className="tl-hint">{tr(lang, "Значения округляются вниз.", "Values are rounded down.")}</p>
+      </aside>
+    </div>
+  </Shell>;
+}
+
+/* ---------------- Craft ---------------- */
+type Res = Record<string, number>;
+const RECIPES: Record<string, { yields: number; ingredients: Res }> = {
+  c4: { yields: 1, ingredients: { explosives: 20, cloth: 5, techTrash: 2 } },
+  rocket: { yields: 1, ingredients: { explosives: 10, gunpowder: 150, metal: 50, pipes: 2 } },
+  satchel: { yields: 1, ingredients: { beancan: 4, stash: 1, rope: 1 } },
+  explosive_ammo: { yields: 2, ingredients: { gunpowder: 20, sulfur: 10, metal: 10 } },
+  beancan: { yields: 1, ingredients: { gunpowder: 60, metal: 20 } },
+  f1_grenade: { yields: 1, ingredients: { gunpowder: 30, metal: 25 } },
+  landmine: { yields: 1, ingredients: { gunpowder: 30, metal: 50 } },
+  molotov: { yields: 1, ingredients: { lowgrade: 50, cloth: 10 } },
+  hv_rocket: { yields: 3, ingredients: { gunpowder: 10, metal: 10 } },
+};
+const CRAFT_NAMES: Record<string, { ru: string; en: string }> = { ...WEAPON_NAME, f1_grenade: { ru: "F1 граната", en: "F1 grenade" }, landmine: { ru: "Самодельная мина", en: "Homemade landmine" }, molotov: { ru: "Коктейль Молотова", en: "Molotov cocktail" }, hv_rocket: { ru: "Скоростная ракета", en: "HV rocket" } };
+export function CraftTool({ lang }: { lang: Lang }) {
+  const [qty, setQty] = useState<Record<string, number>>({ c4: 1 });
+  const set = (id: string, v: number) => setQty((q) => ({ ...q, [id]: v }));
+  const totals = useMemo(() => {
+    const r: Res = {}; const add = (k: string, v: number) => { r[k] = (r[k] || 0) + v; };
+    for (const [id, n] of Object.entries(qty)) { const rc = RECIPES[id]; if (!rc || !n) continue; for (const [k, v] of Object.entries(rc.ingredients)) add(k, Math.ceil(n / rc.yields) * v); }
+    if (r.beancan) { add("gunpowder", r.beancan * 60); add("metal", r.beancan * 20); delete r.beancan; }
+    if (r.explosives) { add("gunpowder", r.explosives * 50); add("lowgrade", r.explosives * 3); add("sulfur", r.explosives * 10); add("metal", r.explosives * 10); delete r.explosives; }
+    if (r.gunpowder) { add("sulfur", r.gunpowder * 2); add("charcoal", r.gunpowder * 3); delete r.gunpowder; }
+    return Object.entries(r).sort((x, y) => y[1] - x[1]);
+  }, [qty]);
+  return <Shell lang={lang} tab="craft">
+    <div className="tl-layout">
+      <div className="tl-main">
+        <ul className="tl-rows">{Object.keys(RECIPES).map((id) => <li key={id} data-active={qty[id] ? "" : undefined}>
+          <Icon id={id} /><span className="tl-name">{CRAFT_NAMES[id][lang]}<small>{Object.entries(RECIPES[id].ingredients).map(([k, v]) => `${v} ${resName(k, lang)}`).join(" · ")}{RECIPES[id].yields > 1 ? ` → ×${RECIPES[id].yields}` : ""}</small></span>
+          <Stepper value={qty[id] || 0} onChange={(v) => set(id, v)} label={CRAFT_NAMES[id][lang]} />
+        </li>)}</ul>
       </div>
+      <aside className="tl-side">
+        <div className="tl-side-head"><span>{tr(lang, "Нужно ресурсов", "Resources")}</span></div>
+        {totals.length === 0 ? <p className="tl-empty">{tr(lang, "Добавьте предметы.", "Add items.")}</p> : <Totals lang={lang} rows={totals} />}
+      </aside>
     </div>
   </Shell>;
 }
 
 /* ---------------- Binds ---------------- */
+const BIND_CATS: Record<string, { ru: string; en: string }> = { all: { ru: "Все", en: "All" }, "УПРАВЛЕНИЕ": { ru: "Управление", en: "Controls" }, PVP: { ru: "PvP", en: "PvP" }, "МЕДИЦИНА": { ru: "Медицина", en: "Medical" }, "ФАРМ": { ru: "Фарм", en: "Farming" }, QOL: { ru: "Удобство", en: "Quality of life" } };
 export function BindsTool({ lang }: { lang: Lang }) {
-  const [key, setKey] = useState("f5");
-  const [preset, setPreset] = useState(BIND_PRESETS[0].id);
-  const base = BIND_PRESETS.find((p) => p.id === preset)!;
-  const [cmd, setCmd] = useState(base.cmd);
-  const [copied, setCopied] = useState(false);
-  const line = `bind ${key} "${cmd.replace(/"/g, "'")}"`;
-  const choose = (id: string) => { setPreset(id); setCmd(BIND_PRESETS.find((p) => p.id === id)!.cmd); };
-  const copy = async (text: string) => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked */ } };
-  return <Shell lang={lang} back title={tr(lang, "Бинды", "Binds")} lead={tr(lang, "Соберите команду и вставьте её в консоль (F1).", "Build a command and paste it into the console (F1).")}>
-    <div className="tl-layout">
-      <div className="tl-panel">
-        <h2>{tr(lang, "Действие", "Action")}</h2>
-        <div className="tl-chips">{BIND_PRESETS.map((p) => <button type="button" key={p.id} aria-pressed={preset === p.id} onClick={() => choose(p.id)}>{p.label[lang]}</button>)}</div>
-        {base.note && <p className="tl-note">{base.note[lang]}</p>}
-        <h2>{tr(lang, "Команда", "Command")}</h2>
-        <input className="tl-text" value={cmd} onChange={(e) => setCmd(e.target.value)} aria-label={tr(lang, "Команда", "Command")} spellCheck={false} />
-        <h2>{tr(lang, "Клавиша", "Key")}</h2>
-        <select className="tl-text" value={key} onChange={(e) => setKey(e.target.value)} aria-label={tr(lang, "Клавиша", "Key")}>{KEY_NAMES.map((k) => <option key={k} value={k}>{k}</option>)}</select>
-      </div>
-      <div className="tl-panel tl-result">
-        <h2>{tr(lang, "Готовая строка", "Ready line")}</h2>
-        <pre className="tl-code">{line}</pre>
-        <button type="button" className="tl-copy" onClick={() => copy(line)}>{copied ? tr(lang, "Скопировано ✓", "Copied ✓") : tr(lang, "Копировать", "Copy")}</button>
-        <h3>{tr(lang, "Полезно знать", "Good to know")}</h3>
-        <ul className="tl-list tl-list-dim">
-          <li><span>{tr(lang, "Снять бинд", "Remove a bind")}</span><b>unbind {key}</b></li>
-          <li><span>{tr(lang, "Сохранить настройки", "Save config")}</span><b>writecfg</b></li>
-        </ul>
-      </div>
-    </div>
+  const [cat, setCat] = useState("all");
+  const [copied, setCopied] = useState("");
+  const list = BINDS.filter((b) => cat === "all" || b.category === cat);
+  const copy = async (cmd: string) => { try { await navigator.clipboard.writeText(cmd); setCopied(cmd); setTimeout(() => setCopied(""), 1500); } catch { /* clipboard blocked */ } };
+  return <Shell lang={lang} tab="binds">
+    <div className="tl-bar"><Segments value={cat} onChange={setCat} options={Object.entries(BIND_CATS).map(([v, l]) => ({ v, label: l[lang] }))} /></div>
+    <ul className="tl-binds">{list.map((b) => <li key={b.cmd}>
+      <div><strong>{b.desc}</strong>{b.explanation && <p>{b.explanation}</p>}<code>{b.cmd}</code></div>
+      <button type="button" onClick={() => copy(b.cmd)}>{copied === b.cmd ? tr(lang, "Скопировано", "Copied") : tr(lang, "Копировать", "Copy")}</button>
+    </li>)}</ul>
+    <p className="tl-hint">{tr(lang, "Вставьте строку в консоль (F1). Клавиши в примерах можно заменить. Чтобы убрать бинд: unbind <клавиша>.", "Paste the line into the console (F1). Keys in examples can be changed. To remove a bind: unbind <key>.")}</p>
   </Shell>;
 }
-
-export const ToolsPageRu = () => <ToolsHub lang="ru" />;

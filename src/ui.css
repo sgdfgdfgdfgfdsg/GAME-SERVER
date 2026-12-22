@@ -82,11 +82,14 @@ html body { --gh-muted: #b4ab9f; }
   html body main .gh.gh.gh .gh-hero { min-height: calc(100svh - 120px) !important; align-items: flex-end !important; padding-top: 24px !important; padding-bottom: 28px !important; }
   html body main .gh.gh.gh .gh-hero-inner { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; }
   html body main .gh.gh.gh .gh-hero .gh-lead, html body main .gh.gh.gh .gh-hero .gh-mobile-description { display: none !important; }
-  html body main .gh.gh.gh .gh-hero-bg::after { background: linear-gradient(180deg, rgb(11 10 9 / 15%) 0%, rgb(11 10 9 / 10%) 45%, rgb(11 10 9 / 82%) 82%, var(--gh-bg) 100%) !important; }
+  html body main .gh.gh.gh .gh-hero-bg::after { background: linear-gradient(180deg, rgb(11 10 9 / 15%) 0%, rgb(11 10 9 / 10%) 45%, rgb(11 10 9 / 60%) 85%, var(--gh-bg) 100%) !important; }
   html body main .gh.gh.gh .gh-hero-bg video { opacity: 1; filter: saturate(1) brightness(0.95); }
-  html body main .gh.gh.gh .gh-hero h1 { font-size: clamp(2.6rem, 14vw, 3.6rem); margin-bottom: 16px; }
-  html body main .gh.gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta { display: flex !important; flex-direction: row !important; align-items: stretch !important; gap: 10px !important; margin: 0 !important; width: 100% !important; }
-  html body main .gh.gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta > .gh-btn { flex: 1 1 0 !important; width: auto !important; min-height: 48px; padding: 0 16px !important; justify-content: center !important; border-radius: var(--ui-radius-sm) !important; border: 1px solid rgb(255 255 255 / 30%) !important; background: rgb(11 10 9 / 55%) !important; backdrop-filter: blur(6px); color: #fff !important; margin: 0 !important; text-align: center !important; }
+  /* content sits compactly in the left column so the character on the right stays visible */
+  html body main .gh.gh.gh .gh-hero-inner { width: 46% !important; max-width: 190px; align-items: flex-start; }
+  html body main .gh.gh.gh .gh-hero .gh-kicker, html body main .gh.gh.gh .gh-hero .eyebrow { font-size: .62rem; letter-spacing: .1em; margin-bottom: 6px; }
+  html body main .gh.gh.gh .gh-hero h1 { font-size: clamp(1.9rem, 9vw, 2.4rem); margin-bottom: 12px; text-align: left; }
+  html body main .gh.gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 8px !important; margin: 0 !important; width: 100% !important; }
+  html body main .gh.gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta > .gh-btn { width: 100% !important; min-height: 40px; padding: 0 14px !important; font-size: .9rem; justify-content: center !important; border-radius: var(--ui-radius-sm) !important; border: 1px solid rgb(255 255 255 / 30%) !important; background: rgb(11 10 9 / 55%) !important; backdrop-filter: blur(6px); color: #fff !important; margin: 0 !important; text-align: center !important; }
   html body main .gh.gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta > .gh-btn-primary { background: var(--gh-accent, #e34125) !important; border-color: var(--gh-accent, #e34125) !important; }
 }
 

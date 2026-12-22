@@ -112,7 +112,6 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
   const [paymentReturn, setPaymentReturn] = useState(false);
   const [publicStatsConsent, setPublicStatsConsent] = useState<boolean | null>(null);
   const [publicStatsCategories, setPublicStatsCategories] = useState<string[]>([]);
-  const [publicStatsCategoriesDirty, setPublicStatsCategoriesDirty] = useState(false);
   const [publicStatsConsentBusy, setPublicStatsConsentBusy] = useState(false);
   const [publicProfileVisibility, setPublicProfileVisibility] = useState<"public" | "private">("public");
   const [publicProfileVisibilityBusy, setPublicProfileVisibilityBusy] = useState(false);
@@ -335,7 +334,7 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
     if (!user) {
       setProfile({}); setOrders([]); setVipEntitlement(null); setPublicStatsConsent(null);
       setSupportLinkHandled(false);
-      setPublicStatsCategories([]); setPublicStatsCategoriesDirty(false);
+      setPublicStatsCategories([]); 
       return;
     }
     let active = true;
@@ -394,14 +393,12 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
       if (active) {
         setPublicStatsConsent(data.enabled === true);
         setPublicStatsCategories(Array.isArray(data.dataCategories) ? data.dataCategories : []);
-        setPublicStatsCategoriesDirty(false);
-      }
+        }
     }).catch(() => {
       if (active) {
         setPublicStatsConsent(false);
         setPublicStatsCategories([]);
-        setPublicStatsCategoriesDirty(false);
-      }
+        }
     });
     return () => { active = false; };
   }, [user]);
@@ -511,13 +508,6 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
     }
   }
 
-  function updatePublicStatsCategory(category: string, checked: boolean) {
-    setPublicStatsCategories((current) => checked
-      ? Array.from(new Set([...current, category]))
-      : current.filter((item) => item !== category));
-    setPublicStatsCategoriesDirty(true);
-  }
-
   async function updatePublicStatsConsent(enabled: boolean, categories = publicStatsCategories) {
     if (!auth?.currentUser || !apiBase) return;
     if (enabled && categories.length === 0) {
@@ -538,7 +528,6 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
       if (!response.ok || payload.enabled !== enabled) throw new Error("public_stats_consent_update_failed");
       setPublicStatsConsent(enabled);
       setPublicStatsCategories(Array.isArray(payload.dataCategories) ? payload.dataCategories : categories);
-      setPublicStatsCategoriesDirty(false);
       setMessage(enabled
         ? t("Согласие на публикацию статистики сохранено.", "Consent to publish your statistics has been saved.")
         : t("Публичное отображение статистики отключено.", "Public display of your statistics has been disabled."));
@@ -924,26 +913,27 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
             "По умолчанию ты показываешься в публичном рейтинге Rusty.Lub по игровому нику и игровым показателям. Ссылка на Steam не публикуется, пока ты сам её не включишь. Здесь можно полностью скрыть себя из рейтинга или выбрать, какие именно сведения показывать. Данные используются только для рейтинга и не передаются проектом третьим лицам для других целей.",
             "By default you appear in the public Rusty.Lub leaderboard by in-game name and gameplay numbers. Your Steam link is not published unless you turn it on. Here you can hide yourself completely or choose exactly which data to show. The data is used only for the leaderboard and is not transferred by the project to third parties for other purposes."
           )}</p>
-          <div className="account-public-stats-categories">
-            <label><input type="checkbox" checked={publicStatsCategories.includes("displayName")} disabled={publicStatsConsent === null || publicStatsConsentBusy} onChange={(event) => updatePublicStatsCategory("displayName", event.target.checked)} /><span>{t("Игровой ник", "In-game name")}</span></label>
-            <label><input type="checkbox" checked={publicStatsCategories.includes("steamProfileLink")} disabled={publicStatsConsent === null || publicStatsConsentBusy} onChange={(event) => updatePublicStatsCategory("steamProfileLink", event.target.checked)} /><span>{t("Ссылка на профиль Steam (SteamID64)", "Steam profile link (SteamID64)")}</span></label>
-            <label><input type="checkbox" checked={publicStatsCategories.includes("kills")} disabled={publicStatsConsent === null || publicStatsConsentBusy} onChange={(event) => updatePublicStatsCategory("kills", event.target.checked)} /><span>{t("Количество убийств", "Kill count")}</span></label>
-            <label><input type="checkbox" checked={publicStatsCategories.includes("deaths")} disabled={publicStatsConsent === null || publicStatsConsentBusy} onChange={(event) => updatePublicStatsCategory("deaths", event.target.checked)} /><span>{t("Количество смертей", "Death count")}</span></label>
-            <label><input type="checkbox" checked={publicStatsCategories.includes("kd")} disabled={publicStatsConsent === null || publicStatsConsentBusy} onChange={(event) => updatePublicStatsCategory("kd", event.target.checked)} /><span>{t("Соотношение K/D", "K/D ratio")}</span></label>
-            <label><input type="checkbox" checked={publicStatsCategories.includes("playtimeSeconds")} disabled={publicStatsConsent === null || publicStatsConsentBusy} onChange={(event) => updatePublicStatsCategory("playtimeSeconds", event.target.checked)} /><span>{t("Время в игре", "Playtime")}</span></label>
-            <label><input type="checkbox" checked={publicStatsCategories.includes("resourcesGathered")} disabled={publicStatsConsent === null || publicStatsConsentBusy} onChange={(event) => updatePublicStatsCategory("resourcesGathered", event.target.checked)} /><span>{t("Количество собранных ресурсов", "Gathered resource count")}</span></label>
-            <label><input type="checkbox" checked={publicStatsCategories.includes("pvpKills")} disabled={publicStatsConsent === null || publicStatsConsentBusy} onChange={(event) => updatePublicStatsCategory("pvpKills", event.target.checked)} /><span>{t("PvP-убийства", "PvP kills")}</span></label>
+          <div className="account-stats-modes" role="radiogroup">
+            {([
+              ["full", t("Полная статистика", "Full statistics"), t("Твоя страница в рейтинге: убийства, смерти, K/D, онлайн, охота, рейды, фарм.", "Your own page in the leaderboard: kills, deaths, K/D, online time, hunting, raiding, farming.")],
+              ["limited", t("Ограниченная", "Limited"), t("Тебя видно в списке, но страницы игрока нет. Показываются только K/D, онлайн и рейды.", "You stay in the list but have no player page. Only K/D, online time and raiding are shown.")],
+              ["hidden", t("Скрыть меня", "Hide me"), t("Тебя нет в публичном рейтинге.", "You do not appear in the public leaderboard.")],
+            ] as const).map(([mode, title, text]) => {
+              const current = publicStatsConsent === false ? "hidden" : publicStatsCategories.includes("profilePage") || publicStatsCategories.length === 0 ? "full" : "limited";
+              const steam = publicStatsCategories.includes("steamProfileLink") ? ["steamProfileLink"] : [];
+              const apply = () => {
+                if (mode === "hidden") { void updatePublicStatsConsent(false, publicStatsCategories); return; }
+                const cats = mode === "full"
+                  ? ["displayName", "kills", "deaths", "kd", "playtimeSeconds", "resourcesGathered", "pvpKills", "raid", "profilePage", ...steam]
+                  : ["displayName", "kd", "playtimeSeconds", "raid", ...steam];
+                void updatePublicStatsConsent(true, cats);
+              };
+              return <button key={mode} type="button" role="radio" aria-checked={current === mode} className={"account-stats-mode" + (current === mode ? " is-active" : "")} disabled={publicStatsConsent === null || publicStatsConsentBusy} onClick={apply}>
+                <strong>{title}</strong><span>{text}</span>
+              </button>;
+            })}
           </div>
-          {publicStatsConsent === true && publicStatsCategoriesDirty && <button className="btn" type="button" disabled={publicStatsConsentBusy} onClick={() => void updatePublicStatsConsent(true, publicStatsCategories)}>{t("СОХРАНИТЬ ВЫБОР", "SAVE SELECTION")}</button>}
-          <label className="account-public-stats-choice">
-            <input
-              type="checkbox"
-              checked={publicStatsConsent === true}
-              disabled={publicStatsConsent === null || publicStatsConsentBusy}
-              onChange={(event) => void updatePublicStatsConsent(event.target.checked, publicStatsCategories)}
-            />
-            <span>{t("Показывать меня в публичном рейтинге Rusty.Lub (выключи, чтобы скрыться).", "Show me in the public Rusty.Lub leaderboard (turn off to hide).")}</span>
-          </label>
+          <label className="account-public-stats-choice"><input type="checkbox" checked={publicStatsCategories.includes("steamProfileLink")} disabled={publicStatsConsent !== true || publicStatsConsentBusy} onChange={(event) => { const next = event.target.checked ? Array.from(new Set([...publicStatsCategories, "steamProfileLink"])) : publicStatsCategories.filter((c) => c !== "steamProfileLink"); void updatePublicStatsConsent(true, next); }} /><span>{t("Показывать ссылку на мой профиль Steam", "Show a link to my Steam profile")}</span></label>
           <p className="account-disclaimer">{t("Получатель — все посетители сайта. Публикуются только отмеченные категории; дополнительные ограничения можно направить на почту из Политики конфиденциальности. Согласие не требуется для игры или использования аккаунта.", "Recipient: all website visitors. Only checked categories are published; additional restrictions can be sent to the contact email in the Privacy Policy. Consent is not required to play or use your account.")}</p>
           {error && <p className="form-message form-error" role="alert">{error}</p>}
           {message && <p className="account-message" role="status">{message}</p>}

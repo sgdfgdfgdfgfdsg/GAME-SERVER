@@ -245,7 +245,7 @@ export function createSupabaseRustStatsReadAdapter({ projectUrl, secretKey, fetc
       encodeURIComponent("steam_" + steamId64) + "&limit=1");
     const payload = rows[0]?.payload && typeof rows[0].payload === "object" ? rows[0].payload : {};
     // No record yet = listed by default with the basic categories (opt-out model).
-    if (!rows[0]) return { enabled: true, isDefault: true, dataCategories: ["displayName", "kills", "deaths", "kd", "playtimeSeconds", "resourcesGathered", "pvpKills"], documentVersion: null, publicId: null };
+    if (!rows[0]) return { enabled: true, isDefault: true, dataCategories: DEFAULT_PUBLIC_CATEGORIES, documentVersion: null, publicId: null };
     return {
       enabled: rows[0]?.enabled === true,
       dataCategories: Array.isArray(payload.dataCategories) ? payload.dataCategories : [],
@@ -289,10 +289,10 @@ export function createSupabaseRustStatsReadAdapter({ projectUrl, secretKey, fetc
 
   // Public leaderboard. Everybody who has statistics is listed by default (nickname + gameplay numbers, never the SteamID).
   // A player who withdrew in the account page is hidden completely; a player with an explicit grant keeps the categories they chose.
-  const DEFAULT_PUBLIC_CATEGORIES = ["displayName", "kills", "deaths", "kd", "playtimeSeconds", "resourcesGathered", "pvpKills"];
+  const DEFAULT_PUBLIC_CATEGORIES = ["displayName", "kills", "deaths", "kd", "playtimeSeconds", "resourcesGathered", "pvpKills", "raid", "profilePage"];
   const EXTRA_FIELDS = {
-    kills: ["headshots", "bulletsFired", "bulletsHit", "longestKill", "npcKills", "animalKills", "heliKills", "bradleyKills", "suicides", "wounds",
-      "rocketsLaunched", "hvRocketsLaunched", "c4Thrown", "satchelsThrown", "raidBlocksDestroyed", "raidDoorsDestroyed"],
+    kills: ["headshots", "bulletsFired", "bulletsHit", "longestKill", "npcKills", "animalKills", "heliKills", "bradleyKills", "suicides", "wounds"],
+    raid: ["rocketsLaunched", "hvRocketsLaunched", "c4Thrown", "satchelsThrown", "raidBlocksDestroyed", "raidDoorsDestroyed"],
     resourcesGathered: ["blocksPlaced", "upgrades", "wood", "stones", "metalOre", "sulfurOre", "hqmOre", "plantsHarvested", "fishCaught"],
   };
 
@@ -340,6 +340,9 @@ export function createSupabaseRustStatsReadAdapter({ projectUrl, secretKey, fetc
       for (const [category, fields] of Object.entries(EXTRA_FIELDS)) {
         for (const field of fields) player[field] = categories.has(category) ? num(data[field]) : null;
       }
+      player.explosives = categories.has("raid") ? num(data.rocketsLaunched) + num(data.hvRocketsLaunched) + num(data.c4Thrown) + num(data.satchelsThrown) : null;
+      // Without the "profilePage" category the player stays in the list but has no personal page and only shows the chosen numbers.
+      player.limited = !categories.has("profilePage");
       player.accuracy = categories.has("kills") && num(data.bulletsFired) >= 50 ? Number(Math.min(100, (num(data.bulletsHit) / num(data.bulletsFired)) * 100).toFixed(1)) : null;
       player.headshotRate = categories.has("kills") && kills >= 5 ? Number(Math.min(100, (num(data.headshots) / kills) * 100).toFixed(1)) : null;
       players.push(player);

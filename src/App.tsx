@@ -14,6 +14,7 @@ import {
 } from "./pages/Pages";
 import ClansPage from "./components/ClansPage";
 import PublicPlayerProfile from "./components/PublicPlayerProfile";
+import PlayerPage from "./components/PlayerPage";
 import { NotificationsBell } from "./components/NotificationsBell";
 import { SupportChatWidget } from "./components/SupportChatWidget";
 import {
@@ -99,11 +100,12 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const publicConfig = usePublicSiteConfig();
   const isEnglish = path === "/en" || path.startsWith("/en/");
   const routePath = isEnglish ? path.slice(3) || "/" : path;
+  const playerStatsKey = /^\/leaderboards\/player\/([a-f0-9]{12})$/.exec(routePath)?.[1] || "";
   const publicProfileId = /^\/(?:profile|account)\/(RL-\d{6,})$/.exec(routePath)?.[1] || "";
   const cmsPageSlug = routePath === "/" ? "/" : routePath.replace(/^\/+/, "");
   const cmsPageExists = ((publicConfig?.pages || []) as { slug?: string }[]).some((page) => page.slug === cmsPageSlug);
   const publicConfigLoaded = publicConfig !== null;
-  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways", "/news", "/news/giveaways", "/news/barge-spawn"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || cmsPageExists;
+  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways", "/news", "/news/giveaways", "/news/barge-spawn"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || Boolean(playerStatsKey) || cmsPageExists;
   const visitStatusReady = isKnownPublicPath || publicConfigLoaded;
   const nav = isEnglish ? enNav : ruNav;
   const localize = (route: string) => isEnglish
@@ -260,7 +262,10 @@ function App({ initialPath }: { initialPath?: string } = {}) {
     setPath(canonicalPath);
   }, [path, routePath, isEnglish]);
   useEffect(() => {
-    const meta = publicProfileId ? {
+    const meta = playerStatsKey ? {
+      title: (isEnglish ? "Player statistics" : "Статистика игрока") + " — Rusty.Lub",
+      description: isEnglish ? "Rusty.Lub player statistics: kills, deaths, K/D, online time and raiding." : "Статистика игрока Rusty.Lub: убийства, смерти, K/D, онлайн и рейды.",
+    } : publicProfileId ? {
       title: (isEnglish ? "Player profile " : "Профиль игрока ") + publicProfileId + " — Rusty.Lub",
       description: isEnglish ? "Public Rusty.Lub player profile." : "Публичный профиль игрока Rusty.Lub.",
     } : pageMeta[path] || {
@@ -311,7 +316,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const dynamicServerPage = configuredServer
     ? isEnglish ? <ServerDetailsPageEn slug={configuredServer.slug} /> : <ServerDetailsPage slug={configuredServer.slug} />
     : null;
-  const activePage = currentPages[routePath] ?? (publicProfileId ? <PublicPlayerProfile publicId={publicProfileId} language={isEnglish ? "en" : "ru"} /> : null) ?? dynamicServerPage;
+  const activePage = currentPages[routePath] ?? (playerStatsKey ? <PlayerPage playerKey={playerStatsKey} lang={isEnglish ? "en" : "ru"} /> : null) ?? (publicProfileId ? <PublicPlayerProfile publicId={publicProfileId} language={isEnglish ? "en" : "ru"} /> : null) ?? dynamicServerPage;
 
   const navLink = ([url, label]: NavItem) => <a key={url} href={localize(url)} aria-current={routePath === url || (url === "/store" && routePath.startsWith("/store/")) ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</a>;
 

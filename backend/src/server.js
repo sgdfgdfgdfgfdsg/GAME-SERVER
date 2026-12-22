@@ -2708,7 +2708,7 @@ app.post("/me/player-stats/public-consent", async (req, res) => {
   catch { return res.status(401).json({ error: "unauthorized" }); }
   const steamId64 = uid.slice("steam_".length);
   const enabled = req.body.enabled;
-  const allowedCategories = ["displayName", "steamProfileLink", "kills", "deaths", "kd", "playtimeSeconds", "resourcesGathered", "pvpKills"];
+  const allowedCategories = ["displayName", "steamProfileLink", "kills", "deaths", "kd", "playtimeSeconds", "resourcesGathered", "pvpKills", "raid", "profilePage"];
   const requestedCategories = req.body.dataCategories;
   if (requestedCategories !== undefined && (!Array.isArray(requestedCategories) || requestedCategories.length > allowedCategories.length || requestedCategories.some((item) => !allowedCategories.includes(item)))) {
     recordUserEvent({ steamId64, personaName: steamProfileMemory.get(uid)?.profile?.displayName || "Steam Player", status: "error", action: "privacy_update", message: "Настройки публикации не сохранены.", details: "invalid_consent_categories" });

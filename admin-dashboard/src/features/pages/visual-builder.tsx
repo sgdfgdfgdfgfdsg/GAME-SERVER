@@ -1,0 +1,257 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+  IconArrowDown, IconArrowUp, IconBox, IconChevronLeft, IconChevronRight, IconColumns,
+  IconDeviceFloppy, IconEye, IconEyeOff, IconGripVertical, IconLayout, IconLayoutGrid,
+  IconPhoto, IconPlus, IconRedo, IconTrash, IconTypography, IconUndo, IconWorld,
+} from '@tabler/icons-react'
+
+export type BuilderItem = { title?: string; text?: string; image?: string; value?: string }
+export type BuilderSection = {
+  id: string
+  type: 'hero' | 'text' | 'cards' | 'table' | 'gallery' | 'html'
+  title: string
+  visible: boolean
+  order: number
+  design?: {
+    background?: string; color?: string; borderRadius?: number; paddingTop?: number
+    paddingBottom?: number; maxWidth?: number; textAlign?: 'left' | 'center' | 'right'
+  }
+  content: {
+    text?: string; eyebrow?: string; buttonText?: string; buttonUrl?: string
+    image?: string; html?: string; items?: BuilderItem[]
+  }
+}
+
+type Device = 'desktop' | 'tablet' | 'mobile'
+type Props = {
+  pageKey: string
+  sections: BuilderSection[]
+  onChange: (sections: BuilderSection[]) => void
+  onPickImage: (sectionId: string, itemIndex?: number) => void
+  onSave: () => void
+  onPublish: () => void
+  saving: boolean
+  published: boolean
+}
+
+const blockTypes: { type: BuilderSection['type']; label: string; description: string; icon: typeof IconLayout }[] = [
+  { type: 'hero', label: 'Обложка', description: 'Заголовок, описание и кнопка', icon: IconLayout },
+  { type: 'text', label: 'Текст', description: 'Текстовый информационный блок', icon: IconTypography },
+  { type: 'cards', label: 'Карточки', description: 'Карточки услуг, серверов и преимуществ', icon: IconLayoutGrid },
+  { type: 'table', label: 'Таблица', description: 'Строки с описаниями и значениями', icon: IconColumns },
+  { type: 'gallery', label: 'Галерея', description: 'Изображения с подписями', icon: IconPhoto },
+  { type: 'html', label: 'HTML', description: 'Изолированный HTML-блок', icon: IconWorld },
+]
+
+const clone = (value: BuilderSection[]) => value.map(section => ({
+  ...section, design: { ...section.design }, content: { ...section.content },
+  items: undefined,
+  content: { ...section.content, items: (section.content.items || []).map(item => ({ ...item })) },
+}))
+
+function newBlock(type: BuilderSection['type']): BuilderSection {
+  const labels: Record<BuilderSection['type'], string> = {
+    hero: 'Новая обложка', text: 'Новый текстовый блок', cards: 'Новые карточки',
+    table: 'Новая таблица', gallery: 'Новая галерея', html: 'HTML-блок',
+  }
+  return {
+    id: crypto.randomUUID(), type, title: labels[type], visible: true, order: 0,
+    design: { textAlign: 'left', paddingTop: 24, paddingBottom: 24, maxWidth: 0, borderRadius: 12 },
+    content: { text: '', eyebrow: '', buttonText: '', buttonUrl: '', image: '', html: '', items: [] },
+  }
+}
+
+function CanvasBlock({ section, selected, device, onSelect }: {
+  section: BuilderSection; selected: boolean; device: Device; onSelect: () => void
+}) {
+  const content = section.content || {}
+  const design = section.design || {}
+  const style: React.CSSProperties = {
+    background: design.background || undefined, color: design.color || undefined,
+    borderRadius: design.borderRadius ? design.borderRadius + 'px' : undefined,
+    paddingTop: design.paddingTop ? design.paddingTop + 'px' : undefined,
+    paddingBottom: design.paddingBottom ? design.paddingBottom + 'px' : undefined,
+    maxWidth: design.maxWidth ? design.maxWidth + 'px' : undefined,
+    textAlign: design.textAlign || 'left', margin: '0 auto 18px',
+    outline: selected ? '2px solid var(--tblr-primary)' : '1px solid var(--tblr-border-color)',
+    outlineOffset: selected ? 2 : 0, cursor: 'pointer', opacity: section.visible ? 1 : .42,
+  }
+  return <article className="rl-builder-block" style={style} onClick={onSelect} aria-label={'Выбрать блок ' + section.title}>
+    <div className="rl-builder-block-label">{section.title || 'Без названия'} <span>{blockTypes.find(item => item.type === section.type)?.label}</span></div>
+    {section.type === 'hero' && <div className="rl-builder-hero" style={{ backgroundImage: content.image ? 'linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.18)),url("' + content.image.replace(/["'()]/g, '') + '")' : undefined }}>
+      {content.eyebrow && <small>{content.eyebrow}</small>}<h1>{section.title || 'Заголовок страницы'}</h1>
+      <p>{content.text || 'Добавьте описание блока в панели свойств.'}</p>
+      {content.buttonText && <span className="rl-builder-button">{content.buttonText}</span>}
+    </div>}
+    {section.type === 'text' && <div className="rl-builder-text"><h2>{section.title || 'Заголовок блока'}</h2><p>{content.text || 'Текстовый блок. Нажмите, чтобы изменить содержимое.'}</p></div>}
+    {(section.type === 'cards' || section.type === 'gallery') && <div className="rl-builder-content"><h2>{section.title}</h2><div className={'rl-builder-cards ' + (device === 'mobile' ? 'is-mobile' : '')}>
+      {(content.items || []).length ? (content.items || []).map((item, index) => <div className="rl-builder-card" key={index}>{item.image && <img src={item.image} alt="" /> }<strong>{item.title || 'Название карточки'}</strong><p>{item.text || 'Описание карточки'}</p></div>) : <div className="rl-builder-placeholder">Добавьте карточки в свойствах блока</div>}
+    </div></div>}
+    {section.type === 'table' && <div className="rl-builder-content"><h2>{section.title}</h2><table><tbody>{(content.items || []).length ? (content.items || []).map((item, index) => <tr key={index}><td>{item.title || 'Позиция'}</td><td>{item.text || 'Описание'}</td><td>{item.value || 'Значение'}</td></tr>) : <tr><td colSpan={3}>Добавьте строки таблицы в свойствах блока</td></tr>}</tbody></table></div>}
+    {section.type === 'html' && <div className="rl-builder-content"><h3>{section.title}</h3><div className="rl-builder-placeholder">HTML-блок · {content.html ? 'Код добавлен' : 'Код пока не добавлен'}</div></div>}
+  </article>
+}
+
+export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, onSave, onPublish, saving, published }: Props) {
+  const ordered = useMemo(() => [...sections].sort((a, b) => a.order - b.order), [sections])
+  const [selectedId, setSelectedId] = useState(ordered[0]?.id || '')
+  const [device, setDevice] = useState<Device>('desktop')
+  const [history, setHistory] = useState<BuilderSection[][]>([clone(ordered)])
+  const [historyIndex, setHistoryIndex] = useState(0)
+  const [dragId, setDragId] = useState('')
+  const selected = ordered.find(section => section.id === selectedId) || null
+
+  useEffect(() => {
+    const next = clone(sections)
+    setSelectedId(next[0]?.id || '')
+    setHistory([next])
+    setHistoryIndex(0)
+  }, [pageKey])
+
+  function commit(next: BuilderSection[]) {
+    const normalized = next.map((section, order) => ({ ...section, order }))
+    const snapshot = clone(normalized)
+    setHistory(current => [...current.slice(0, historyIndex + 1), snapshot].slice(-50))
+    setHistoryIndex(current => Math.min(current + 1, 49))
+    onChange(normalized)
+  }
+
+  function updateSelected(patch: Partial<BuilderSection>) {
+    if (!selected) return
+    commit(ordered.map(section => section.id === selected.id ? {
+      ...section, ...patch,
+      content: patch.content ? { ...section.content, ...patch.content } : section.content,
+      design: patch.design ? { ...section.design, ...patch.design } : section.design,
+    } : section))
+  }
+
+  function updateItem(index: number, patch: Partial<BuilderItem>) {
+    if (!selected) return
+    const items = (selected.content.items || []).map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item)
+    updateSelected({ content: { items } })
+  }
+
+  function addBlock(type: BuilderSection['type']) {
+    if (ordered.length >= 50) return
+    const section = newBlock(type)
+    commit([...ordered, section])
+    setSelectedId(section.id)
+  }
+
+  function removeSelected() {
+    if (!selected || !window.confirm('Удалить блок «' + selected.title + '»?')) return
+    const next = ordered.filter(section => section.id !== selected.id)
+    commit(next)
+    setSelectedId(next[0]?.id || '')
+  }
+
+  function move(fromId: string, toId: string) {
+    if (!fromId || !toId || fromId === toId) return
+    const next = [...ordered]
+    const from = next.findIndex(section => section.id === fromId)
+    const to = next.findIndex(section => section.id === toId)
+    if (from < 0 || to < 0) return
+    const [item] = next.splice(from, 1)
+    next.splice(to, 0, item)
+    commit(next)
+  }
+
+  function undo() {
+    if (historyIndex <= 0) return
+    const index = historyIndex - 1
+    setHistoryIndex(index)
+    onChange(clone(history[index]))
+  }
+
+  function redo() {
+    if (historyIndex >= history.length - 1) return
+    const index = historyIndex + 1
+    setHistoryIndex(index)
+    onChange(clone(history[index]))
+  }
+
+  return <section className="rl-visual-builder">
+    <header className="rl-builder-toolbar">
+      <div><strong>Визуальный редактор</strong><small>{ordered.length} блоков · изменения сохраняются после нажатия «Сохранить»</small></div>
+      <div className="rl-builder-toolbar-actions">
+        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={undo} disabled={historyIndex <= 0} title="Отменить"><IconUndo size={16} /> Отменить</button>
+        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={redo} disabled={historyIndex >= history.length - 1} title="Повторить"><IconRedo size={16} /> Повторить</button>
+        <div className="btn-group btn-group-sm">
+          {(['desktop', 'tablet', 'mobile'] as Device[]).map(value => <button type="button" key={value} className={'btn ' + (device === value ? 'btn-primary' : 'btn-outline-secondary')} onClick={() => setDevice(value)}>{value === 'desktop' ? 'ПК' : value === 'tablet' ? 'Планшет' : 'Телефон'}</button>)}
+        </div>
+        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onSave} disabled={saving}><IconDeviceFloppy size={16} /> Сохранить</button>
+        <button type="button" className="btn btn-sm btn-primary" onClick={onPublish} disabled={saving || published}>{published ? 'Опубликовано' : 'Опубликовать'}</button>
+      </div>
+    </header>
+
+    <div className="rl-builder-workspace">
+      <aside className="rl-builder-sidebar rl-builder-library">
+        <div className="rl-builder-panel-title">Библиотека блоков</div>
+        {blockTypes.map(item => <button type="button" key={item.type} className="rl-builder-add-block" onClick={() => addBlock(item.type)} disabled={ordered.length >= 50}>
+          <item.icon size={19} /><span><strong>{item.label}</strong><small>{item.description}</small></span><IconPlus size={16} />
+        </button>)}
+        <div className="rl-builder-panel-title mt-3">Структура страницы</div>
+        <div className="rl-builder-layer-list">
+          {ordered.map((section, index) => <div key={section.id} className={'rl-builder-layer ' + (selectedId === section.id ? 'is-active' : '')}>
+            <button type="button" onClick={() => setSelectedId(section.id)}><IconGripVertical size={15} /><span>{index + 1}. {section.title || 'Без названия'}</span></button>
+            <button type="button" title={section.visible ? 'Скрыть' : 'Показать'} onClick={() => commit(ordered.map(item => item.id === section.id ? { ...item, visible: !item.visible } : item))}>{section.visible ? <IconEye size={15} /> : <IconEyeOff size={15} />}</button>
+          </div>)}
+          {!ordered.length && <p className="text-secondary small">Добавьте первый блок из библиотеки.</p>}
+        </div>
+      </aside>
+
+      <main className="rl-builder-canvas-wrap">
+        <div className="rl-builder-canvas-meta"><span>Предпросмотр страницы</span><span>{device === 'desktop' ? 'Ширина 100%' : device === 'tablet' ? '768 px' : '375 px'}</span></div>
+        <div className={'rl-builder-canvas is-' + device}>
+          {ordered.filter(section => section.visible).map(section => <div key={section.id}
+            draggable onDragStart={() => setDragId(section.id)} onDragOver={event => event.preventDefault()}
+            onDrop={() => { move(dragId, section.id); setDragId('') }} onDragEnd={() => setDragId('')}
+            className={selectedId === section.id ? 'is-selected' : ''}>
+            <CanvasBlock section={section} selected={selectedId === section.id} device={device} onSelect={() => setSelectedId(section.id)} />
+          </div>)}
+          {!ordered.length && <div className="rl-builder-empty"><IconBox size={34} /><strong>Страница пока пустая</strong><span>Добавьте блок слева, и он появится здесь.</span></div>}
+        </div>
+      </main>
+
+      <aside className="rl-builder-sidebar rl-builder-inspector">
+        <div className="rl-builder-panel-title">Свойства элемента</div>
+        {!selected ? <p className="text-secondary small">Выберите блок на странице или в структуре слева.</p> : <>
+          <div className="rl-builder-selected-type">{blockTypes.find(item => item.type === selected.type)?.label}</div>
+          <label className="form-label">Название блока</label>
+          <input className="form-control form-control-sm mb-3" value={selected.title} onChange={event => updateSelected({ title: event.target.value })} />
+          {selected.type !== 'html' && <>
+            {selected.type === 'hero' && <><label className="form-label">Надзаголовок</label><input className="form-control form-control-sm mb-3" value={selected.content.eyebrow || ''} onChange={event => updateSelected({ content: { eyebrow: event.target.value } })} /></>}
+            <label className="form-label">{selected.type === 'hero' ? 'Описание' : 'Текст'}</label>
+            <textarea className="form-control form-control-sm mb-3" rows={4} value={selected.content.text || ''} onChange={event => updateSelected({ content: { text: event.target.value } })} />
+          </>}
+          {selected.type === 'html' && <><label className="form-label">HTML-код</label><textarea className="form-control form-control-sm mb-3 font-monospace" rows={8} value={selected.content.html || ''} onChange={event => updateSelected({ content: { html: event.target.value } })} /></>}
+          {selected.type === 'hero' && <>
+            <label className="form-label">Фоновое изображение</label><div className="input-group input-group-sm mb-3"><input className="form-control" value={selected.content.image || ''} onChange={event => updateSelected({ content: { image: event.target.value } })} /><button type="button" className="btn btn-outline-secondary" onClick={() => onPickImage(selected.id)}>Выбрать</button></div>
+            <label className="form-label">Текст кнопки</label><input className="form-control form-control-sm mb-2" value={selected.content.buttonText || ''} onChange={event => updateSelected({ content: { buttonText: event.target.value } })} />
+            <label className="form-label">Ссылка кнопки</label><input className="form-control form-control-sm mb-3" value={selected.content.buttonUrl || ''} onChange={event => updateSelected({ content: { buttonUrl: event.target.value } })} />
+          </>}
+          {['cards', 'gallery', 'table'].includes(selected.type) && <div className="rl-builder-items">
+            <div className="d-flex align-items-center justify-content-between mb-2"><strong className="small">Элементы</strong><button type="button" className="btn btn-sm btn-outline-primary" onClick={() => updateSelected({ content: { items: [...(selected.content.items || []), { title: '', text: '', image: '', value: '' }] } })}><IconPlus size={14} /> Добавить</button></div>
+            {(selected.content.items || []).map((item, index) => <div className="rl-builder-item-editor" key={index}>
+              <div className="d-flex justify-content-between align-items-center mb-2"><strong className="small">Элемент {index + 1}</strong><button type="button" className="btn btn-sm btn-ghost-danger" onClick={() => updateSelected({ content: { items: (selected.content.items || []).filter((_, i) => i !== index) } })}><IconTrash size={14} /></button></div>
+              <label className="form-label">Заголовок</label><input className="form-control form-control-sm mb-2" value={item.title || ''} onChange={event => updateItem(index, { title: event.target.value })} />
+              <label className="form-label">Описание</label><textarea className="form-control form-control-sm mb-2" rows={2} value={item.text || ''} onChange={event => updateItem(index, { text: event.target.value })} />
+              {selected.type !== 'table' && <><label className="form-label">Изображение</label><div className="input-group input-group-sm mb-2"><input className="form-control" value={item.image || ''} onChange={event => updateItem(index, { image: event.target.value })} /><button type="button" className="btn btn-outline-secondary" onClick={() => onPickImage(selected.id, index)}>Выбрать</button></div></>}
+              {selected.type === 'table' && <><label className="form-label">Значение</label><input className="form-control form-control-sm mb-2" value={item.value || ''} onChange={event => updateItem(index, { value: event.target.value })} /></>}
+            </div>)}
+          </div>}
+          <hr />
+          <div className="rl-builder-panel-title">Оформление</div>
+          <label className="form-label">Фон блока</label><input type="text" className="form-control form-control-sm mb-2" placeholder="#17191d или transparent" value={selected.design?.background || ''} onChange={event => updateSelected({ design: { background: event.target.value } })} />
+          <label className="form-label">Цвет текста</label><input type="text" className="form-control form-control-sm mb-2" placeholder="#ffffff" value={selected.design?.color || ''} onChange={event => updateSelected({ design: { color: event.target.value } })} />
+          <label className="form-label">Выравнивание</label><select className="form-select form-select-sm mb-2" value={selected.design?.textAlign || 'left'} onChange={event => updateSelected({ design: { textAlign: event.target.value as 'left' | 'center' | 'right' } })}><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select>
+          <label className="form-label">Ширина контента, px (0 = авто)</label><input type="number" min="0" max="2400" className="form-control form-control-sm mb-2" value={selected.design?.maxWidth || 0} onChange={event => updateSelected({ design: { maxWidth: Number(event.target.value) } })} />
+          <div className="row g-2"><div className="col-6"><label className="form-label">Отступ сверху</label><input type="number" min="0" max="2400" className="form-control form-control-sm" value={selected.design?.paddingTop || 0} onChange={event => updateSelected({ design: { paddingTop: Number(event.target.value) } })} /></div><div className="col-6"><label className="form-label">Отступ снизу</label><input type="number" min="0" max="2400" className="form-control form-control-sm" value={selected.design?.paddingBottom || 0} onChange={event => updateSelected({ design: { paddingBottom: Number(event.target.value) } })} /></div></div>
+          <label className="form-label mt-2">Скругление, px</label><input type="number" min="0" max="240" className="form-control form-control-sm mb-3" value={selected.design?.borderRadius || 0} onChange={event => updateSelected({ design: { borderRadius: Number(event.target.value) } })} />
+          <div className="d-flex gap-2"><button type="button" className="btn btn-sm btn-outline-secondary flex-fill" onClick={() => move(selected.id, ordered[Math.max(0, ordered.findIndex(item => item.id === selected.id) - 1)]?.id)}><IconArrowUp size={15} /> Вверх</button><button type="button" className="btn btn-sm btn-outline-secondary flex-fill" onClick={() => move(selected.id, ordered[Math.min(ordered.length - 1, ordered.findIndex(item => item.id === selected.id) + 1)]?.id)}><IconArrowDown size={15} /> Вниз</button></div>
+          <button type="button" className="btn btn-sm btn-outline-danger w-100 mt-2" onClick={removeSelected}><IconTrash size={15} /> Удалить блок</button>
+        </>}
+      </aside>
+    </div>
+  </section>
+}

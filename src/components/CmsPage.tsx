@@ -77,6 +77,6 @@ export function CmsPageFallback({path,existingPage,isEnglish}:{path:string;exist
   if(favicon&&globalSeo?.favicon)favicon.setAttribute('href',globalSeo.favicon)
  },[data,siteSettings])
  if(data?.settings.maintenanceMode)return <main className="content-section page-section"><div className="server-card"><p className="eyebrow">RUSTY.LUB</p><h1>{isEnglish?'Maintenance':'Технические работы'}</h1><p>{data.settings.maintenanceMessage}</p></div></main>
- if(data)return <div className="rl-cms-layout" style={{display:'flow-root'}}>{(data.page.sections||[]).filter(section=>section.visible&&section.id!=="activity-points").map(section=><SectionView key={section.id} section={section}/>)}</div>
+ if(data){const rendered=(data.page.sections||[]).filter(section=>section.visible&&section.id!=="activity-points").map(section=><SectionView key={section.id} section={section}/>);return path==='/'?<>{rendered}</>:<div className="rl-cms-layout" style={{display:'flow-root'}}>{rendered}</div>}
  return <>{existingPage}</>
 }

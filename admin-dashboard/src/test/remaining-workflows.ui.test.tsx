@@ -84,7 +84,7 @@ describe('Page builder remaining workflows', () => {
     const widthField = within(inspector).getAllByRole('spinbutton')[0]
     await user.clear(widthField)
     await user.type(widthField, '50')
-    await user.selectOptions(within(inspector).getByRole('combobox'), 'left')
+    await user.selectOptions(within(inspector).getAllByRole('combobox')[1], 'left')
     const newBlockArticle = screen.getByRole('article', { name: 'Выбрать блок New section' })
     expect(newBlockArticle).toBeInTheDocument()
     expect(newBlockArticle.parentElement).toHaveStyle({ width: '50%', float: 'left' })

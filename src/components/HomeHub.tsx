@@ -142,6 +142,7 @@ export default function HomeHub({ lang }: { lang: Lang }) {
           <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Play now" : "Играть"}</a>
           <a className="gh-btn gh-btn-ghost" href={discord} target="_blank" rel="noreferrer">Discord</a>
         </div>
+        <div className="gh-hero-extras">
         <ul className="gh-live" aria-label={en ? "Live server data" : "Данные сервера"}>
           <li><span className={"gh-live-dot" + (live?.online ? " is-online" : "")} aria-hidden="true" />{live === null ? loadingMark : <b>{live.online ? live.players + " / " + live.maxPlayers : (en ? "Offline" : "Не в сети")}</b>}<em>{en ? "online" : "онлайн"}</em></li>
           <li>{wipes[0] ? <b suppressHydrationWarning>{dateFormat.format(wipes[0].date)}</b> : loadingMark}<em>{en ? "next wipe" : "следующий вайп"}</em></li>
@@ -156,8 +157,25 @@ export default function HomeHub({ lang }: { lang: Lang }) {
             <span className="gh-news-more">{en ? "Read more →" : "Подробнее →"}</span>
           </div>
         </a>
+        </div>
       </div>
     </section>
+    <div className="gh-hero-after">
+        <ul className="gh-live" aria-label={en ? "Live server data" : "Данные сервера"}>
+          <li><span className={"gh-live-dot" + (live?.online ? " is-online" : "")} aria-hidden="true" />{live === null ? loadingMark : <b>{live.online ? live.players + " / " + live.maxPlayers : (en ? "Offline" : "Не в сети")}</b>}<em>{en ? "online" : "онлайн"}</em></li>
+          <li>{wipes[0] ? <b suppressHydrationWarning>{dateFormat.format(wipes[0].date)}</b> : loadingMark}<em>{en ? "next wipe" : "следующий вайп"}</em></li>
+          <li>{rated === null ? loadingMark : <b>{rated.toLocaleString(en ? "en-GB" : "ru-RU")}</b>}<em>{en ? "players rated" : "игроков в рейтинге"}</em></li>
+        </ul>
+        <a className="gh-news-hero gh-news-mini" href={prefix + "/news/barge-spawn"}>
+          <span className="gh-news-badge">{en ? "New" : "Новое"}</span>
+          <div className="gh-news-body">
+            <p className="gh-news-meta">{featured.tag} · <time>{featured.date}</time></p>
+            <h3>{featured.title}</h3>
+            <p>{featured.text}</p>
+            <span className="gh-news-more">{en ? "Read more →" : "Подробнее →"}</span>
+          </div>
+        </a>
+    </div>
 
     {extraNews.length > 0 && <section className="gh-section gh-news" aria-labelledby="gh-news-title">
       <div className="gh-head"><h2 id="gh-news-title">{en ? "More news" : "Ещё новости"}</h2><a href={prefix + "/news"}>{en ? "All news →" : "Все новости →"}</a></div>

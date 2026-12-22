@@ -70,3 +70,22 @@ html body { --gh-muted: #b4ab9f; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 720px) { html body .header .play-button { display: none; } }
+
+/* ---- Home hero: desktop shows extras inside the hero, mobile moves them below it ---- */
+.gh-hero-after { display: none; }
+@media (max-width: 720px) {
+  html body main .gh .gh-hero-extras { display: none; }
+  html body main .gh .gh-hero-after { display: block; padding: 22px var(--pad, 20px) 8px; }
+  html body main .gh .gh-hero-after .gh-news-mini { width: 100%; margin-top: 18px; }
+  html body main .gh .gh-hero-after .gh-live { margin: 0; }
+  /* hero is mostly background: only the title and two buttons sit at the bottom */
+  html body main .gh.gh.gh .gh-hero { min-height: calc(100svh - 120px) !important; align-items: flex-end !important; padding-top: 24px !important; padding-bottom: 28px !important; }
+  html body main .gh.gh.gh .gh-hero-inner { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; }
+  html body main .gh.gh.gh .gh-hero .gh-lead, html body main .gh.gh.gh .gh-hero .gh-mobile-description { display: none !important; }
+  html body main .gh.gh.gh .gh-hero-bg::after { background: linear-gradient(180deg, rgb(11 10 9 / 15%) 0%, rgb(11 10 9 / 10%) 45%, rgb(11 10 9 / 82%) 82%, var(--gh-bg) 100%) !important; }
+  html body main .gh.gh.gh .gh-hero-bg video { opacity: 1; filter: saturate(1) brightness(0.95); }
+  html body main .gh.gh.gh .gh-hero h1 { font-size: clamp(2.6rem, 14vw, 3.6rem); margin-bottom: 16px; }
+  html body main .gh.gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta { display: flex !important; flex-direction: row !important; align-items: stretch !important; gap: 10px !important; margin: 0 !important; width: 100% !important; }
+  html body main .gh.gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta > .gh-btn { flex: 1 1 0 !important; width: auto !important; min-height: 48px; padding: 0 16px !important; justify-content: center !important; border-radius: var(--ui-radius-sm) !important; border: 1px solid rgb(255 255 255 / 30%) !important; background: rgb(11 10 9 / 55%) !important; backdrop-filter: blur(6px); color: #fff !important; margin: 0 !important; text-align: center !important; }
+  html body main .gh.gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta > .gh-btn-primary { background: var(--gh-accent, #e34125) !important; border-color: var(--gh-accent, #e34125) !important; }
+}

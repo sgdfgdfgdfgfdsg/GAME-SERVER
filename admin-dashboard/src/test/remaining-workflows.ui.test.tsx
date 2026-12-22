@@ -77,9 +77,14 @@ describe('Page builder remaining workflows', () => {
     await user.click(screen.getByRole('button', { name: 'Повторить' }))
     expect(screen.getByRole('article', { name: 'Выбрать блок Новый текстовый блок' })).toBeInTheDocument()
     const inspector = document.querySelector('.rl-builder-inspector') as HTMLElement
+    const initialArticle = screen.getByRole('article', { name: 'Выбрать блок Новый текстовый блок' })
+    const inlineHeading = within(initialArticle).getByRole('heading', { name: 'Новый текстовый блок' })
+    await user.click(inlineHeading)
+    await user.clear(inlineHeading)
+    await user.type(inlineHeading, 'New section')
+    await user.tab()
     const fields = within(inspector).getAllByRole('textbox')
-    await user.clear(fields[0])
-    await user.type(fields[0], 'New section')
+    expect(fields[0]).toHaveValue('New section')
     await user.clear(fields[1])
     await user.type(fields[1], 'Created in the visual editor')
     const widthField = within(inspector).getAllByRole('spinbutton')[0]
@@ -93,9 +98,13 @@ describe('Page builder remaining workflows', () => {
 
     await user.click(within(inspector).getByRole('button', { name: /Вверх/ }))
     expect(screen.getByRole('article', { name: 'Выбрать блок New section' })).toBeInTheDocument()
-    const newLayer = screen.getByRole('button', { name: /New section/ })
+    await user.click(within(inspector).getByRole('button', { name: 'Дублировать блок' }))
+    expect(screen.getByRole('article', { name: 'Выбрать блок New section (копия)' })).toBeInTheDocument()
+    const newLayer = screen.getAllByRole('button', { name: /New section/ })[0]
+    await user.click(newLayer)
     await user.click(within(newLayer.parentElement as HTMLElement).getByRole('button', { name: 'Скрыть' }))
     expect(screen.queryByRole('article', { name: 'Выбрать блок New section' })).not.toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Выбрать блок New section (копия)' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('article', { name: 'Выбрать блок Safe HTML' }))
     const sandbox = screen.getByTitle('Safe HTML')

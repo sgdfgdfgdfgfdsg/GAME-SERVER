@@ -92,7 +92,7 @@ function CanvasBlock({ section, selected, device, onSelect }: {
       {(content.items || []).length ? (content.items || []).map((item, index) => <div className="rl-builder-card" key={index}>{item.image && <img src={item.image} alt="" /> }<strong>{item.title || 'Название карточки'}</strong><p>{item.text || 'Описание карточки'}</p>{item.value && <small className="rl-builder-card-value">{item.value}</small>}</div>) : <div className="rl-builder-placeholder">Добавьте карточки в свойствах блока</div>}
     </div></div>}
     {section.type === 'table' && <div className="rl-builder-content"><h2>{section.title}</h2><table><tbody>{(content.items || []).length ? (content.items || []).map((item, index) => <tr key={index}><td>{item.title || 'Позиция'}</td><td>{item.text || 'Описание'}</td><td>{item.value || 'Значение'}</td></tr>) : <tr><td colSpan={3}>Добавьте строки таблицы в свойствах блока</td></tr>}</tbody></table></div>}
-    {section.type === 'html' && <div className="rl-builder-content"><h3>{section.title}</h3><div className="rl-builder-placeholder">HTML-блок · {content.html ? 'Код добавлен' : 'Код пока не добавлен'}</div></div>}
+    {section.type === 'html' && <div className="rl-builder-content"><h3>{section.title}</h3>{content.html ? <iframe title={section.title || 'HTML-блок'} sandbox="" srcDoc={'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px system-ui;margin:12px;color:#222}img{max-width:100%}</style></head><body>' + content.html + '</body></html>'} style={{ width: '100%', minHeight: 180, border: 0, background: '#fff' }} /> : <div className="rl-builder-placeholder">Добавьте HTML-код в свойствах блока</div>}</div>}
   </article>
 }
 

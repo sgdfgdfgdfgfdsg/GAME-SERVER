@@ -66,8 +66,11 @@ function newBlock(type: BuilderSection['type']): BuilderSection {
   }
 }
 
-function CanvasBlock({ section, selected, device, onSelect }: {
+function CanvasBlock({ section, selected, device, onSelect, onInlineTitleChange, onInlineTextChange, onInlineItemChange }: {
   section: BuilderSection; selected: boolean; device: Device; onSelect: () => void
+  onInlineTitleChange: (value: string) => void
+  onInlineTextChange: (value: string) => void
+  onInlineItemChange: (index: number, patch: Partial<BuilderItem>) => void
 }) {
   const content = section.content || {}
   const design = section.design || {}
@@ -85,13 +88,13 @@ function CanvasBlock({ section, selected, device, onSelect }: {
   return <article className="rl-builder-block" style={style} onClick={onSelect} aria-label={'Выбрать блок ' + section.title}>
     <div className="rl-builder-block-label">{section.title || 'Без названия'} <span>{blockTypes.find(item => item.type === section.type)?.label}</span></div>
     {section.type === 'hero' && <div className="rl-builder-hero" style={{ backgroundImage: content.image ? 'linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.18)),url("' + content.image.replace(/["'()]/g, '') + '")' : undefined }}>
-      {content.eyebrow && <small>{content.eyebrow}</small>}<h1>{section.title || 'Заголовок страницы'}</h1>
-      <p>{content.text || 'Добавьте описание блока в панели свойств.'}</p>
+      {content.eyebrow && <small>{content.eyebrow}</small>}<h1 contentEditable={selected} suppressContentEditableWarning onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== section.title) onInlineTitleChange(value) }}>{section.title || 'Заголовок страницы'}</h1>
+      <p contentEditable={selected} suppressContentEditableWarning onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== (content.text || 'Добавьте описание блока в панели свойств.')) onInlineTextChange(value) }}>{content.text || 'Добавьте описание блока в панели свойств.'}</p>
       {content.buttonText && <span className="rl-builder-button">{content.buttonText}</span>}
     </div>}
-    {section.type === 'text' && <div className="rl-builder-text"><h2>{section.title || 'Заголовок блока'}</h2><p>{content.text || 'Текстовый блок. Нажмите, чтобы изменить содержимое.'}</p></div>}
+    {section.type === 'text' && <div className="rl-builder-text"><h2 contentEditable={selected} suppressContentEditableWarning onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== section.title) onInlineTitleChange(value) }}>{section.title || 'Заголовок блока'}</h2><p contentEditable={selected} suppressContentEditableWarning onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== (content.text || 'Текстовый блок. Нажмите, чтобы изменить содержимое.')) onInlineTextChange(value) }}>{content.text || 'Текстовый блок. Нажмите, чтобы изменить содержимое.'}</p></div>}
     {(section.type === 'cards' || section.type === 'gallery') && <div className="rl-builder-content"><h2>{section.title}</h2><div className={'rl-builder-cards ' + (device === 'mobile' ? 'is-mobile' : '')}>
-      {(content.items || []).length ? (content.items || []).map((item, index) => <div className="rl-builder-card" key={index}>{item.image && <img src={item.image} alt="" /> }<strong>{item.title || 'Название карточки'}</strong><p>{item.text || 'Описание карточки'}</p>{item.value && <small className="rl-builder-card-value">{item.value}</small>}</div>) : <div className="rl-builder-placeholder">Добавьте карточки в свойствах блока</div>}
+      {(content.items || []).length ? (content.items || []).map((item, index) => <div className="rl-builder-card" key={index}>{item.image && <img src={item.image} alt="" /> }<strong contentEditable={selected} suppressContentEditableWarning onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== (item.title || 'Название карточки')) onInlineItemChange(index, { title: value }) }}>{item.title || 'Название карточки'}</strong><p contentEditable={selected} suppressContentEditableWarning onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== (item.text || 'Описание карточки')) onInlineItemChange(index, { text: value }) }}>{item.text || 'Описание карточки'}</p>{item.value && <small className="rl-builder-card-value">{item.value}</small>}</div>) : <div className="rl-builder-placeholder">Добавьте карточки в свойствах блока</div>}
     </div></div>}
     {section.type === 'table' && <div className="rl-builder-content"><h2>{section.title}</h2><table><tbody>{(content.items || []).length ? (content.items || []).map((item, index) => <tr key={index}><td>{item.title || 'Позиция'}</td><td>{item.text || 'Описание'}</td><td>{item.value || 'Значение'}</td></tr>) : <tr><td colSpan={3}>Добавьте строки таблицы в свойствах блока</td></tr>}</tbody></table></div>}
     {section.type === 'html' && <div className="rl-builder-content"><h3>{section.title}</h3>{content.html ? <iframe title={section.title || 'HTML-блок'} sandbox="" srcDoc={'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px system-ui;margin:12px;color:#222}img{max-width:100%}</style></head><body>' + content.html + '</body></html>'} style={{ width: '100%', minHeight: 180, border: 0, background: '#fff' }} /> : <div className="rl-builder-placeholder">Добавьте HTML-код в свойствах блока</div>}</div>}
@@ -154,6 +157,16 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
     const section = newBlock(type)
     commit([...ordered, section])
     setSelectedId(section.id)
+  }
+
+  function duplicateSelected() {
+    if (!selected || ordered.length >= 50) return
+    const index = ordered.findIndex(section => section.id === selected.id)
+    const copy: BuilderSection = { ...clone([selected])[0], id: crypto.randomUUID(), title: (selected.title || 'Блок') + ' (копия)', order: index + 1 }
+    const next = [...ordered]
+    next.splice(index + 1, 0, copy)
+    commit(next)
+    setSelectedId(copy.id)
   }
 
   function removeSelected() {
@@ -226,8 +239,8 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
           {ordered.filter(section => section.visible).map(section => <div key={section.id}
             draggable onDragStart={() => setDragId(section.id)} onDragOver={event => event.preventDefault()}
             onDrop={() => { move(dragId, section.id); setDragId('') }} onDragEnd={() => setDragId('')}
-            className={selectedId === section.id ? 'is-selected' : ''} style={{ width: device === 'mobile' ? '100%' : section.design?.widthPercent && section.design.widthPercent < 100 ? section.design.widthPercent + '%' : '100%', float: device === 'mobile' ? 'none' : section.design?.float === 'left' || section.design?.float === 'right' ? section.design.float : 'none', boxSizing: 'border-box' }}>
-            <CanvasBlock section={section} selected={selectedId === section.id} device={device} onSelect={() => setSelectedId(section.id)} />
+            className={selectedId === section.id ? 'is-selected' : ''} style={{ width: device === 'mobile' ? '100%' : section.design?.widthPercent && section.design.widthPercent < 100 ? section.design.widthPercent + '%' : '100%', float: device === 'mobile' ? 'none' : section.design?.float === 'left' || section.design?.float === 'right' ? section.design.float : 'none', clear: device === 'mobile' || (section.design?.float !== 'left' && section.design?.float !== 'right') ? 'both' : undefined, boxSizing: 'border-box' }}>
+            <CanvasBlock section={section} selected={selectedId === section.id} device={device} onSelect={() => setSelectedId(section.id)} onInlineTitleChange={value => updateSelected({ title: value })} onInlineTextChange={value => updateSelected({ content: { text: value } })} onInlineItemChange={(index, patch) => updateItem(index, patch)} />
           </div>)}
           {!ordered.length && <div className="rl-builder-empty"><IconBox size={34} /><strong>Страница пока пустая</strong><span>Добавьте блок слева, и он появится здесь.</span></div>}
         </div>
@@ -273,6 +286,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
           <div className="row g-2"><div className="col-6"><label className="form-label">Отступ сверху</label><input type="number" min="0" max="2400" className="form-control form-control-sm" value={selected.design?.paddingTop || 0} onChange={event => updateSelected({ design: { paddingTop: Number(event.target.value) } })} /></div><div className="col-6"><label className="form-label">Отступ снизу</label><input type="number" min="0" max="2400" className="form-control form-control-sm" value={selected.design?.paddingBottom || 0} onChange={event => updateSelected({ design: { paddingBottom: Number(event.target.value) } })} /></div></div>
           <label className="form-label mt-2">Скругление, px</label><input type="number" min="0" max="240" className="form-control form-control-sm mb-3" value={selected.design?.borderRadius || 0} onChange={event => updateSelected({ design: { borderRadius: Number(event.target.value) } })} />
           <div className="d-flex gap-2"><button type="button" className="btn btn-sm btn-outline-secondary flex-fill" onClick={() => move(selected.id, ordered[Math.max(0, ordered.findIndex(item => item.id === selected.id) - 1)]?.id)}><IconArrowUp size={15} /> Вверх</button><button type="button" className="btn btn-sm btn-outline-secondary flex-fill" onClick={() => move(selected.id, ordered[Math.min(ordered.length - 1, ordered.findIndex(item => item.id === selected.id) + 1)]?.id)}><IconArrowDown size={15} /> Вниз</button></div>
+          <button type="button" className="btn btn-sm btn-outline-primary w-100 mt-2" onClick={duplicateSelected}><IconPlus size={15} /> Дублировать блок</button>
           <button type="button" className="btn btn-sm btn-outline-danger w-100 mt-2" onClick={removeSelected}><IconTrash size={15} /> Удалить блок</button>
         </>}
       </aside>

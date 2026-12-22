@@ -7,6 +7,7 @@ import "./redesign.css";
 import "./minimal.css";
 import "./gamehub.css";
 import "./pages.css";
+import "./ui.css";
 import "./fx";
 
 const container = document.getElementById("root")!;

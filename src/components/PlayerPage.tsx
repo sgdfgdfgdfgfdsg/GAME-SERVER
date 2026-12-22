@@ -51,9 +51,9 @@ export default function PlayerPage({ playerKey, lang }: { playerKey: string; lan
 
   return <section className="content-section page-section player-stats lb pl-page" aria-label={t.pageOf}>
     <a className="pl-back" href={prefix + "/leaderboards"}>{t.back}</a>
-    {error ? <div className="server-card stats-message" role="status">{t.error}<small style={{ display: "block", marginTop: 8, opacity: .6 }}>{error}</small></div>
-      : !data ? <div className="server-card stats-message" role="status">{t.loading}</div>
-      : !shown ? <div className="server-card stats-message">{t.notFound}</div>
+    {error ? <div className="ui-empty" role="alert"><strong>{t.error}</strong><small>{error}</small></div>
+      : !data ? <div role="status" aria-live="polite" aria-busy="true"><span className="sr-only">{t.loading}</span><div className="sk-grid"><i className="sk sk-card" /><i className="sk sk-card" /><i className="sk sk-card" /></div><i className="sk sk-row" /><i className="sk sk-row" /><i className="sk sk-row" /><i className="sk sk-row" /></div>
+      : !shown ? <div className="ui-empty"><strong>{t.notFound}</strong><a className="btn" href={prefix + "/leaderboards"}>{t.back}</a></div>
       : <>
         <header className="pl-head">
           <span className="pl-eyebrow">{t.pageOf}</span>

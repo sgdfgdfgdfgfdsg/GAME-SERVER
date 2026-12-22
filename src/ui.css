@@ -1,0 +1,72 @@
+/* Unified UI layer: one set of tokens, motion and base components. Loaded last. */
+:root {
+  --ui-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ui-fast: 0.16s;
+  --ui-base: 0.3s;
+  --ui-slow: 0.7s;
+  --ui-radius: 14px;
+  --ui-radius-sm: 10px;
+  --ui-h: 44px;
+}
+
+/* ---- Buttons: one shape, one hover ---- */
+html body :is(.btn, .gh-btn, .steam-button, .play-button, .shop-buy) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--ui-h); padding: 0 20px; border-radius: var(--ui-radius-sm) !important;
+  font-weight: 700; line-height: 1; text-decoration: none; cursor: pointer;
+  transition: transform var(--ui-fast) var(--ui-ease), background-color var(--ui-base), border-color var(--ui-base), box-shadow var(--ui-base), color var(--ui-base) !important;
+}
+html body :is(.btn, .gh-btn, .steam-button, .play-button, .shop-buy):hover { transform: translateY(-1px); }
+html body :is(.btn, .gh-btn, .steam-button, .play-button, .shop-buy):active { transform: translateY(0); }
+html body .header :is(.steam-button, .play-button, .language-switch) { min-height: 38px; padding-inline: 16px; font-size: .85rem; }
+html body .header .language-switch { padding-inline: 10px; }
+html body .play-button { background: transparent; color: var(--gh-text, #f5f2ee) !important; border: 1px solid var(--gh-accent, #e34125); }
+html body .play-button:hover { background: var(--gh-accent, #e34125); color: #fff !important; box-shadow: 0 8px 24px rgb(227 65 37 / 28%); }
+
+/* ---- Cards: one radius, one border, one hover ---- */
+html body main :is(.server-card, .shop-card, .page-panel, .lb-hall-card, .lb-pod, .gh-server, .gh-steps li, .gh-grid > *) {
+  border-radius: var(--ui-radius) !important; border: 1px solid var(--gh-line, #2b2622);
+}
+html body main :is(.shop-card, .lb-pod, .gh-grid > *):hover { border-color: rgb(227 65 37 / 55%); }
+
+/* ---- Badges ---- */
+html body :is(.gh-news-badge, .lb-lock) { border-radius: 999px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+/* ---- Hero live strip ---- */
+.gh-live { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 22px 0 0; padding: 0; list-style: none; }
+.gh-live li { display: inline-flex; align-items: baseline; gap: 8px; }
+.gh-live b { font: 800 1.35rem/1 var(--gh-display, inherit); color: #fff; }
+.gh-live em { font-style: normal; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gh-muted, #a59d93); }
+.gh-live-dot { width: 9px; height: 9px; border-radius: 50%; background: #6b645c; align-self: center; }
+.gh-live-dot.is-online { background: #4ade80; box-shadow: 0 0 0 4px rgb(74 222 128 / 18%); animation: ui-pulse 2.4s ease-in-out infinite; }
+@keyframes ui-pulse { 50% { box-shadow: 0 0 0 7px rgb(74 222 128 / 0%); } }
+
+/* ---- Skeletons ---- */
+.sk { display: inline-block; border-radius: 8px; background: linear-gradient(90deg, rgb(255 255 255 / 5%) 25%, rgb(255 255 255 / 12%) 50%, rgb(255 255 255 / 5%) 75%); background-size: 200% 100%; animation: ui-shimmer 1.4s linear infinite; }
+.sk-text { width: 56px; height: 1.1em; vertical-align: -2px; }
+.sk-row { display: block; height: 52px; margin: 8px 0; border-radius: var(--ui-radius-sm); }
+.sk-card { display: block; height: 190px; border-radius: var(--ui-radius); }
+.sk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+@keyframes ui-shimmer { to { background-position: -200% 0; } }
+
+/* ---- Empty states ---- */
+.ui-empty { display: grid; justify-items: center; gap: 10px; padding: 48px 20px; text-align: center; border: 1px dashed var(--gh-line, #2b2622); border-radius: var(--ui-radius); color: var(--gh-muted, #a59d93); }
+.ui-empty strong { color: var(--gh-text, #f5f2ee); font-size: 1.1rem; }
+
+/* ---- Accessibility ---- */
+html body :is(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible { outline: 2px solid var(--gh-accent-hover, #f05a3e) !important; outline-offset: 3px !important; border-radius: 6px; }
+html body :is(.stats-footnote, .lb-lock, .gh-live em, .pl-metric em small) { font-size: max(.75rem, 12px); }
+html body { --gh-muted: #b4ab9f; }
+
+@media (max-width: 720px) {
+  .gh-live { gap: 8px 18px; }
+  .sk-grid { grid-template-columns: 1fr; }
+  html body .header .play-button { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk, .gh-live-dot { animation: none !important; }
+  html body :is(.btn, .gh-btn, .steam-button, .play-button, .shop-buy):hover { transform: none; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 720px) { html body .header .play-button { display: none; } }

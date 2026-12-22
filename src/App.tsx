@@ -74,20 +74,18 @@ const ruNav: readonly NavEntry[] = [
   ["/servers", "Серверы"],
   ["/store", "Магазин"],
   ["/leaderboards", "Статистика"],
-  ["/clans", "Кланы"],
   { label: "Новости", items: [["/news", "Все новости"], ["/news/giveaways", "Розыгрыши"]] },
-  { label: "Ещё", items: [["/wipes", "Расписание вайпов"], ["/rules", "Правила"], ["/link", "Привязка аккаунтов"], ["/community", "Официальные площадки"]] },
   ["/support", "Поддержка"],
+  { label: "Ещё", items: [["/clans", "Кланы"], ["/wipes", "Расписание вайпов"], ["/rules", "Правила"], ["/link", "Привязка аккаунтов"], ["/community", "Официальные площадки"]] },
 ];
 const enNav: readonly NavEntry[] = [
   ["/", "Home"],
   ["/servers", "Servers"],
   ["/store", "Store"],
   ["/leaderboards", "Leaderboards"],
-  ["/clans", "Clans"],
   { label: "News", items: [["/news", "All news"], ["/news/giveaways", "Giveaways"]] },
-  { label: "More", items: [["/wipes", "Wipe schedule"], ["/rules", "Rules"], ["/link", "Link Accounts"], ["/community", "Official platforms"]] },
   ["/support", "Support"],
+  { label: "More", items: [["/clans", "Clans"], ["/wipes", "Wipe schedule"], ["/rules", "Rules"], ["/link", "Link Accounts"], ["/community", "Official platforms"]] },
 ];
 function App({ initialPath }: { initialPath?: string } = {}) {
   const getPath = () => initialPath ?? (typeof window !== "undefined" ? window.location.pathname.replace(/\/$/, "") || "/" : "/");
@@ -349,6 +347,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
           : navLink(entry))}
       </nav>
       <div className="header-actions">
+        <a className="play-button" href={"steam://connect/" + (publicConfig?.server?.serverAddress || SITE_CONFIG.server.address)}>{isEnglish ? "Play" : "Играть"}</a>
         <a className="language-switch" href={languageHref} lang={isEnglish ? "ru" : "en"} aria-label={isEnglish ? "Switch to Russian" : "Switch to English"}>{isEnglish ? "RU" : "EN"}</a>
         {signedIn && <NotificationsBell language={isEnglish ? "en" : "ru"} />}
         <a className="steam-button" href={signedIn && userPublicId ? (isEnglish ? "/en" : "") + "/profile/" + userPublicId : localize("/account")}>{signedIn ? (isEnglish ? "My profile" : "Мой профиль") : (isEnglish ? "Sign in with Steam" : "Войти через Steam")}</a>

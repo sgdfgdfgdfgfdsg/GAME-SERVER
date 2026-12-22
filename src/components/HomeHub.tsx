@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { SITE_CONFIG, getUpcomingWipes } from "../config/site";
 import { usePublicSiteConfig } from "../lib/publicSiteConfig";
 import { useSiteContent } from "../lib/siteContent";
+import { API_BASE } from "./PlayerLeaderboard";
 import { WipeCountdown, configuredServer, configuredWipe, type Lang } from "./Server";
 
 type Live = { players: number; maxPlayers: number; online: boolean } | null;
@@ -25,6 +26,20 @@ function useLive(id: string): Live {
     return () => { active = false; window.clearInterval(timer); };
   }, [id]);
   return data;
+}
+
+// Number of players in the public leaderboard (null while loading or if the API is unreachable).
+function useRatedPlayers(): number | null {
+  const [total, setTotal] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch(API_BASE + "/public/player-stats?scope=alltime&limit=1")
+      .then((r) => r.ok ? r.json() : null)
+      .then((d) => { if (active && typeof d?.total === "number") setTotal(d.total); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  return total;
 }
 
 function useCopy(text: string) {
@@ -79,6 +94,10 @@ export default function HomeHub({ lang }: { lang: Lang }) {
   const server = configuredServer(SITE_CONFIG.server, config);
   const live = useLive(server.battlemetricsId);
   const discord = config?.contacts?.discord || "https://discord.gg/rustylub";
+  const rated = useRatedPlayers();
+  const [waited, setWaited] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setWaited(true), 5000); return () => window.clearTimeout(timer); }, []);
+  const loadingMark = waited ? <b>—</b> : <i className="sk sk-text" aria-label={en ? "Loading" : "Загрузка"} />;
   const [wipes, setWipes] = useState<ReturnType<typeof getUpcomingWipes>>([]);
   useEffect(() => setWipes(getUpcomingWipes(3)), []);
 
@@ -123,6 +142,11 @@ export default function HomeHub({ lang }: { lang: Lang }) {
           <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Play now" : "Играть"}</a>
           <a className="gh-btn gh-btn-ghost" href={discord} target="_blank" rel="noreferrer">Discord</a>
         </div>
+        <ul className="gh-live" aria-label={en ? "Live server data" : "Данные сервера"}>
+          <li><span className={"gh-live-dot" + (live?.online ? " is-online" : "")} aria-hidden="true" />{live === null ? loadingMark : <b>{live.online ? live.players + " / " + live.maxPlayers : (en ? "Offline" : "Не в сети")}</b>}<em>{en ? "online" : "онлайн"}</em></li>
+          <li>{wipes[0] ? <b suppressHydrationWarning>{dateFormat.format(wipes[0].date)}</b> : loadingMark}<em>{en ? "next wipe" : "следующий вайп"}</em></li>
+          <li>{rated === null ? loadingMark : <b>{rated.toLocaleString(en ? "en-GB" : "ru-RU")}</b>}<em>{en ? "players rated" : "игроков в рейтинге"}</em></li>
+        </ul>
         <a className="gh-news-hero gh-news-mini" href={prefix + "/news/barge-spawn"}>
           <span className="gh-news-badge">{en ? "New" : "Новое"}</span>
           <div className="gh-news-body">

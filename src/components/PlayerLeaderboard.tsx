@@ -1,3 +1,4 @@
+import { SITE_CONFIG } from "../config/site";
 import { useEffect, useMemo, useState } from "react";
 import { auth } from "../lib/auth";
 
@@ -197,9 +198,9 @@ export default function PlayerLeaderboard({ lang }: Props) {
         {selectedWipe?.startedAt && <span>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(selectedWipe.startedAt))}</span>}
       </div>}
     </div>
-    {loading && players.length === 0 ? <div className="server-card stats-message" role="status">{t.loading}</div>
-      : failed ? <div className="server-card stats-message" role="status">{t.error}{failInfo && <small style={{ display: "block", marginTop: 8, opacity: .6 }}>{failInfo}</small>}</div>
-      : players.length === 0 ? <div className="server-card stats-message">{t.empty}</div>
+    {loading && players.length === 0 ? <div role="status" aria-live="polite" aria-busy="true"><span className="sr-only">{t.loading}</span><div className="sk-grid"><i className="sk sk-card" /><i className="sk sk-card" /><i className="sk sk-card" /></div><i className="sk sk-row" /><i className="sk sk-row" /><i className="sk sk-row" /><i className="sk sk-row" /></div>
+      : failed ? <div className="ui-empty" role="alert"><strong>{t.error}</strong>{failInfo && <small>{failInfo}</small>}</div>
+      : players.length === 0 ? <div className="ui-empty"><strong>{t.empty}</strong><a className="btn" href={"steam://connect/" + SITE_CONFIG.server.address}>{lang === "ru" ? "Играть на сервере" : "Play on the server"}</a></div>
       : <>
         <div className="lb-summary">
           <div><b>{totals.players.toLocaleString(locale)}</b><span>{t.totalPlayers}</span></div>

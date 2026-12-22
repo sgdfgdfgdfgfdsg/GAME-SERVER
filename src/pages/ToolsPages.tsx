@@ -15,12 +15,22 @@ const SHORT: Record<string, string> = {
   metal_fragments: "metal.fragments", high_quality_metal: "metal.refined", metal_spring: "metalspring", road_signs: "roadsigns", tech_trash: "techparts",
   smg_body: "smgbody", semi_body: "semibody", rifle_body: "riflebody", metal_pipe: "metalpipe", sewing_kit: "sewingkit", sheet_metal: "sheetmetal",
   metal_blade: "metalblade", propane_tank: "propanetank", gears: "gears", fuse: "fuse", tarp: "tarp",
+  bandage: "bandage", medical_syringe: "syringe.medical", medical_honey_bandage: "medical.honey.bandage", honey: "honey",
+};
+const RUSTHELP_IMAGE_SLUGS: Record<string, string> = {
+  "wall.wood": "wood-wall", "wall.stone": "stone-wall", "wall.metal": "metal-wall", "wall.hard": "armored-wall",
+  "floor.wood": "wood-floor", "floor.stone": "stone-floor", "floor.metal": "metal-floor", "floor.hard": "armored-floor",
+  "wall.external.high": "wall-external-high", "wall.external.high.stone": "wall-external-high-stone",
+  "floor.ladder.hatch": "ladder-hatch", "floor.ladder.hatch.toptier": "armored-ladder-hatch",
+  "ammo.rocket.hv": "ammo-rocket-hv", "ammo.rocket.basic": "ammo-rocket-basic", "explosive.timed": "explosive-timed",
+  "syringe.medical": "syringe-medical", "medical.honey.bandage": "medical-honey-bandage"
 };
 const FAN = fandomIcons as Record<string, string>;
 function iconSources(id: string): string[] {
   const fromFandom = FAN[id]?.split("/").pop()?.replace(/\.png$/, "");
   const short = SHORT[id] ?? ICON_ALIASES[id] ?? fromFandom ?? id.replace(/_/g, ".");
-  const out = [`https://files.facepunch.com/rust/item/${short}_512.png`];
+  const slug = RUSTHELP_IMAGE_SLUGS[short] ?? short.replace(/\./g, "-");
+  const out = [`https://cdn.rusthelp.com/images/256/${slug}.webp`, `https://files.facepunch.com/rust/item/${short}_512.png`];
   const mirror = FAN[id] ?? FAN[short];
   if (mirror) out.push(mirror);
   return out;
@@ -36,7 +46,7 @@ function Icon({ id, size = 40 }: { id: string; size?: number }) {
 const WEAPON_NAME: Record<WeaponId, { ru: string; en: string }> = {
   c4: { ru: "C4", en: "C4" }, rocket: { ru: "Ракета", en: "Rocket" }, satchel: { ru: "Сачель", en: "Satchel" },
   explosive_ammo: { ru: "Разрывной патрон", en: "Explosive ammo" }, beancan: { ru: "Бобовая граната", en: "Beancan" },
-  propane: { ru: "Пропановая бомба", en: "Propane bomb" }, mlrs: { ru: "Ракета MLRS", en: "MLRS rocket" },
+  propane: { ru: "Пропановая бомба (катапульта)", en: "Catapult propane bomb" }, mlrs: { ru: "Ракета MLRS", en: "MLRS rocket" },
 };
 const TARGET_EN: Record<string, string> = {
   wood_wall: "Wood wall / foundation", stone_wall: "Stone wall / foundation", sheet_wall: "Sheet metal wall", armored_wall: "Armored wall",
@@ -57,7 +67,7 @@ const RESOURCE: Record<string, { ru: string; en: string }> = {
   semi_body: { ru: "Корпус полуавтомата", en: "Semi body" }, rifle_body: { ru: "Корпус винтовки", en: "Rifle body" }, metal_pipe: { ru: "Труба", en: "Metal pipe" }, pipes: { ru: "Трубы", en: "Metal pipes" },
   sewing_kit: { ru: "Швейный набор", en: "Sewing kit" }, tarp: { ru: "Брезент", en: "Tarp" }, explosives: { ru: "Взрывчатка", en: "Explosives" }, beancan: { ru: "Бобовые гранаты", en: "Beancans" },
   stash: { ru: "Маленький тайник", en: "Small stash" }, lowgrade: { ru: "Топливо НК", en: "Low grade fuel" }, lowgradefuel: { ru: "Топливо НК", en: "Low grade fuel" },
-  propanetank: { ru: "Пропановый баллон", en: "Propane tank" },
+  propanetank: { ru: "Пропановый баллон", en: "Propane tank" }, honey: { ru: "Мёд", en: "Honey" },
 };
 const resName = (k: string, lang: Lang) => RESOURCE[k]?.[lang] ?? k;
 
@@ -183,13 +193,13 @@ export function RaidTool({ lang }: { lang: Lang }) {
 const REC_CATS = [["all", "Все", "All"], ["components", "Компоненты", "Components"], ["weapons", "Оружие", "Weapons"], ["armor", "Броня", "Armor"], ["utilities", "Прочее", "Other"]] as const;
 export function RecyclerTool({ lang }: { lang: Lang }) {
   const [queue, setQueue] = useState<Record<string, number>>({ metal_pipe: 10 });
-  const [eff, setEff] = useState<100 | 80 | 60 | 50>(100);
+  const [eff, setEff] = useState<100 | 80 | 66.6 | 53.3>(100);
   const [cat, setCat] = useState<(typeof REC_CATS)[number][0]>("all");
   const [query, setQuery] = useState("");
   const items = RECYCLER_ITEMS.filter((i) => (cat === "all" || i.category === cat) && i.name[lang].toLowerCase().includes(query.toLowerCase()));
   const totals = useMemo(() => {
     const a: Record<string, number> = {};
-    for (const it of RECYCLER_ITEMS) { const n = queue[it.id] || 0; if (!n) continue; for (const [k, v] of Object.entries(it.yields)) { const r = Math.floor(v * (eff / 100) * n); if (r > 0) a[k] = (a[k] || 0) + r; } }
+    for (const it of RECYCLER_ITEMS) { const n = queue[it.id] || 0; if (!n) continue; for (const [k, v] of Object.entries(it.yields)) { const r = Math.round(v * (eff / 100) * n); if (r > 0) a[k] = (a[k] || 0) + r; } }
     return Object.entries(a).sort((x, y) => y[1] - x[1]);
   }, [queue, eff]);
   const set = (id: string, v: number) => setQueue((q) => ({ ...q, [id]: v }));
@@ -208,10 +218,10 @@ export function RecyclerTool({ lang }: { lang: Lang }) {
       </div>
       <aside className="tl-side">
         <div className="tl-side-head"><span>{tr(lang, "Переработчик", "Recycler")}</span></div>
-        <Segments value={eff} onChange={setEff} options={[{ v: 100, label: tr(lang, "Монумент 100%", "Monument 100%") }, { v: 80, label: tr(lang, "Город 80%", "Safe zone 80%") }, { v: 60, label: "60%" }, { v: 50, label: "50%" }]} />
+        <Segments value={eff} onChange={setEff} options={[{ v: 100, label: tr(lang, "Красный 100%", "Red 100%") }, { v: 80, label: tr(lang, "Зелёный с питанием 80%", "Powered green 80%") }, { v: 66.6, label: tr(lang, "Зелёный 66,6%", "Green 66.6%") }, { v: 53.3, label: tr(lang, "Жёлтый 53,3%", "Yellow 53.3%") }]} />
         <h3>{tr(lang, "Вы получите", "You get")}</h3>
         {totals.length === 0 ? <p className="tl-empty">{tr(lang, "Добавьте предметы.", "Add items.")}</p> : <Totals lang={lang} rows={totals} />}
-        <p className="tl-hint">{tr(lang, "Значения округляются вниз.", "Values are rounded down.")}</p>
+        <p className="tl-hint">{tr(lang, "Расчёт ориентировочный по типу утилизатора; случайные бонусные выпадения отдельных предметов не учитываются.", "Estimated output by recycler type; random bonus yields for individual items are not included.")}</p>
       </aside>
     </div>
   </Shell>;
@@ -221,16 +231,19 @@ export function RecyclerTool({ lang }: { lang: Lang }) {
 type Res = Record<string, number>;
 const RECIPES: Record<string, { yields: number; ingredients: Res }> = {
   c4: { yields: 1, ingredients: { explosives: 20, cloth: 5, techTrash: 2 } },
-  rocket: { yields: 1, ingredients: { explosives: 10, gunpowder: 150, metal: 50, pipes: 2 } },
+  rocket: { yields: 1, ingredients: { explosives: 10, gunpowder: 150, pipes: 2 } },
   satchel: { yields: 1, ingredients: { beancan: 4, stash: 1, rope: 1 } },
   explosive_ammo: { yields: 2, ingredients: { gunpowder: 20, sulfur: 10, metal: 10 } },
   beancan: { yields: 1, ingredients: { gunpowder: 60, metal: 20 } },
   f1_grenade: { yields: 1, ingredients: { gunpowder: 30, metal: 25 } },
   landmine: { yields: 1, ingredients: { gunpowder: 30, metal: 50 } },
   molotov: { yields: 1, ingredients: { lowgrade: 50, cloth: 10 } },
-  hv_rocket: { yields: 3, ingredients: { gunpowder: 10, metal: 10 } },
+  hv_rocket: { yields: 1, ingredients: { gunpowder: 100, pipes: 1 } },
+  bandage: { yields: 1, ingredients: { cloth: 4 } },
+  medical_syringe: { yields: 1, ingredients: { cloth: 15, metal: 10, lowgrade: 10 } },
+  medical_honey_bandage: { yields: 1, ingredients: { cloth: 4, honey: 2 } },
 };
-const CRAFT_NAMES: Record<string, { ru: string; en: string }> = { ...WEAPON_NAME, f1_grenade: { ru: "F1 граната", en: "F1 grenade" }, landmine: { ru: "Самодельная мина", en: "Homemade landmine" }, molotov: { ru: "Коктейль Молотова", en: "Molotov cocktail" }, hv_rocket: { ru: "Скоростная ракета", en: "HV rocket" } };
+const CRAFT_NAMES: Record<string, { ru: string; en: string }> = { ...WEAPON_NAME, f1_grenade: { ru: "F1 граната", en: "F1 grenade" }, landmine: { ru: "Самодельная мина", en: "Homemade landmine" }, molotov: { ru: "Коктейль Молотова", en: "Molotov cocktail" }, hv_rocket: { ru: "Скоростная ракета", en: "HV rocket" }, bandage: { ru: "Бинт", en: "Bandage" }, medical_syringe: { ru: "Медицинский шприц", en: "Medical syringe" }, medical_honey_bandage: { ru: "Медицинский бинт с мёдом", en: "Medical honey bandage" } };
 export function CraftTool({ lang }: { lang: Lang }) {
   const [qty, setQty] = useState<Record<string, number>>({ c4: 1 });
   const set = (id: string, v: number) => setQty((q) => ({ ...q, [id]: v }));

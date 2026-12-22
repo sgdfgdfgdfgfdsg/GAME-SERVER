@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   IconArrowDown, IconArrowUp, IconBox, IconColumns,
   IconDeviceFloppy, IconEye, IconEyeOff, IconGripVertical, IconLayout, IconLayoutGrid,
@@ -121,7 +121,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
     setHistory(current => [...current.slice(0, historyIndex + 1), snapshot].slice(-50))
     setHistoryIndex(current => Math.min(current + 1, 49))
     lastEmitted.current = serialized
-  }, [sections])
+  }, [sections, historyIndex])
 
   function commit(next: BuilderSection[]) {
     const normalized = next.map((section, order) => ({ ...section, order }))
@@ -176,6 +176,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
     if (historyIndex <= 0) return
     const index = historyIndex - 1
     setHistoryIndex(index)
+    lastEmitted.current = JSON.stringify(history[index])
     onChange(clone(history[index]))
   }
 

@@ -89,3 +89,59 @@ html body { --gh-muted: #b4ab9f; }
   html body main .gh.gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta > .gh-btn { flex: 1 1 0 !important; width: auto !important; min-height: 48px; padding: 0 16px !important; justify-content: center !important; border-radius: var(--ui-radius-sm) !important; border: 1px solid rgb(255 255 255 / 30%) !important; background: rgb(11 10 9 / 55%) !important; backdrop-filter: blur(6px); color: #fff !important; margin: 0 !important; text-align: center !important; }
   html body main .gh.gh.gh.gh.gh.gh .gh-hero .gh-hero-inner .gh-cta > .gh-btn-primary { background: var(--gh-accent, #e34125) !important; border-color: var(--gh-accent, #e34125) !important; }
 }
+
+/* ======== Minimal redesign pass ======== */
+:root { --sec-gap: clamp(56px, 8vw, 96px); }
+
+/* 1. rhythm: one vertical spacing between sections */
+html body main .gh .gh-section { margin-block: 0 !important; padding-block: calc(var(--sec-gap) / 2) !important; }
+html body main .page-section { padding-block: clamp(40px, 6vw, 72px) var(--sec-gap); }
+html body main .page-section > * + * { margin-top: clamp(20px, 3vw, 32px); }
+
+/* 2. typography: three heading sizes, one text size */
+html body main .page-section :is(h2) { font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+html body main .page-section :is(h3) { font-size: 1.1rem; }
+html body main .page-section p, html body main .page-section li { line-height: 1.6; }
+
+/* 3. less orange: labels and text links go neutral, orange stays for actions and key numbers */
+html body main :is(.eyebrow, .giveaway-kicker, .pl-eyebrow, .lb-pod-name) { color: var(--gh-muted, #b4ab9f) !important; }
+html body main .page-section :is(.text-link, .store-back-link) { color: var(--gh-text, #f5f2ee) !important; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 30%); text-underline-offset: 4px; }
+html body main .page-section :is(.text-link, .store-back-link):hover { color: var(--gh-accent-hover, #f05a3e) !important; text-decoration-color: currentColor; }
+
+/* 4. surfaces: two levels only, no card inside a card */
+html body main :is(.server-card, .page-panel, .account-panel, .clan-panel) :is(.server-card, .page-panel) { background: transparent !important; border: 0 !important; border-top: 1px solid var(--gh-line, #2b2622) !important; border-radius: 0 !important; padding-inline: 0; box-shadow: none !important; }
+html body main .server-overview .server-overview-heading { display: none; }
+html body main .page-servers .server-overview { background: transparent !important; border: 0 !important; padding: 0; }
+html body main .page-servers .server-overview-details { border-top: 1px solid var(--gh-line, #2b2622); padding-top: 28px; }
+
+/* 5. wipes: vertical timeline */
+html body main .page-wipes .upcoming-wipes { display: grid !important; grid-template-columns: 1fr !important; gap: 0 !important; position: relative; padding-left: 26px; }
+html body main .page-wipes .upcoming-wipes::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--gh-line, #2b2622); }
+html body main .page-wipes .upcoming-wipes > li { position: relative; display: flex; align-items: baseline; gap: 18px; background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 14px 0 !important; animation: none; }
+html body main .page-wipes .upcoming-wipes > li::before { content: ""; position: absolute; left: -26px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: var(--gh-surface-2, #1b1815); border: 2px solid var(--gh-line, #2b2622); }
+html body main .page-wipes .upcoming-wipes > li:first-child::before { background: var(--gh-accent, #e34125); border-color: var(--gh-accent, #e34125); }
+html body main .page-wipes .upcoming-wipes > li:first-child { font-size: 1.15rem; }
+
+/* 6. rules: contents on the left, one readable column on the right */
+@media (min-width: 900px) {
+  html body main .page-rules { display: grid; grid-template-columns: 260px minmax(0, 820px); column-gap: 48px; align-items: start; }
+  html body main .page-rules > .page-heading { grid-column: 1 / -1; }
+  html body main .page-rules .rules-toc { grid-column: 1; position: sticky; top: 96px; margin-top: 0; }
+  html body main .page-rules .faq-section { grid-column: 2; display: grid !important; grid-template-columns: 1fr !important; gap: 10px; margin-top: 0; }
+  html body main .page-rules > :not(.page-heading, .rules-toc, .faq-section) { grid-column: 2; }
+}
+.rules-toc { display: grid; gap: 10px; font-size: .9rem; }
+.rules-toc strong { color: var(--gh-muted, #b4ab9f); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+.rules-toc ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; border-left: 1px solid var(--gh-line, #2b2622); }
+html body main .page-rules nav.rules-toc ol li a:not(.a):not(.b):not(.c):not(.d):not(.e):not(.f) { display: block; padding: 6px 14px; color: var(--gh-muted, #b4ab9f) !important; text-decoration: none !important; border-left: 2px solid transparent; margin-left: -1px; transition: color var(--ui-fast), border-color var(--ui-fast); }
+html body main .page-rules nav.rules-toc ol li a:not(.a):not(.b):not(.c):not(.d):not(.e):not(.f):hover { color: var(--gh-text, #f5f2ee) !important; border-left-color: var(--gh-accent, #e34125); }
+@media (max-width: 899px) { .rules-toc { display: none; } }
+
+/* 7. clans / profile: one plane with dividers instead of nested boxes */
+html body main :is(.clan-panel, .account-panel) { background: var(--gh-surface, #141210); border: 1px solid var(--gh-line, #2b2622); border-radius: var(--ui-radius); }
+html body main :is(.clan-panel, .account-panel) :is(section, fieldset, details) { background: transparent !important; border-radius: 0 !important; }
+
+/* 8. footer: quieter */
+html body .site-footer { margin-top: var(--sec-gap); }
+html body .site-footer a { color: var(--gh-muted, #b4ab9f); }
+html body .site-footer a:hover { color: var(--gh-text, #f5f2ee); }

@@ -1,3 +1,4 @@
+import RulesToc from "../components/RulesToc";
 import { BargeNewsCard, BargeNewsArticle } from "./BargeNews";
 import { lazy, Suspense, type ReactNode } from "react";
 import { Cookies, Privacy, Terms } from "../components/Legal";
@@ -87,6 +88,7 @@ export function WipesPageEn() {
 export function RulesPageEn() {
  return <section className="content-section page-section page-rules">
   {title("Server rules","Rules for Rusty.Lub EU Medium. By playing on the server, you agree to follow these requirements.")}
+  <RulesToc title="Contents" />
   <div className="faq-section">
    <details open><summary>1. No intentional bug abuse</summary>
     <p>Intentionally exploiting bugs in the game, server or its systems to gain an advantage, bypass restrictions or harm other players is prohibited.</p>

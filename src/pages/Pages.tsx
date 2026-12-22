@@ -1,3 +1,4 @@
+import RulesToc from "../components/RulesToc";
 import { BargeNewsCard, BargeNewsArticle } from "./BargeNews";
 import { lazy, Suspense, type ReactNode } from "react";
 import { Cookies, Privacy, Terms } from "../components/Legal";
@@ -143,6 +144,7 @@ export function WipesPage() {
 export function RulesPage() {
  return <section className="content-section page-section page-rules">
   <PageTitle title={"Правила сервера"} subtitle="Правила Rusty.Lub EU Medium. Играя на сервере, вы соглашаетесь соблюдать эти требования." />
+  <RulesToc title="Содержание" />
   <div className="faq-section">
    <details open><summary>1. Запрещено намеренное использование багов</summary>
     <p>Запрещено намеренно использовать ошибки игры, сервера или его систем для получения преимущества, обхода ограничений или причинения вреда другим игрокам.</p>

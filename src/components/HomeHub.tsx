@@ -110,9 +110,6 @@ export default function HomeHub({ lang }: { lang: Lang }) {
   const steps = en
     ? [["Pick the server", "Open the server list and choose Rusty.Lub EU Medium."], ["Press Connect", "Steam launches Rust and joins the server for you."], ["Link your accounts", "Sign in with Steam and link Discord to get rewards and stats."]]
     : [["Выбери сервер", "Открой список серверов и выбери Rusty.Lub EU Medium."], ["Нажми «Играть»", "Steam запустит Rust и сам подключит тебя к серверу."], ["Привяжи аккаунты", "Войди через Steam и привяжи Discord, чтобы видеть статистику и награды."]];
-  const features = en
-    ? [["/servers", "Servers", "Live status, map and connection details."], ["/leaderboards", "Statistics", "Player rankings for this wipe and all time."], ["/clans", "Clans", "Create a clan, invite players, manage roles."], ["/giveaways", "Giveaways", "Prize draws for the community."], ["/wipes", "Wipe schedule", "Every upcoming global and map wipe."], ["/support", "Support", "Answers and a direct line to the team."]]
-    : [["/servers", "Серверы", "Онлайн, карта и данные для подключения."], ["/leaderboards", "Статистика", "Рейтинги игроков за вайп и за всё время."], ["/clans", "Кланы", "Создавай клан, приглашай игроков, раздавай роли."], ["/giveaways", "Розыгрыши", "Призы для сообщества."], ["/wipes", "Расписание вайпов", "Все ближайшие Global и map-вайпы."], ["/support", "Поддержка", "Ответы на вопросы и связь с командой."]];
   const faq = en
     ? [["How do I join?", "Press Play on the server card or paste the connect command into the F1 console in Rust."], ["When are the wipes?", "Global wipe on the first Thursday of the month, map wipe two weeks later. 22:00 Moscow time in winter, 21:00 in summer."], ["Are clans allowed?", "Yes. Alliances are allowed and one team holds up to 12 players."]]
     : [["Как подключиться?", "Нажми «Играть» на карточке сервера или вставь команду подключения в консоль F1 в Rust."], ["Когда вайпы?", "Global wipe — в первый четверг месяца, вайп карты — через две недели. Зимой в 22:00 МСК, летом в 21:00."], ["Можно играть кланом?", "Да. Альянсы разрешены, в одной команде — до 12 игроков."]];
@@ -199,13 +196,6 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       </ul>
     </section>
 
-    <section className="gh-stats" aria-label={en ? "Server statistics" : "Статистика сервера"}>
-      <div><b>{live?.online ? live.players : "—"}</b><span>{en ? "players online" : "игроков онлайн"}</span></div>
-      <div><b>{SITE_CONFIG.servers.length}</b><span>{en ? "server up" : "сервер в сети"}</span></div>
-      <div><b>{server.maxPlayers}</b><span>{en ? "slots" : "слотов"}</span></div>
-      <div><b>2</b><span>{en ? "wipes a month" : "вайпа в месяц"}</span></div>
-    </section>
-
     <section className="gh-section" id="servers">
       <div className="gh-head"><h2>{en ? "Servers" : "Серверы"}</h2><a href={prefix + "/servers"}>{en ? "All details →" : "Подробнее →"}</a></div>
       <ServerCard server={server} lang={lang} />
@@ -214,11 +204,6 @@ export default function HomeHub({ lang }: { lang: Lang }) {
     <section className="gh-section">
       <div className="gh-head"><h2>{en ? "New here?" : "Впервые у нас?"}</h2></div>
       <ol className="gh-steps">{steps.map(([head, text], index) => <li key={head}><span>{index + 1}</span><h3>{head}</h3><p>{text}</p></li>)}</ol>
-    </section>
-
-    <section className="gh-section">
-      <div className="gh-head"><h2>{en ? "Beyond the server" : "Не только сервер"}</h2></div>
-      <div className="gh-grid">{features.map(([url, head, text]) => <a key={url} href={prefix + url}><h3>{head}</h3><p>{text}</p><span aria-hidden="true">→</span></a>)}</div>
     </section>
 
     <section className="gh-section gh-faq">

@@ -100,6 +100,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const publicConfig = usePublicSiteConfig();
   const isEnglish = path === "/en" || path.startsWith("/en/");
   const routePath = isEnglish ? path.slice(3) || "/" : path;
+  const isStatsOwner = auth?.currentUser?.uid === "steam_76561199180387602";
   const playerStatsKey = /^\/leaderboards\/player\/([a-f0-9]{12})$/.exec(routePath)?.[1] || "";
   const publicProfileId = /^\/(?:profile|account)\/(RL-\d{6,})$/.exec(routePath)?.[1] || "";
   const cmsPageSlug = routePath === "/" ? "/" : routePath.replace(/^\/+/, "");
@@ -316,7 +317,9 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const dynamicServerPage = configuredServer
     ? isEnglish ? <ServerDetailsPageEn slug={configuredServer.slug} /> : <ServerDetailsPage slug={configuredServer.slug} />
     : null;
-  const activePage = currentPages[routePath] ?? (playerStatsKey ? <PlayerPage playerKey={playerStatsKey} lang={isEnglish ? "en" : "ru"} /> : null) ?? (publicProfileId ? <PublicPlayerProfile publicId={publicProfileId} language={isEnglish ? "en" : "ru"} /> : null) ?? dynamicServerPage;
+  const activePage = (routePath === "/leaderboards" || Boolean(playerStatsKey)) && !isStatsOwner
+    ? <section className="content-section page-section"><div className="server-card"><h1>{isEnglish ? "Statistics temporarily hidden" : "Статистика временно скрыта"}</h1><p>{isEnglish ? "Technical work is in progress. The completion date is currently unknown." : "Идут технические работы. Срок завершения пока неизвестен."}</p></div></section>
+    : currentPages[routePath] ?? (playerStatsKey ? <PlayerPage playerKey={playerStatsKey} lang={isEnglish ? "en" : "ru"} /> : null) ?? (publicProfileId ? <PublicPlayerProfile publicId={publicProfileId} language={isEnglish ? "en" : "ru"} /> : null) ?? dynamicServerPage;
 
   const navLink = ([url, label]: NavItem) => <a key={url} href={localize(url)} aria-current={routePath === url || (url === "/store" && routePath.startsWith("/store/")) ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</a>;
 

@@ -74,8 +74,6 @@ function CanvasBlock({ section, selected, device, onSelect }: {
     paddingBottom: design.paddingBottom ? design.paddingBottom + 'px' : undefined,
     maxWidth: design.maxWidth ? design.maxWidth + 'px' : undefined,
     textAlign: design.textAlign || 'left', margin: '0 auto 18px',
-    width: design.widthPercent && design.widthPercent < 100 ? design.widthPercent + '%' : undefined,
-    float: design.float === 'left' || design.float === 'right' ? design.float : undefined,
     minHeight: design.minHeight ? design.minHeight + 'px' : undefined,
     outline: selected ? '2px solid var(--tblr-primary)' : '1px solid var(--tblr-border-color)',
     outlineOffset: selected ? 2 : 0, cursor: 'pointer', opacity: section.visible ? 1 : .42,

@@ -68,6 +68,7 @@ describe('Page builder remaining workflows', () => {
     })
     render(<PagesPage />)
     expect(await screen.findByText('Rules')).toBeInTheDocument()
+    expect(await screen.findByText('Визуальный редактор')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Текстовый информационный блок/ }))
     expect(screen.getByRole('article', { name: 'Выбрать блок Новый текстовый блок' })).toBeInTheDocument()

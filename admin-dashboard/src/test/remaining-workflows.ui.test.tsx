@@ -79,7 +79,7 @@ describe('Page builder remaining workflows', () => {
     expect(screen.getByRole('article', { name: 'Выбрать блок New section' })).toBeInTheDocument()
 
     await user.click(within(inspector).getByRole('button', { name: /Вверх/ }))
-    expect(screen.getByText('New section')).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Выбрать блок New section' })).toBeInTheDocument()
     const newLayer = screen.getByRole('button', { name: /New section/ })
     await user.click(within(newLayer.parentElement as HTMLElement).getByRole('button', { name: 'Скрыть' }))
     expect(screen.queryByRole('article', { name: 'Выбрать блок New section' })).not.toBeInTheDocument()

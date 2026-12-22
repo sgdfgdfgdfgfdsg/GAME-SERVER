@@ -30,6 +30,8 @@ type Props = {
   onPickImage: (sectionId: string, itemIndex?: number) => void
   onSave: () => void
   onPublish: () => void
+  onUnpublish: () => void
+  dirty: boolean
   saving: boolean
   published: boolean
 }
@@ -94,13 +96,14 @@ function CanvasBlock({ section, selected, device, onSelect }: {
   </article>
 }
 
-export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, onSave, onPublish, saving, published }: Props) {
+export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, onSave, onPublish, onUnpublish, dirty, saving, published }: Props) {
   const ordered = useMemo(() => [...sections].sort((a, b) => a.order - b.order), [sections])
   const [selectedId, setSelectedId] = useState(ordered[0]?.id || '')
   const [device, setDevice] = useState<Device>('desktop')
   const [history, setHistory] = useState<BuilderSection[][]>([clone(ordered)])
   const [historyIndex, setHistoryIndex] = useState(0)
   const [dragId, setDragId] = useState('')
+  const lastEmitted = useRef('')
   const selected = ordered.find(section => section.id === selectedId) || null
 
   useEffect(() => {
@@ -108,13 +111,24 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
     setSelectedId(next[0]?.id || '')
     setHistory([next])
     setHistoryIndex(0)
+    lastEmitted.current = JSON.stringify(next)
   }, [pageKey])
+
+  useEffect(() => {
+    const serialized = JSON.stringify(sections)
+    if (serialized === lastEmitted.current) return
+    const snapshot = clone(sections)
+    setHistory(current => [...current.slice(0, historyIndex + 1), snapshot].slice(-50))
+    setHistoryIndex(current => Math.min(current + 1, 49))
+    lastEmitted.current = serialized
+  }, [sections])
 
   function commit(next: BuilderSection[]) {
     const normalized = next.map((section, order) => ({ ...section, order }))
     const snapshot = clone(normalized)
     setHistory(current => [...current.slice(0, historyIndex + 1), snapshot].slice(-50))
     setHistoryIndex(current => Math.min(current + 1, 49))
+    lastEmitted.current = JSON.stringify(normalized)
     onChange(normalized)
   }
 
@@ -174,7 +188,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
 
   return <section className="rl-visual-builder">
     <header className="rl-builder-toolbar">
-      <div><strong>Визуальный редактор</strong><small>{ordered.length} блоков · изменения сохраняются после нажатия «Сохранить»</small></div>
+      <div><strong>Визуальный редактор</strong><small>{ordered.length} блоков · {dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}</small></div>
       <div className="rl-builder-toolbar-actions">
         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={undo} disabled={historyIndex <= 0} title="Отменить"><IconUndo size={16} /> Отменить</button>
         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={redo} disabled={historyIndex >= history.length - 1} title="Повторить"><IconRedo size={16} /> Повторить</button>
@@ -182,7 +196,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
           {(['desktop', 'tablet', 'mobile'] as Device[]).map(value => <button type="button" key={value} className={'btn ' + (device === value ? 'btn-primary' : 'btn-outline-secondary')} onClick={() => setDevice(value)}>{value === 'desktop' ? 'ПК' : value === 'tablet' ? 'Планшет' : 'Телефон'}</button>)}
         </div>
         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onSave} disabled={saving}><IconDeviceFloppy size={16} /> Сохранить</button>
-        <button type="button" className="btn btn-sm btn-primary" onClick={onPublish} disabled={saving || published}>{published ? 'Опубликовано' : 'Опубликовать'}</button>
+        <button type="button" className={'btn btn-sm ' + (published ? 'btn-outline-warning' : 'btn-primary')} onClick={published ? onUnpublish : onPublish} disabled={saving}>{published ? 'Снять с публикации' : 'Опубликовать'}</button>
       </div>
     </header>
 

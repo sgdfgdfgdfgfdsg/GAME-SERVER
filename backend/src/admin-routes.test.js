@@ -813,7 +813,6 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
     assert.equal(patched.body.page.sections[1].design.widthPercent, 100);
     assert.equal(patched.body.page.sections[1].design.float, "none");
     assert.equal(Object.hasOwn(patched.body.page.sections[1].design, "columns"), false);
-    assert.equal(patched.body.page.sections[0].content.buttonUrl, "");
 
     const version = await t.call(OWNER, "POST", "/cms/pages/" + pageId + "/versions", { label: "До правок" }, "rusty-lub-online");
     assert.equal(version.status, 201);

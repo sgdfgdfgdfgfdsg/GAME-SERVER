@@ -121,6 +121,13 @@ describe('Page builder remaining workflows', () => {
     await user.click(screen.getByRole('article', { name: 'Выбрать блок Safe HTML' }))
     await user.click(within(document.querySelector('.rl-builder-inspector') as HTMLElement).getByRole('button', { name: 'Удалить блок' }))
     expect(screen.queryByRole('article', { name: 'Выбрать блок Safe HTML' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /Карточки услуг, серверов и преимуществ/ }))
+    const cardsInspector = document.querySelector('.rl-builder-inspector') as HTMLElement
+    await user.click(within(cardsInspector).getByRole('button', { name: 'Добавить' }))
+    await user.selectOptions(within(cardsInspector).getAllByRole('combobox')[1], '2')
+    const cardsArticle = screen.getByRole('article', { name: 'Выбрать блок Новые карточки' })
+    expect(cardsArticle.querySelector('.rl-builder-cards')).toHaveStyle({ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' })
   })
 })
 

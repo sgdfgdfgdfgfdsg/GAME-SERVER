@@ -46,7 +46,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('Page builder remaining workflows', () => {
-  it('adds, edits, reorders, hides and removes sections; previews sandbox HTML and rolls back a version', async () => {
+  it('adds and edits visual blocks, reorders and hides them, previews sandbox HTML and rolls back a version', async () => {
     const user = userEvent.setup()
     let current = structuredClone(page)
     api.mockImplementation(async (path: string, init?: { method?: string; body?: unknown }) => {
@@ -69,33 +69,26 @@ describe('Page builder remaining workflows', () => {
     render(<PagesPage />)
     expect(await screen.findByText('Rules')).toBeInTheDocument()
 
-    await user.click(await screen.findByRole('button', { name: 'Добавить секцию' }))
-    const addDialog = screen.getByRole('dialog', { name: 'Новая секция' })
-    await user.clear(within(addDialog).getAllByRole('textbox')[0])
-    await user.type(within(addDialog).getAllByRole('textbox')[0], 'New section')
-    await user.click(within(addDialog).getByRole('button', { name: 'Применить секцию' }))
-    expect(await screen.findByText('New section')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Текстовый информационный блок/ }))
+    const inspector = document.querySelector('.rl-builder-inspector') as HTMLElement
+    const fields = within(inspector).getAllByRole('textbox')
+    await user.clear(fields[0])
+    await user.type(fields[0], 'New section')
+    await user.clear(fields[1])
+    await user.type(fields[1], 'Created in the visual editor')
+    expect(screen.getByRole('article', { name: 'Выбрать блок New section' })).toBeInTheDocument()
 
-    const intro = screen.getByText('Intro').closest<HTMLElement>('.card-sm')!
-    await user.click(within(intro).getByRole('button', { name: 'Изменить' }))
-    const editDialog = screen.getByRole('dialog', { name: 'Редактировать секцию' })
-    await user.clear(within(editDialog).getAllByRole('textbox')[0])
-    await user.type(within(editDialog).getAllByRole('textbox')[0], 'Intro edited')
-    await user.click(within(editDialog).getByRole('button', { name: 'Применить секцию' }))
-    expect(await screen.findByText('Intro edited')).toBeInTheDocument()
+    await user.click(within(inspector).getByRole('button', { name: /Вверх/ }))
+    expect(screen.getByText('New section')).toBeInTheDocument()
+    const newLayer = screen.getByRole('button', { name: /New section/ })
+    await user.click(within(newLayer.parentElement as HTMLElement).getByRole('button', { name: 'Скрыть' }))
+    expect(screen.queryByRole('article', { name: 'Выбрать блок New section' })).not.toBeInTheDocument()
 
-    const visibility = screen.getAllByRole('checkbox', { name: 'Видимость секции' })[0]
-    await user.click(visibility)
-    expect(visibility).not.toBeChecked()
-    const editedRow = screen.getByText('Intro edited').closest<HTMLElement>('.card-sm')!
-    await user.click(within(editedRow).getByRole('button', { name: 'Вниз' }))
-    expect(screen.getAllByText(/Intro edited|Safe HTML|New section/)[0]).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Предпросмотр' }))
-    const preview = screen.getByRole('dialog', { name: 'Предпросмотр: Rules' })
-    expect(within(preview).getByTitle('Safe HTML')).toHaveAttribute('sandbox', '')
-    await user.click(within(preview).getByRole('button', { name: 'Закрыть' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('article', { name: 'Выбрать блок Safe HTML' }))
+    const sandbox = screen.getByTitle('Safe HTML')
+    expect(sandbox).toHaveAttribute('sandbox', '')
+    await user.click(screen.getByRole('button', { name: 'Сохранить', exact: true }))
+    await waitFor(() => expect(api).toHaveBeenCalledWith('/cms/pages/page-1', expect.objectContaining({ method: 'PATCH' })))
 
     await user.click(screen.getByRole('button', { name: 'Открыть историю' }))
     const history = screen.getByRole('dialog', { name: 'История версий' })
@@ -103,10 +96,9 @@ describe('Page builder remaining workflows', () => {
     await waitFor(() => expect(api).toHaveBeenCalledWith('/cms/pages/page-1/rollback/v1', { method: 'POST', body: {} }))
     expect(await screen.findAllByText('Restored Rules')).toHaveLength(2)
 
-    window.confirm = vi.fn(() => true)
-    const safeRow = screen.getByText('Safe HTML').closest<HTMLElement>('.card-sm')!
-    await user.click(within(safeRow).getAllByRole('button')[within(safeRow).getAllByRole('button').length - 1])
-    expect(screen.queryByText('Safe HTML')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('article', { name: 'Выбрать блок Safe HTML' }))
+    await user.click(within(document.querySelector('.rl-builder-inspector') as HTMLElement).getByRole('button', { name: 'Удалить блок' }))
+    expect(screen.queryByRole('article', { name: 'Выбрать блок Safe HTML' })).not.toBeInTheDocument()
   })
 })
 

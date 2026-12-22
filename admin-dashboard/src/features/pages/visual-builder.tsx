@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  IconArrowDown, IconArrowUp, IconBox, IconColumns,
+  IconArrowDown, IconArrowUp, IconBox, IconColumns, IconHistory,
   IconDeviceFloppy, IconEye, IconEyeOff, IconGripVertical, IconLayout, IconLayoutGrid,
-  IconPhoto, IconPlus, IconRedo, IconTrash, IconTypography, IconUndo, IconWorld,
+  IconPhoto, IconPlus, IconRefresh, IconTrash, IconTypography, IconWorld,
 } from '@tabler/icons-react'
 
 export type BuilderItem = { title?: string; text?: string; image?: string; value?: string }
@@ -192,8 +192,8 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
     <header className="rl-builder-toolbar">
       <div><strong>Визуальный редактор</strong><small>{ordered.length} блоков · {dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}</small></div>
       <div className="rl-builder-toolbar-actions">
-        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={undo} disabled={historyIndex <= 0} title="Отменить"><IconUndo size={16} /> Отменить</button>
-        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={redo} disabled={historyIndex >= history.length - 1} title="Повторить"><IconRedo size={16} /> Повторить</button>
+        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={undo} disabled={historyIndex <= 0} title="Отменить"><IconHistory size={16} /> Отменить</button>
+        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={redo} disabled={historyIndex >= history.length - 1} title="Повторить"><IconRefresh size={16} /> Повторить</button>
         <div className="btn-group btn-group-sm">
           {(['desktop', 'tablet', 'mobile'] as Device[]).map(value => <button type="button" key={value} className={'btn ' + (device === value ? 'btn-primary' : 'btn-outline-secondary')} onClick={() => setDevice(value)}>{value === 'desktop' ? 'ПК' : value === 'tablet' ? 'Планшет' : 'Телефон'}</button>)}
         </div>

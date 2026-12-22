@@ -546,7 +546,7 @@ html body main .lb-none { color: var(--gh-muted); padding: 8px 10px; grid-templa
 .lb-modal-card h3 { margin: 6px 0 0; font: 800 1.1rem "Sofia Sans Condensed", sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #a59d93; }
 .lb-modal-eyebrow { font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #f05a3e; }
 .lb-modal-close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #2b2622; background: rgb(255 255 255 / 6%); color: #fff; font-size: 1.4rem; cursor: pointer; }
-.lb-modal-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.lb-modal-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
 .lb-modal-kpis div { padding: 14px; border-radius: 14px; background: rgb(255 255 255 / 5%); border: 1px solid #2b2622; display: grid; gap: 2px; }
 .lb-modal-kpis b { font: 800 1.6rem "Sofia Sans Condensed", sans-serif; color: #fff; }
 .lb-modal-kpis span { color: #a59d93; font-size: .78rem; }

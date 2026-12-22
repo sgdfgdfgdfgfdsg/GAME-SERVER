@@ -22,12 +22,12 @@ const API_BASE = (import.meta.env.VITE_API_BASE_URL?.trim() || "https://rustylub
 const labels = {
   ru: {
     title: "Игровая статистика", current: "Текущий вайп", alltime: "За всё время", kills: "Убийства", deaths: "Смерти", kd: "K/D",
-    playtime: "Время в игре", resources: "Ресурсы", pvp: "PvP убийства", player: "Игрок", anonymous: "Игрок без имени",
+    playtime: "Онлайн", resources: "Ресурсы", pvp: "PvP убийства", player: "Игрок", anonymous: "Игрок без имени",
     loading: "Загружаем статистику…", empty: "Пока нет данных. Игроки появятся здесь, как только сыграют на сервере.",
     error: "Статистика пока недоступна. Загляни позже.", wipeHistory: "Архив вайпов", currentPeriod: "Текущий период", rank: "Место",
     hours: "ч", days: "д", updated: "Обновляется раз в минуту. Скрыть себя из рейтинга можно в личном кабинете.",
     groups: { combat: "PvP", raid: "Рейды", pve: "Охота", farm: "Фарм и ферма", build: "Строительство", general: "Общее" },
-    plants: "Собрано урожая", fish: "Поймано рыбы", hall: "Лидеры вайпов", hallSub: "Тройка лучших по убийствам за каждый вайп", deathsNote: "Смерти считаются без самоубийств.", allStats: "Вся статистика", pvpKills: "PvP убийства",
+    plants: "Собрано урожая", onlineWipe: "Онлайн за вайп", onlineTotal: "Онлайн на проекте", fish: "Поймано рыбы", hall: "Лидеры вайпов", hallSub: "Тройка лучших по убийствам за каждый вайп", deathsNote: "Смерти считаются без самоубийств.", allStats: "Вся статистика", pvpKills: "PvP убийства",
     headshots: "Хедшоты", headshotRate: "% хедшотов", accuracy: "Точность", longestKill: "Дальний выстрел", raidBlocks: "Разрушено стен", raidDoors: "Разрушено дверей",
     explosives: "Взрывчатка", npc: "Убийства NPC", animals: "Охота на животных", bradley: "Bradley APC", heli: "Вертолёт", blocks: "Построено блоков", upgrades: "Улучшения",
     wood: "Дерево", stones: "Камень", ores: "Руда", m: "м", players: "Все игроки", search: "Поиск по нику", card: "Карточка игрока", close: "Закрыть", of: "из",
@@ -35,12 +35,12 @@ const labels = {
   },
   en: {
     title: "Player statistics", current: "Current wipe", alltime: "All time", kills: "Kills", deaths: "Deaths", kd: "K/D",
-    playtime: "Playtime", resources: "Resources", pvp: "PvP kills", player: "Player", anonymous: "Anonymous player",
+    playtime: "Online time", resources: "Resources", pvp: "PvP kills", player: "Player", anonymous: "Anonymous player",
     loading: "Loading statistics…", empty: "No data yet. Players appear here as soon as they play on the server.",
     error: "Statistics are not available yet. Check back later.", wipeHistory: "Wipe archive", currentPeriod: "Current period", rank: "Rank",
     hours: "h", days: "d", updated: "Refreshed every minute. You can hide yourself from the leaderboard in your account.",
     groups: { combat: "PvP", raid: "Raiding", pve: "Hunting", farm: "Farming", build: "Building", general: "Overall" },
-    plants: "Crops harvested", fish: "Fish caught", hall: "Wipe leaders", hallSub: "Top three by kills for every wipe", deathsNote: "Deaths do not include suicides.", allStats: "All stats", pvpKills: "PvP kills",
+    plants: "Crops harvested", onlineWipe: "Online this wipe", onlineTotal: "Online on the project", fish: "Fish caught", hall: "Wipe leaders", hallSub: "Top three by kills for every wipe", deathsNote: "Deaths do not include suicides.", allStats: "All stats", pvpKills: "PvP kills",
     headshots: "Headshots", headshotRate: "Headshot %", accuracy: "Accuracy", longestKill: "Longest shot", raidBlocks: "Walls destroyed", raidDoors: "Doors destroyed",
     explosives: "Explosives", npc: "NPC kills", animals: "Animals hunted", bradley: "Bradley APC", heli: "Helicopter", blocks: "Blocks built", upgrades: "Upgrades",
     wood: "Wood", stones: "Stone", ores: "Ore", m: "m", players: "All players", search: "Search by name", card: "Player card", close: "Close", of: "of",
@@ -56,11 +56,11 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 function formatPlaytime(seconds: number, lang: Lang) {
-  const hours = Math.floor(Math.max(0, seconds) / 3600);
-  const days = Math.floor(hours / 24);
-  const rest = hours % 24;
   const t = labels[lang];
-  return days > 0 ? days + t.days + " " + rest + t.hours : hours + t.hours;
+  const total = Math.max(0, seconds);
+  if (total < 3600) return Math.floor(total / 60) + (lang === "ru" ? " мин" : " min");
+  const hours = total / 3600;
+  return (hours < 10 ? hours.toFixed(1) : Math.floor(hours).toLocaleString(lang === "ru" ? "ru-RU" : "en-GB")) + " " + t.hours;
 }
 
 const sum = (...values: Num[]) => values.some((v) => v != null) ? values.reduce<number>((a, v) => a + (v ?? 0), 0) : null;
@@ -78,6 +78,7 @@ export default function PlayerLeaderboard({ lang }: Props) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [failInfo, setFailInfo] = useState("");
+  const [playByScope, setPlayByScope] = useState<{ current: Record<string, number>; alltime: Record<string, number> }>({ current: {}, alltime: {} });
   const [hall, setHall] = useState<{ wipe: Wipe; top: Player[] }[]>([]);
   const [openKey, setOpenKey] = useState<string | null>(null);
 
@@ -114,6 +115,28 @@ export default function PlayerLeaderboard({ lang }: Props) {
     const timer = window.setInterval(() => void load(), 60_000);
     return () => { active = false; window.clearInterval(timer); };
   }, [scope, wipeId]);
+
+  useEffect(() => {
+    let active = true;
+    const loadPlay = async () => {
+      try {
+        const headers = await authHeaders();
+        const get = async (sc: Scope) => {
+          const r = await fetch(API_BASE + "/public/player-stats?scope=" + sc + "&sort=playtimeSeconds&limit=500", { headers, cache: "no-store" });
+          if (!r.ok) return {};
+          const d = await r.json() as StatsResponse;
+          const map: Record<string, number> = {};
+          for (const p of d.players || []) if (p.key && p.playtimeSeconds != null) map[p.key] = p.playtimeSeconds;
+          return map;
+        };
+        const [current, alltime] = await Promise.all([get("current"), get("alltime")]);
+        if (active) setPlayByScope({ current, alltime });
+      } catch { /* optional */ }
+    };
+    void loadPlay();
+    const timer = window.setInterval(() => void loadPlay(), 60_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
 
   useEffect(() => {
     if (wipes.length === 0) { setHall([]); return undefined; }
@@ -260,7 +283,8 @@ export default function PlayerLeaderboard({ lang }: Props) {
           <div><b>{fmt(opened.kills)}</b><span>{t.kills}</span></div>
           <div><b>{fmt(opened.deaths)}</b><span>{t.deaths}</span></div>
           <div><b>{opened.kd == null ? "—" : opened.kd.toFixed(2)}</b><span>{t.kd}</span></div>
-          <div><b>{metrics.playtime.show(opened)}</b><span>{t.playtime}</span></div>
+          <div><b>{opened.key && playByScope.current[opened.key] != null ? formatPlaytime(playByScope.current[opened.key], lang) : "—"}</b><span>{t.onlineWipe}</span></div>
+          <div><b>{opened.key && playByScope.alltime[opened.key] != null ? formatPlaytime(playByScope.alltime[opened.key], lang) : "—"}</b><span>{t.onlineTotal}</span></div>
         </div>
         <h3>{t.allStats}</h3>
         <div className="lb-modal-all">{(Object.keys(groupMetrics) as Group[]).filter((g) => g !== "general").map((g) => <div key={g}><h4>{t.groups[g]}</h4>

@@ -521,7 +521,6 @@ test("promo codes: create, duplicate, toggle, delete rules", async () => {
   try {
     const created = await t.call(ADMIN, "POST", "/cms/promos", { code: "winter", type: "fixed_price", value: 10, maxUses: 5, note: "test" });
     assert.equal(created.status, 201);
-    assert.equal((await t.call(OWNER, "PATCH", "/cms/pages/" + created.body.page.id, { slug: "/" }, "rusty-lub-online")).status, 403);
     assert.equal(created.body.promo.code, "WINTER");
     assert.equal(created.body.promo.value, 10);
     assert.equal((await t.call(ADMIN, "POST", "/cms/promos", { code: "WINTER", type: "percent", value: 5, maxUses: 1 })).status, 409);
@@ -794,6 +793,7 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
       sections: [{ id: "intro", type: "hero", title: "О сервере", visible: true, content: { text: "Vanilla Rust" } }],
     }, "rusty-lub-online");
     assert.equal(created.status, 201);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/pages/" + created.body.page.id, { slug: "/" }, "rusty-lub-online")).status, 403);
     const pageId = created.body.page.id;
     assert.equal(created.body.page.sections[0].type, "hero");
 

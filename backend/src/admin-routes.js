@@ -1981,6 +1981,7 @@ export function registerAdminRoutes({
     const pageStatus = req.body?.status === "published" ? "published" : req.body?.status === "draft" || req.body?.status === undefined ? "draft" : null;
     const sections = req.body?.sections === undefined ? [] : pageSections(req.body.sections);
     if (!slug || !title || !pageStatus || !sections) return res.status(400).json({ error: "invalid_page" });
+    if (slug === "/") return res.status(403).json({ error: "home_page_locked" });
     const duplicate = await pageCollection(siteId, context.isSupabase).where("slug", "==", slug).limit(1).get();
     if (!duplicate.empty) return res.status(409).json({ error: "page_slug_exists" });
     const orderSnapshot = await pageCollection(siteId, context.isSupabase).orderBy("order", "desc").limit(1).get();
@@ -2021,6 +2022,7 @@ export function registerAdminRoutes({
     if (body.slug !== undefined) {
       const slug = pageSlug(body.slug);
       if (!slug) return res.status(400).json({ error: "invalid_slug" });
+      if (slug === "/") return res.status(403).json({ error: "home_page_locked" });
       const duplicate = await pageCollection(siteId, context.isSupabase).where("slug", "==", slug).limit(1).get();
       if (duplicate.docs.some((doc) => doc.id !== page.snapshot.id)) return res.status(409).json({ error: "page_slug_exists" });
       update.slug = slug;

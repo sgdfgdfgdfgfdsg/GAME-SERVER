@@ -798,13 +798,19 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
     const patched = await t.call(OWNER, "PATCH", "/cms/pages/" + pageId, {
       title: "О проекте Rusty.Lub", status: "published",
       sections: [
-        { id: "intro", type: "hero", title: "Hero", visible: true, content: { text: "Updated" } },
-        { id: "copy", type: "text", title: "Описание", visible: false, content: { text: "Скрытый текст" } },
+        { id: "intro", type: "hero", title: "Hero", visible: true, design: { background: "#101010", widthPercent: 50, float: "left", minHeight: 320, columns: 2 }, content: { text: "Updated" } },
+        { id: "copy", type: "text", title: "Описание", visible: false, design: { widthPercent: 500, float: "invalid" }, content: { text: "Скрытый текст" } },
       ],
     }, "rusty-lub-online");
     assert.equal(patched.status, 200);
     assert.equal(patched.body.page.status, "published");
     assert.deepEqual(patched.body.page.sections.map((section) => section.order), [0, 1]);
+    assert.equal(patched.body.page.sections[0].design.widthPercent, 50);
+    assert.equal(patched.body.page.sections[0].design.float, "left");
+    assert.equal(patched.body.page.sections[0].design.minHeight, 320);
+    assert.equal(patched.body.page.sections[0].design.columns, 2);
+    assert.equal(patched.body.page.sections[1].design.widthPercent, 100);
+    assert.equal(patched.body.page.sections[1].design.float, "none");
 
     const version = await t.call(OWNER, "POST", "/cms/pages/" + pageId + "/versions", { label: "До правок" }, "rusty-lub-online");
     assert.equal(version.status, 201);

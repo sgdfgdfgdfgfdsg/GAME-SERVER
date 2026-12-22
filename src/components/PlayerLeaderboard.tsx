@@ -9,13 +9,13 @@ type Player = {
   headshots?: Num; headshotRate?: Num; accuracy?: Num; longestKill?: Num; bulletsFired?: Num; suicides?: Num;
   npcKills?: Num; animalKills?: Num; heliKills?: Num; bradleyKills?: Num;
   rocketsLaunched?: Num; hvRocketsLaunched?: Num; c4Thrown?: Num; satchelsThrown?: Num; raidBlocksDestroyed?: Num; raidDoorsDestroyed?: Num;
-  blocksPlaced?: Num; upgrades?: Num; wood?: Num; stones?: Num; metalOre?: Num; sulfurOre?: Num; hqmOre?: Num;
+  blocksPlaced?: Num; upgrades?: Num; wood?: Num; stones?: Num; metalOre?: Num; sulfurOre?: Num; hqmOre?: Num; plantsHarvested?: Num; fishCaught?: Num;
 };
 type Wipe = { wipeId: string; kind: string; label: string; startedAt: string | null };
 type StatsResponse = { scope: Scope; wipeId: string | null; total?: number; players: Player[] };
 type Lang = "ru" | "en";
 type Props = { lang: Lang };
-type Group = "combat" | "raid" | "pve" | "build" | "general";
+type Group = "combat" | "raid" | "pve" | "farm" | "build" | "general";
 type Metric = { key: string; title: string; get: (p: Player) => Num; show: (p: Player) => string; pool?: (p: Player) => boolean };
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL?.trim() || "https://rustylub-auth.onrender.com").replace(/\/$/, "");
@@ -26,7 +26,8 @@ const labels = {
     loading: "Загружаем статистику…", empty: "Пока нет данных. Игроки появятся здесь, как только сыграют на сервере.",
     error: "Статистика пока недоступна. Загляни позже.", wipeHistory: "Архив вайпов", currentPeriod: "Текущий период", rank: "Место",
     hours: "ч", days: "д", updated: "Обновляется раз в минуту. Скрыть себя из рейтинга можно в личном кабинете.",
-    groups: { combat: "Бой", raid: "Рейды", pve: "PvE-охота", build: "Строительство и фарм", general: "Общее" },
+    groups: { combat: "PvP", raid: "Рейды", pve: "Охота", farm: "Фарм и ферма", build: "Строительство", general: "Общее" },
+    plants: "Собрано урожая", fish: "Поймано рыбы", hall: "Лидеры вайпов", hallSub: "Тройка лучших по убийствам за каждый вайп", deathsNote: "Смерти считаются без самоубийств.", allStats: "Вся статистика", pvpKills: "PvP убийства",
     headshots: "Хедшоты", headshotRate: "% хедшотов", accuracy: "Точность", longestKill: "Дальний выстрел", raidBlocks: "Разрушено стен", raidDoors: "Разрушено дверей",
     explosives: "Взрывчатка", npc: "Убийства NPC", animals: "Охота на животных", bradley: "Bradley APC", heli: "Вертолёт", blocks: "Построено блоков", upgrades: "Улучшения",
     wood: "Дерево", stones: "Камень", ores: "Руда", m: "м", players: "Все игроки", search: "Поиск по нику", card: "Карточка игрока", close: "Закрыть", of: "из",
@@ -38,7 +39,8 @@ const labels = {
     loading: "Loading statistics…", empty: "No data yet. Players appear here as soon as they play on the server.",
     error: "Statistics are not available yet. Check back later.", wipeHistory: "Wipe archive", currentPeriod: "Current period", rank: "Rank",
     hours: "h", days: "d", updated: "Refreshed every minute. You can hide yourself from the leaderboard in your account.",
-    groups: { combat: "Combat", raid: "Raiding", pve: "PvE hunting", build: "Building & farming", general: "Overall" },
+    groups: { combat: "PvP", raid: "Raiding", pve: "Hunting", farm: "Farming", build: "Building", general: "Overall" },
+    plants: "Crops harvested", fish: "Fish caught", hall: "Wipe leaders", hallSub: "Top three by kills for every wipe", deathsNote: "Deaths do not include suicides.", allStats: "All stats", pvpKills: "PvP kills",
     headshots: "Headshots", headshotRate: "Headshot %", accuracy: "Accuracy", longestKill: "Longest shot", raidBlocks: "Walls destroyed", raidDoors: "Doors destroyed",
     explosives: "Explosives", npc: "NPC kills", animals: "Animals hunted", bradley: "Bradley APC", heli: "Helicopter", blocks: "Blocks built", upgrades: "Upgrades",
     wood: "Wood", stones: "Stone", ores: "Ore", m: "m", players: "All players", search: "Search by name", card: "Player card", close: "Close", of: "of",
@@ -76,6 +78,7 @@ export default function PlayerLeaderboard({ lang }: Props) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [failInfo, setFailInfo] = useState("");
+  const [hall, setHall] = useState<{ wipe: Wipe; top: Player[] }[]>([]);
   const [openKey, setOpenKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -113,6 +116,25 @@ export default function PlayerLeaderboard({ lang }: Props) {
   }, [scope, wipeId]);
 
   useEffect(() => {
+    if (wipes.length === 0) { setHall([]); return undefined; }
+    let active = true;
+    (async () => {
+      const headers = await authHeaders();
+      const rows = await Promise.all(wipes.slice(0, 6).map(async (wipe) => {
+        try {
+          const r = await fetch(API_BASE + "/public/player-stats?scope=current&sort=kills&limit=3&wipeId=" + encodeURIComponent(wipe.wipeId), { headers, cache: "no-store" });
+          if (!r.ok) return null;
+          const d = await r.json() as StatsResponse;
+          const topThree = (d.players || []).filter((p) => (p.kills ?? 0) > 0).slice(0, 3);
+          return topThree.length ? { wipe, top: topThree } : null;
+        } catch { return null; }
+      }));
+      if (active) setHall(rows.filter((x): x is { wipe: Wipe; top: Player[] } => x !== null));
+    })();
+    return () => { active = false; };
+  }, [wipes]);
+
+  useEffect(() => {
     if (!openKey) return undefined;
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpenKey(null); };
     window.addEventListener("keydown", onKey);
@@ -146,15 +168,18 @@ export default function PlayerLeaderboard({ lang }: Props) {
     ores: { key: "ores", title: t.ores, get: (p) => sum(p.metalOre, p.sulfurOre, p.hqmOre), show: (p) => fmt(sum(p.metalOre, p.sulfurOre, p.hqmOre)) },
     resources: { key: "resources", title: t.resources, get: (p) => p.resourcesGathered, show: (p) => fmt(p.resourcesGathered) },
     playtime: { key: "playtime", title: t.playtime, get: (p) => p.playtimeSeconds, show: (p) => p.playtimeSeconds == null ? "—" : formatPlaytime(p.playtimeSeconds, lang) },
+    plants: { key: "plants", title: t.plants, get: (p) => p.plantsHarvested, show: (p) => fmt(p.plantsHarvested) },
+    fish: { key: "fish", title: t.fish, get: (p) => p.fishCaught, show: (p) => fmt(p.fishCaught) },
     pvp: { key: "pvp", title: t.pvp, get: (p) => p.pvpKills, show: (p) => fmt(p.pvpKills) }
   }), [t, lang, locale]);
 
   const groupMetrics: Record<Group, string[]> = {
-    combat: ["kills", "kd", "headshotRate", "accuracy", "longestKill", "deaths"],
-    raid: ["raidBlocks", "raidDoors", "explosives"],
-    pve: ["npc", "animals", "bradley", "heli"],
-    build: ["blocks", "upgrades", "wood", "stones", "ores", "resources"],
-    general: ["playtime", "resources", "kills", "deaths"]
+    combat: ["kills", "pvp", "kd", "headshots", "headshotRate", "longestKill", "deaths"],
+    raid: ["explosives", "raidBlocks", "raidDoors"],
+    pve: ["animals", "npc", "bradley", "heli"],
+    farm: ["resources", "wood", "stones", "ores", "plants", "fish"],
+    build: ["blocks", "upgrades"],
+    general: ["playtime", "resources", "kills", "deaths", "explosives", "animals"]
   };
 
   const top = (m: Metric) => players
@@ -209,18 +234,23 @@ export default function PlayerLeaderboard({ lang }: Props) {
           <ol>{top(m).map((p, i) => <li key={p.key + m.key}><span className="lb-pos">{i + 1}</span><span className="lb-nm"><Name p={p} /></span><b>{m.show(p)}</b></li>)}
             {top(m).length === 0 && <li className="lb-none">{t.noData}</li>}</ol>
         </div>)}</div>
+        {hall.length > 0 && <div className="lb-hall"><h3>{t.hall} <small>{t.hallSub}</small></h3>
+          <div className="lb-hall-grid">{hall.map(({ wipe, top: tp }) => <div key={wipe.wipeId} className="lb-hall-card">
+            <h4>{wipe.label}{wipe.kind === "global" ? " · Global" : wipe.kind === "map" ? " · Map" : ""}</h4>
+            <ol>{tp.map((p, i) => <li key={p.key || p.displayName + i}><span className={"lb-pos lb-pos-" + (i + 1)}>{i + 1}</span><span className="lb-nm">{nameOf(p)}</span><b>{fmt(p.kills)}</b></li>)}</ol>
+          </div>)}</div></div>}
         <div className="lb-all-head"><h3>{t.players} <small>{filtered.length}</small></h3>
           <input type="search" className="lb-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} /></div>
         <div className="stats-table-wrap"><table className="stats-table">
-          <thead><tr><th>{t.rank}</th><th>{t.player}</th>{sortTh("kills", t.kills)}{sortTh("deaths", t.deaths)}{sortTh("kd", t.kd)}{sortTh("playtime", t.playtime)}{sortTh("resources", t.resources)}{sortTh("accuracy", t.accuracy)}</tr></thead>
+          <thead><tr><th>{t.rank}</th><th>{t.player}</th>{sortTh("kills", t.kills)}{sortTh("deaths", t.deaths)}{sortTh("kd", t.kd)}{sortTh("playtime", t.playtime)}{sortTh("resources", t.resources)}{sortTh("headshots", t.headshots)}{sortTh("explosives", t.explosives)}</tr></thead>
           <tbody>{filtered.map((p) => <tr key={p.key}>
             <td className="stats-rank">{sorted.indexOf(p) + 1}</td>
             <td><Name p={p} /></td>
             <td>{fmt(p.kills)}</td><td>{fmt(p.deaths)}</td><td>{p.kd == null ? "—" : p.kd.toFixed(2)}</td>
-            <td>{metrics.playtime.show(p)}</td><td>{fmt(p.resourcesGathered)}</td><td>{pct(p.accuracy)}</td>
+            <td>{metrics.playtime.show(p)}</td><td>{fmt(p.resourcesGathered)}</td><td>{fmt(p.headshots)}</td><td>{metrics.explosives.show(p)}</td>
           </tr>)}</tbody>
         </table></div></>}
-    <p className="stats-footnote">{t.updated}</p>
+    <p className="stats-footnote">{t.updated} {t.deathsNote}</p>
     {opened && <div className="lb-modal" role="dialog" aria-modal="true" aria-label={t.card} onClick={() => setOpenKey(null)}>
       <div className="lb-modal-card" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="lb-modal-close" onClick={() => setOpenKey(null)} aria-label={t.close}>×</button>
@@ -232,6 +262,9 @@ export default function PlayerLeaderboard({ lang }: Props) {
           <div><b>{opened.kd == null ? "—" : opened.kd.toFixed(2)}</b><span>{t.kd}</span></div>
           <div><b>{metrics.playtime.show(opened)}</b><span>{t.playtime}</span></div>
         </div>
+        <h3>{t.allStats}</h3>
+        <div className="lb-modal-all">{(Object.keys(groupMetrics) as Group[]).filter((g) => g !== "general").map((g) => <div key={g}><h4>{t.groups[g]}</h4>
+          <dl>{groupMetrics[g].map((k) => metrics[k]).map((m) => <div key={m.key}><dt>{m.title}</dt><dd>{m.show(opened)}</dd></div>)}</dl></div>)}</div>
         <h3>{t.places}</h3>
         <ul className="lb-modal-ranks">{Object.values(metrics).map((m) => ({ m, r: rankOf(opened, m) })).filter((x) => x.r).map(({ m, r }) =>
           <li key={m.key}><span>{m.title}</span><b>{m.show(opened)}</b><em>#{r!.rank} <small>{t.of} {r!.of}</small></em></li>)}</ul>

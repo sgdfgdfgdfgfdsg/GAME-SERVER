@@ -293,7 +293,7 @@ export function createSupabaseRustStatsReadAdapter({ projectUrl, secretKey, fetc
   const EXTRA_FIELDS = {
     kills: ["headshots", "bulletsFired", "bulletsHit", "longestKill", "npcKills", "animalKills", "heliKills", "bradleyKills", "suicides", "wounds",
       "rocketsLaunched", "hvRocketsLaunched", "c4Thrown", "satchelsThrown", "raidBlocksDestroyed", "raidDoorsDestroyed"],
-    resourcesGathered: ["blocksPlaced", "upgrades", "wood", "stones", "metalOre", "sulfurOre", "hqmOre"],
+    resourcesGathered: ["blocksPlaced", "upgrades", "wood", "stones", "metalOre", "sulfurOre", "hqmOre", "plantsHarvested", "fishCaught"],
   };
 
   async function getPublicPlayerStats({ scope = "current", wipeId = null, sort = "kills", limit = 100, keySecret = "" } = {}) {

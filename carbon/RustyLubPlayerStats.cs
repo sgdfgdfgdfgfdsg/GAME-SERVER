@@ -605,13 +605,14 @@ namespace Oxide.Plugins
 
             if (IsValidPlayer(victim))
             {
-                Add(victim, "deaths");
+                // Suicides are tracked separately and are not counted as deaths in the leaderboard.
                 if (info != null && info.damageTypes != null &&
                     info.damageTypes.GetMajorityDamageType() == Rust.DamageType.Suicide)
                 {
                     Add(victim, "suicides");
                     return;
                 }
+                Add(victim, "deaths");
 
                 if (IsOilRigArea(victim.transform.position)) Add(victim, "oilrigDeaths");
                 if (!IsValidPlayer(attacker) || attacker.userID == victim.userID) return;

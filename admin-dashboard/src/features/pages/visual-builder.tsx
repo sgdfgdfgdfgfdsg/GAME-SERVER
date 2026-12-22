@@ -14,7 +14,7 @@ export type BuilderSection = {
   order: number
   design?: {
     background?: string; color?: string; borderRadius?: number; paddingTop?: number
-    paddingBottom?: number; maxWidth?: number; widthPercent?: number; minHeight?: number; float?: 'left' | 'right' | 'none'; textAlign?: 'left' | 'center' | 'right'
+    paddingBottom?: number; maxWidth?: number; widthPercent?: number; minHeight?: number; columns?: number; float?: 'left' | 'right' | 'none'; textAlign?: 'left' | 'center' | 'right'
   }
   content: {
     text?: string; eyebrow?: string; buttonText?: string; buttonUrl?: string
@@ -208,7 +208,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
           {ordered.filter(section => section.visible).map(section => <div key={section.id}
             draggable onDragStart={() => setDragId(section.id)} onDragOver={event => event.preventDefault()}
             onDrop={() => { move(dragId, section.id); setDragId('') }} onDragEnd={() => setDragId('')}
-            className={selectedId === section.id ? 'is-selected' : ''} style={{ width: section.design?.widthPercent && section.design.widthPercent < 100 ? section.design.widthPercent + '%' : '100%', float: section.design?.float === 'left' || section.design?.float === 'right' ? section.design.float : 'none', boxSizing: 'border-box' }}>
+            className={selectedId === section.id ? 'is-selected' : ''} style={{ width: device === 'mobile' ? '100%' : section.design?.widthPercent && section.design.widthPercent < 100 ? section.design.widthPercent + '%' : '100%', float: device === 'mobile' ? 'none' : section.design?.float === 'left' || section.design?.float === 'right' ? section.design.float : 'none', boxSizing: 'border-box' }}>
             <CanvasBlock section={section} selected={selectedId === section.id} device={device} onSelect={() => setSelectedId(section.id)} />
           </div>)}
           {!ordered.length && <div className="rl-builder-empty"><IconBox size={34} /><strong>Страница пока пустая</strong><span>Добавьте блок слева, и он появится здесь.</span></div>}
@@ -247,6 +247,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
           <label className="form-label">Фон блока</label><input type="text" className="form-control form-control-sm mb-2" placeholder="#17191d или transparent" value={selected.design?.background || ''} onChange={event => updateSelected({ design: { background: event.target.value } })} />
           <label className="form-label">Цвет текста</label><input type="text" className="form-control form-control-sm mb-2" placeholder="#ffffff" value={selected.design?.color || ''} onChange={event => updateSelected({ design: { color: event.target.value } })} />
           <label className="form-label">Выравнивание</label><select className="form-select form-select-sm mb-2" value={selected.design?.textAlign || 'left'} onChange={event => updateSelected({ design: { textAlign: event.target.value as 'left' | 'center' | 'right' } })}><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select>
+          {['cards', 'gallery'].includes(selected.type) && <><label className="form-label">Колонки карточек</label><select className="form-select form-select-sm mb-2" value={selected.design?.columns || 3} onChange={event => updateSelected({ design: { columns: Number(event.target.value) } })}><option value="1">1 колонка</option><option value="2">2 колонки</option><option value="3">3 колонки</option><option value="4">4 колонки</option></select></>}
           <label className="form-label">Ширина блока, %</label><input type="number" min="20" max="100" className="form-control form-control-sm mb-2" value={selected.design?.widthPercent ?? 100} onChange={event => updateSelected({ design: { widthPercent: Math.max(20, Math.min(100, Number(event.target.value) || 100)) } })} />
           <label className="form-label">Расположение</label><select className="form-select form-select-sm mb-2" value={selected.design?.float || 'none'} onChange={event => updateSelected({ design: { float: event.target.value as 'left' | 'right' | 'none' } })}><option value="none">Отдельной строкой</option><option value="left">Слева</option><option value="right">Справа</option></select>
           <label className="form-label">Минимальная высота, px</label><input type="number" min="0" max="2400" className="form-control form-control-sm mb-2" value={selected.design?.minHeight || 0} onChange={event => updateSelected({ design: { minHeight: Number(event.target.value) } })} />

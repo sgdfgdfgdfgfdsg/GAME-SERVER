@@ -281,7 +281,7 @@ export function BindsTool({ lang }: { lang: Lang }) {
   return <Shell lang={lang} tab="binds">
     <div className="tl-bar"><Segments value={cat} onChange={setCat} options={Object.entries(BIND_CATS).map(([v, l]) => ({ v, label: l[lang] }))} /></div>
     <ul className="tl-binds">{list.map((b) => <li key={b.cmd}>
-      <div><strong>{b.desc}</strong>{b.explanation && <p>{b.explanation}</p>}<code>{b.cmd}</code></div>
+      <div><strong>{b.desc[lang]}</strong>{b.explanation && <p>{b.explanation[lang]}</p>}<code>{b.cmd}</code></div>
       <button type="button" onClick={() => copy(b.cmd)}>{copied === b.cmd ? tr(lang, "Скопировано", "Copied") : tr(lang, "Копировать", "Copy")}</button>
     </li>)}</ul>
     <p className="tl-hint">{tr(lang, "Вставьте строку в консоль (F1). Клавиши в примерах можно заменить. Чтобы убрать бинд: unbind <клавиша>.", "Paste the line into the console (F1). Keys in examples can be changed. To remove a bind: unbind <key>.")}</p>

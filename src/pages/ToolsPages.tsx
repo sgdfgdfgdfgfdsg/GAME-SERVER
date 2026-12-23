@@ -249,7 +249,9 @@ const RECIPES: Record<string, { yields: number; ingredients: Res }> = {
 const CRAFT_NAMES: Record<string, { ru: string; en: string }> = { ...WEAPON_NAME, f1_grenade: { ru: "F1 граната", en: "F1 grenade" }, landmine: { ru: "Самодельная мина", en: "Homemade landmine" }, molotov: { ru: "Коктейль Молотова", en: "Molotov cocktail" }, hv_rocket: { ru: "Скоростная ракета", en: "HV rocket" }, bandage: { ru: "Бинт", en: "Bandage" }, medical_syringe: { ru: "Медицинский шприц", en: "Medical syringe" }, medical_honey_bandage: { ru: "Медицинский бинт с мёдом", en: "Medical honey bandage" } };
 export function CraftTool({ lang }: { lang: Lang }) {
   const [qty, setQty] = useState<Record<string, number>>({ c4: 1 });
+  const [query, setQuery] = useState("");
   const set = (id: string, v: number) => setQty((q) => ({ ...q, [id]: v }));
+  const visibleRecipes = Object.keys(RECIPES).filter((id) => CRAFT_NAMES[id][lang].toLowerCase().includes(query.toLowerCase()));
   const totals = useMemo(() => {
     const r: Res = {}; const add = (k: string, v: number) => { r[k] = (r[k] || 0) + v; };
     for (const [id, n] of Object.entries(qty)) { const rc = RECIPES[id]; if (!rc || !n) continue; for (const [k, v] of Object.entries(rc.ingredients)) add(k, Math.ceil(n / rc.yields) * v); }
@@ -261,7 +263,8 @@ export function CraftTool({ lang }: { lang: Lang }) {
   return <Shell lang={lang} tab="craft">
     <div className="tl-layout">
       <div className="tl-main">
-        <ul className="tl-rows">{Object.keys(RECIPES).map((id) => <li key={id} data-active={qty[id] ? "" : undefined}>
+        <div className="tl-bar"><span className="tl-result-count">{tr(lang, "Выберите предметы для расчёта", "Choose items to calculate")}</span><input className="tl-search" type="search" placeholder={tr(lang, "Найти предмет…", "Find an item…")} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={tr(lang, "Поиск предмета", "Search items")} /></div>
+        <ul className="tl-rows">{visibleRecipes.map((id) => <li key={id} data-active={qty[id] ? "" : undefined}>
           <Icon id={id} /><span className="tl-name">{CRAFT_NAMES[id][lang]}<small>{Object.entries(RECIPES[id].ingredients).map(([k, v]) => `${v} ${resName(k, lang)}`).join(" · ")}{RECIPES[id].yields > 1 ? ` → ×${RECIPES[id].yields}` : ""}</small></span>
           <Stepper value={qty[id] || 0} onChange={(v) => set(id, v)} label={CRAFT_NAMES[id][lang]} />
         </li>)}</ul>
@@ -278,11 +281,12 @@ export function CraftTool({ lang }: { lang: Lang }) {
 const BIND_CATS: Record<string, { ru: string; en: string }> = { all: { ru: "Все", en: "All" }, "УПРАВЛЕНИЕ": { ru: "Управление", en: "Controls" }, PVP: { ru: "PvP", en: "PvP" }, "МЕДИЦИНА": { ru: "Медицина", en: "Medical" }, "ФАРМ": { ru: "Фарм", en: "Farming" }, QOL: { ru: "Удобство", en: "Quality of life" } };
 export function BindsTool({ lang }: { lang: Lang }) {
   const [cat, setCat] = useState("all");
+  const [query, setQuery] = useState("");
   const [copied, setCopied] = useState("");
-  const list = BINDS.filter((b) => cat === "all" || b.category === cat);
+  const list = BINDS.filter((b) => (cat === "all" || b.category === cat) && (b.desc[lang].toLowerCase().includes(query.toLowerCase()) || b.cmd.toLowerCase().includes(query.toLowerCase()) || b.explanation?.[lang].toLowerCase().includes(query.toLowerCase())));
   const copy = async (cmd: string) => { try { await navigator.clipboard.writeText(cmd); setCopied(cmd); setTimeout(() => setCopied(""), 1500); } catch { /* clipboard blocked */ } };
   return <Shell lang={lang} tab="binds">
-    <div className="tl-bar"><Segments value={cat} onChange={setCat} options={Object.entries(BIND_CATS).map(([v, l]) => ({ v, label: l[lang] }))} /></div>
+    <div className="tl-bar"><Segments value={cat} onChange={setCat} options={Object.entries(BIND_CATS).map(([v, l]) => ({ v, label: l[lang] }))} /><input className="tl-search" type="search" placeholder={tr(lang, "Поиск бинда или команды…", "Search bind or command…")} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={tr(lang, "Поиск бинда", "Search binds")} /></div>
     <ul className="tl-binds">{list.map((b) => <li key={b.cmd}>
       <div><strong>{b.desc[lang]}</strong>{b.explanation && <p>{b.explanation[lang]}</p>}<code>{b.cmd}</code></div>
       <button type="button" onClick={() => copy(b.cmd)}>{copied === b.cmd ? tr(lang, "Скопировано", "Copied") : tr(lang, "Копировать", "Copy")}</button>

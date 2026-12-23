@@ -18,3 +18,15 @@ if (container.hasChildNodes()) {
 } else {
   createRoot(container).render(application);
 }
+
+// Cursor spotlight: cards read --mx/--my to draw a soft light that follows the pointer.
+if (typeof window !== "undefined" && window.matchMedia("(hover: hover)").matches) {
+  const sel = ".gh-bento li, .gh-steps li, .gh-wipe-list li, .gh-final-card, .server-card, .tl-side, .lb-podium > *, .gh-faq details, .page-panel, .faq-section details";
+  document.addEventListener("pointermove", (e) => {
+    const el = (e.target as Element | null)?.closest?.(sel) as HTMLElement | null;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", e.clientX - r.left + "px");
+    el.style.setProperty("--my", e.clientY - r.top + "px");
+  }, { passive: true });
+}

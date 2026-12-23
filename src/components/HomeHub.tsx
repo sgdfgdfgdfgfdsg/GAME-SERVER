@@ -196,6 +196,15 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       </ul>
     </section>
 
+    <section className="gh-section gh-facts" aria-label={en ? "Server in numbers" : "Сервер в цифрах"}>
+      <ul className="gh-bento">
+        <li className="is-wide"><b>x1</b><h3>{en ? "Pure vanilla" : "Чистая ваниль"}</h3><p>{en ? "Classic Rust rates with no gameplay plugins." : "Классические рейты Rust без игровых плагинов."}</p></li>
+        <li><b>12</b><h3>{en ? "Team limit" : "Лимит команды"}</h3><p>{en ? "Up to twelve players per team." : "До двенадцати игроков в команде."}</p></li>
+        <li><b>22:00</b><h3>{en ? "Wipe time, MSK" : "Время вайпа, МСК"}</h3><p>{en ? "Fixed schedule, announced in advance." : "Чёткое расписание, заранее на сайте."}</p></li>
+        <li className="is-wide"><b>0</b><div><h3>{en ? "Pay-to-win" : "Доната за преимущество"}</h3><p>{en ? "The store supports the project and never sells power." : "Магазин поддерживает проект и не продаёт силу."}</p></div></li>
+      </ul>
+    </section>
+
     <section className="gh-section" id="servers">
       <div className="gh-head"><h2>{en ? "Servers" : "Серверы"}</h2><a href={prefix + "/servers"}>{en ? "All details →" : "Подробнее →"}</a></div>
       <ServerCard server={server} lang={lang} />
@@ -209,6 +218,17 @@ export default function HomeHub({ lang }: { lang: Lang }) {
     <section className="gh-section gh-faq">
       <div className="gh-head"><h2>FAQ</h2><a href={prefix + "/rules"}>{en ? "Server rules →" : "Правила сервера →"}</a></div>
       {faq.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
+    </section>
+
+    <section className="gh-section gh-final">
+      <div className="gh-final-card">
+        <p className="gh-kicker">{en ? "Ready?" : "Готов?"}</p>
+        <h2>{en ? "Your next wipe starts here" : "Следующий вайп начинается здесь"}</h2>
+        <div className="gh-cta">
+          <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Play now" : "Играть"}</a>
+          <a className="gh-btn gh-btn-ghost" href={discord} target="_blank" rel="noreferrer">Discord</a>
+        </div>
+      </div>
     </section>
   </div>;
 }

@@ -35,10 +35,30 @@ function iconSources(id: string): string[] {
   if (mirror) out.push(mirror);
   return out;
 }
+const GLYPHS: Record<string, string> = {
+  weapon: "M3 14h12l2-3h4v3l-2 2h-5l-1 3H9l1-3H5zM15 11V9h3",
+  blast: "M10 21a6 6 0 100-12 6 6 0 000 12zM14 9l3-3M17 6l1-3M18 8l3-1M20 4l1 1",
+  wall: "M3 5h18v14H3zM3 10h18M3 15h18M9 5v5M15 10v5M9 15v4",
+  door: "M6 3h12v18H6zM14 12h.01",
+  hatch: "M4 6h16v12H4zM9 6v12M4 12h5M12 10h5M12 14h5",
+  gear: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
+  cube: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+};
+function glyphFor(id: string): string {
+  if (/rifle|smg|shotgun|pistol|crossbow|sar|bolt|thompson|mp5|m249|hmlmg|ak|lr300|l96|spas|m16|m39|revolver|waterpipe|barrel|custom/.test(id)) return "weapon";
+  if (/c4|rocket|satchel|beancan|grenade|explosive|propane|molotov|landmine|mlrs|ammo|timed/.test(id)) return "blast";
+  if (/hatch|ladder/.test(id)) return "hatch";
+  if (/door|gate|garage/.test(id)) return "door";
+  if (/wall|floor|fence|window|bars|embrasure|cell|shop|grill|vending|turret|trap|tc$|cupboard/.test(id)) return "wall";
+  if (/armor|facemask|plate|jacket|kilt|hazmat|helmet/.test(id)) return "shield";
+  if (/gear|pipe|spring|body|blade|fuse|sewing|tarp|tech|battery|signs|sheet/.test(id)) return "gear";
+  return "cube";
+}
 function Icon({ id, size = 40 }: { id: string; size?: number }) {
   const sources = useMemo(() => iconSources(id), [id]);
   const [i, setI] = useState(0);
-  if (i >= sources.length) return <span className="tl-ico tl-ico-empty" style={{ width: size, height: size }} aria-hidden="true">{id.slice(0, 1).toUpperCase()}</span>;
+  if (i >= sources.length) return <svg className="tl-ico tl-glyph" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "#8d847a", padding: size * 0.16 }}><path d={GLYPHS[glyphFor(id)]} /></svg>;
   return <img className="tl-ico" src={sources[i]} width={size} height={size} alt="" loading="lazy" decoding="async" onError={() => setI(i + 1)} />;
 }
 

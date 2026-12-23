@@ -288,3 +288,37 @@ html body main .tl-stepper input { border-radius: 0 !important; outline: none !i
   .page-tools .tl-binds { grid-template-columns:1fr; }
   .page-tools .tl-side { padding:16px; }
 }
+
+
+/* Compact density pass for Tools */
+.page-tools .section-heading { margin-bottom:14px; }
+.page-tools .tl-tabs { gap:5px; margin-bottom:14px; padding-bottom:9px; }
+.page-tools .tl-tabs a { padding:6px 11px; font-size:12px; }
+.page-tools .tl-layout { grid-template-columns:minmax(0,1fr) 260px; gap:16px; }
+.page-tools .tl-bar { gap:8px; margin-bottom:10px; }
+.page-tools .tl-search { flex:0 1 240px; min-height:34px; padding:6px 10px; font-size:12px; }
+.page-tools .tl-rows { grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr)); gap:6px; }
+.page-tools .tl-rows li { min-height:58px; padding:7px 9px; grid-template-columns:32px minmax(0,1fr); gap:4px 8px; border-radius:9px; }
+.page-tools .tl-rows li > .tl-ico, .page-tools .tl-rows li > .tl-ico-empty { width:32px; height:32px; }
+.page-tools .tl-name { font-size:12px; line-height:1.2; }
+.page-tools .tl-name small { font-size:10px; line-height:1.2; -webkit-line-clamp:1; }
+.page-tools .tl-stepper { gap:3px; }
+.page-tools .tl-stepper button { width:23px; height:23px; min-width:23px; padding:0; font-size:11px; }
+.page-tools .tl-stepper input { width:30px; height:23px; padding:0 2px; font-size:11px; }
+.page-tools .tl-side { top:86px; padding:13px; border-radius:10px; }
+.page-tools .tl-side .tl-seg { gap:4px; }
+.page-tools .tl-side .tl-seg button { min-height:30px; padding:5px; font-size:11px; }
+.page-tools .tl-binds { grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); gap:7px; }
+.page-tools .tl-binds li { padding:10px; gap:8px; border-radius:9px; font-size:12px; }
+.page-tools .tl-binds code { font-size:11px; }
+.page-tools .tl-result-count { font-size:11px; }
+.page-tools .tl-note { margin-top:14px; padding-top:10px; font-size:11px; }
+@media (max-width:1000px) { .page-tools .tl-layout { grid-template-columns:1fr; } .page-tools .tl-side { position:static; } }
+@media (max-width:640px) {
+ .page-tools .tl-tabs a { padding:6px 9px; font-size:11px; }
+ .page-tools .tl-rows { grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr)); }
+ .page-tools .tl-rows li { min-height:54px; }
+ .page-tools .tl-name { font-size:11px; }
+ .page-tools .tl-name small { font-size:9px; }
+ .page-tools .tl-binds { grid-template-columns:1fr; }
+}

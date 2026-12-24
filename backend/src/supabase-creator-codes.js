@@ -1,5 +1,3 @@
-import crypto from "node:crypto";
-
 const CODE_PATTERN = /^[A-Z0-9_]{2,24}$/;
 const STEAM_ID_PATTERN = /^7656119[0-9]{10}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

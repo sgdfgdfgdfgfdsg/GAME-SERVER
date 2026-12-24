@@ -89,3 +89,37 @@ test("Telegram retry is delayed and keeps the activation pending", async () => {
   assert.equal(payload.telegram_last_error, "temporary failure");
   assert.ok(Date.parse(payload.telegram_next_attempt_at) > Date.now());
 });
+
+test("admin activation history uses immutable author and code snapshots", async () => {
+  const adapter = makeAdapter(async (url) => {
+    const target = String(url);
+    if (target.includes("creator_code_activations%28count%29")) {
+      return json([{
+        id: "11111111-1111-4111-8111-111111111111",
+        code: "RUSTY",
+        author_name: "Current Author",
+        author_type: "admin",
+        is_active: true,
+        creator_code_activations: [{ count: 2 }],
+      }]);
+    }
+    return json([{
+      id: 1,
+      creator_code_id: "11111111-1111-4111-8111-111111111111",
+      code_snapshot: "RUSTY",
+      author_name_snapshot: "Original Author",
+      author_type_snapshot: "creator",
+      steam_id64: STEAM_ID,
+      player_name: "Player",
+      activated_at: "2026-12-24T10:00:00.000Z",
+      telegram_status: "sent",
+      telegram_attempts: 1,
+      creator_codes: null,
+    }]);
+  });
+  const result = await adapter.listAdminData();
+  assert.equal(result.codes[0].usedCount, 2);
+  assert.equal(result.activations[0].code, "RUSTY");
+  assert.equal(result.activations[0].authorName, "Original Author");
+  assert.equal(result.activations[0].authorType, "creator");
+});

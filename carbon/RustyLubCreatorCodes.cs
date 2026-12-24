@@ -18,6 +18,7 @@ namespace Oxide.Plugins
         private PluginConfig _config;
         private Timer _refreshTimer;
         private bool _refreshing;
+        private bool _started;
         private readonly Dictionary<string, CreatorCode> _codes =
             new Dictionary<string, CreatorCode>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _registeredCommands =
@@ -86,15 +87,27 @@ namespace Oxide.Plugins
             Config.WriteObject(_config, true);
         }
 
+        private void Init()
+        {
+            StartSync();
+        }
+
         private void OnServerInitialized()
         {
+            StartSync();
+        }
+
+        private void StartSync()
+        {
+            if (_started) return;
             if (!IsConfigured())
             {
                 PrintError("Creator Codes are disabled. Set a valid HTTPS API URL and the same 32+ character CARBON_SYNC_SECRET used by the backend.");
                 return;
             }
 
-            RefreshCreatorCodes();
+            _started = true;
+            timer.Once(2f, RefreshCreatorCodes);
             _refreshTimer = timer.Every(_config.RefreshIntervalSeconds, RefreshCreatorCodes);
             Puts("RustyLubCreatorCodes loaded. Active creator codes are stored and validated by the Rusty.Lub backend.");
         }

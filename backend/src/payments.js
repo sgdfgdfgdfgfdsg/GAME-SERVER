@@ -64,7 +64,7 @@ export function buildPlategaCreateRequest({
   if (origin.protocol !== "https:" || origin.origin !== frontendOrigin) {
     throw new Error("Invalid frontend origin");
   }
-  const safeName = String(displayName || "Rusty.Lub Player").replace(/[^a-zA-Z0-9 _.-]/g, "").slice(0, 64) || "Rusty.Lub Player";
+  const safeName = String(displayName || "Rusty.Lub Player").replace(/[^\p{L}\p{N} _.-]/gu, "").slice(0, 64) || "Rusty.Lub Player";
   return {
     paymentMethod,
     paymentDetails: { amount: Number(amount), currency: "RUB" },

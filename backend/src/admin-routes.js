@@ -6,6 +6,7 @@ import {
 } from "./admin-tools.js";
 import { getActiveBan } from "./user-registry.js";
 import { createAdminStateStore } from "./admin-state.js";
+import { normalizeCreatorCode, sanitizeCreatorAuthorName } from "./supabase-creator-codes.js";
 import { escapeRconArgument, isValidBanDuration, isValidSteamId64, normalizeModerationReason, normalizeRustBanList, normalizeRustPlayerList, normalizeRustServerInfo, renderMuteCommand } from "./rust-rcon.js";
 
 const STEAM_UID = /^steam_\d{17}$/;
@@ -17,7 +18,7 @@ const normalizeSteamId64 = (value) => {
 
 // Admin panel API. Every route needs a verified Steam session of an owner or admin.
 export function registerAdminRoutes({
-  app, db, auth, supabaseAuth = null, supabaseNotifications = null, supabaseAdminOrders = null, supabaseSupportChats = null, supabaseCommerceRead = null, supabaseAdminOverviewRead = null, supabaseCmsRead = null, supabaseCommerceEnabled = false, supabaseRustStats = null, supabaseRustStatsRead = null, supabaseRustStatsSessionRead = null, supabaseRustStatsSessionWrite = null, supabaseUserActivityLog = null, supabaseStorageUrl = "", supabaseStorageSecretKey = "", storageFetch = globalThis.fetch, FieldValue, Timestamp, authenticatedSteamUid, requestFrontendOrigin,
+  app, db, auth, supabaseAuth = null, supabaseCreatorCodes = null, supabaseNotifications = null, supabaseAdminOrders = null, supabaseSupportChats = null, supabaseCommerceRead = null, supabaseAdminOverviewRead = null, supabaseCmsRead = null, supabaseCommerceEnabled = false, supabaseRustStats = null, supabaseRustStatsRead = null, supabaseRustStatsSessionRead = null, supabaseRustStatsSessionWrite = null, supabaseUserActivityLog = null, supabaseStorageUrl = "", supabaseStorageSecretKey = "", storageFetch = globalThis.fetch, FieldValue, Timestamp, authenticatedSteamUid, requestFrontendOrigin,
   ownerIds, setBlockedIpCache = () => {}, onBanChanged = () => {}, sendRconCommand, sendWebRconCommand, webRconEventStream, muteCommandTemplate = "mute {steamId64}", unmuteCommandTemplate = "unmute {steamId64}", f7ServerToken = "", status, ensurePublicId, listRecentAccess = () => [],
   recordUserEvent = () => {}, getUserActivityPlayers = () => [], getUserActivityLogs = () => [],
   getUserDirectoryUsers = () => [], upsertUserDirectory = () => null,
@@ -2822,6 +2823,121 @@ export function registerAdminRoutes({
     invalidatePublicConfig(context.siteId || DEFAULT_SITE.id);
     await audit(context, "promo_delete", code);
     return res.json({ ok: true });
+  }));
+
+
+  // --- Creator Codes: server-side author attribution --------------------
+  const CREATOR_CODE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  app.get("/cms/creator-codes", guard("admin", async (req, res) => {
+    if (!supabaseCreatorCodes) return res.status(503).json({ error: "creator_codes_unavailable" });
+    const requestedType = String(req.query.type || "");
+    if (requestedType && !["admin", "creator"].includes(requestedType)) {
+      return res.status(400).json({ error: "creator_code_type_invalid" });
+    }
+    const requestedCodeId = String(req.query.codeId || "");
+    if (requestedCodeId && !CREATOR_CODE_ID_PATTERN.test(requestedCodeId)) {
+      return res.status(400).json({ error: "creator_code_id_invalid" });
+    }
+    const search = cleanText(String(req.query.search || ""), 100).toLowerCase();
+    try {
+      const data = await supabaseCreatorCodes.listAdminData();
+      const matchesSearch = (value) => !search || String(value || "").toLowerCase().includes(search);
+      const codes = data.codes.filter((row) =>
+        (!requestedType || row.authorType === requestedType) &&
+        matchesSearch(row.code) && matchesSearch(row.authorName));
+      const activations = data.activations.filter((row) =>
+        (!requestedType || row.authorType === requestedType) &&
+        (!requestedCodeId || row.creatorCodeId === requestedCodeId) &&
+        matchesSearch(row.code) && matchesSearch(row.authorName) &&
+        matchesSearch(row.playerName) && matchesSearch(row.steamId64)
+      ).slice(0, 1000);
+      return res.setHeader("Cache-Control", "no-store").status(200).json({ codes, activations });
+    } catch (error) {
+      console.error("Creator code admin list failed:", error?.message || "unknown error");
+      return res.status(503).json({ error: "creator_codes_unavailable" });
+    }
+  }));
+
+  app.post("/cms/creator-codes", guard("admin", async (req, res, context) => {
+    if (!supabaseCreatorCodes) return res.status(503).json({ error: "creator_codes_unavailable" });
+    const body = req.body;
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).some((key) => !["code", "authorName", "authorType"].includes(key))) {
+      return res.status(400).json({ error: "creator_code_input_invalid" });
+    }
+    const code = normalizeCreatorCode(body.code);
+    const authorName = sanitizeCreatorAuthorName(body.authorName);
+    const authorType = body.authorType;
+    if (!code || !authorName || !["admin", "creator"].includes(authorType)) {
+      return res.status(400).json({ error: "creator_code_input_invalid" });
+    }
+    try {
+      const created = await supabaseCreatorCodes.createCode({ code, authorName, authorType, createdBy: context.uid });
+      if (!created) return res.status(503).json({ error: "creator_codes_unavailable" });
+      await audit(context, "creator_code_create", code, { authorName, authorType });
+      return res.status(201).json({ code: {
+        id: created.id, code: created.code, authorName: created.author_name,
+        authorType: created.author_type, active: created.is_active === true,
+        createdAt: created.created_at, updatedAt: created.updated_at, usedCount: 0,
+      } });
+    } catch (error) {
+      if (error?.message === "creator_code_exists") return res.status(409).json({ error: "creator_code_exists" });
+      if (error?.message === "creator_code_input_invalid") return res.status(400).json({ error: "creator_code_input_invalid" });
+      console.error("Creator code create failed:", error?.message || "unknown error");
+      return res.status(503).json({ error: "creator_codes_unavailable" });
+    }
+  }));
+
+  app.patch("/cms/creator-codes/:id", guard("admin", async (req, res, context) => {
+    if (!supabaseCreatorCodes) return res.status(503).json({ error: "creator_codes_unavailable" });
+    const id = String(req.params.id || "");
+    const body = req.body;
+    const allowed = ["code", "authorName", "authorType", "active"];
+    if (!CREATOR_CODE_ID_PATTERN.test(id) || !body || typeof body !== "object" || Array.isArray(body) ||
+        !Object.keys(body).length || Object.keys(body).some((key) => !allowed.includes(key)) ||
+        (body.active !== undefined && typeof body.active !== "boolean")) {
+      return res.status(400).json({ error: "creator_code_input_invalid" });
+    }
+    const patch = {};
+    if (body.code !== undefined) patch.code = normalizeCreatorCode(body.code);
+    if (body.authorName !== undefined) patch.authorName = sanitizeCreatorAuthorName(body.authorName);
+    if (body.authorType !== undefined) patch.authorType = body.authorType;
+    if (body.active !== undefined) patch.active = body.active;
+    if (Object.values(patch).some((value) => value === null) ||
+        (patch.authorType !== undefined && !["admin", "creator"].includes(patch.authorType))) {
+      return res.status(400).json({ error: "creator_code_input_invalid" });
+    }
+    try {
+      const updated = await supabaseCreatorCodes.updateCode(id, patch);
+      if (!updated) return res.status(404).json({ error: "creator_code_not_found" });
+      await audit(context, "creator_code_update", updated.code, { fields: Object.keys(body) });
+      return res.status(200).json({ code: {
+        id: updated.id, code: updated.code, authorName: updated.author_name,
+        authorType: updated.author_type, active: updated.is_active === true,
+        createdAt: updated.created_at, updatedAt: updated.updated_at,
+      } });
+    } catch (error) {
+      if (error?.message === "creator_code_exists") return res.status(409).json({ error: "creator_code_exists" });
+      if (error?.message === "creator_code_input_invalid") return res.status(400).json({ error: "creator_code_input_invalid" });
+      console.error("Creator code update failed:", error?.message || "unknown error");
+      return res.status(503).json({ error: "creator_codes_unavailable" });
+    }
+  }));
+
+  app.delete("/cms/creator-codes/:id", guard("admin", async (req, res, context) => {
+    if (!supabaseCreatorCodes) return res.status(503).json({ error: "creator_codes_unavailable" });
+    const id = String(req.params.id || "");
+    if (!CREATOR_CODE_ID_PATTERN.test(id)) return res.status(400).json({ error: "creator_code_id_invalid" });
+    try {
+      const deleted = await supabaseCreatorCodes.softDeleteCode(id);
+      if (!deleted) return res.status(404).json({ error: "creator_code_not_found" });
+      await audit(context, "creator_code_delete", id, { historyPreserved: true });
+      return res.status(200).json({ ok: true, historyPreserved: true });
+    } catch (error) {
+      console.error("Creator code delete failed:", error?.message || "unknown error");
+      return res.status(503).json({ error: "creator_codes_unavailable" });
+    }
   }));
 
   // --- Public site announcements ----------------------------------------

@@ -65,4 +65,10 @@ test("middleware rejects invalid input and sanitizes HTML separately", () => {
   const statsResponse = response();
   validateInputMiddleware({ path: "/internal/rust-stats/event", body: { displayName: "Игрок 🎮", players: [{ displayName: "Другой 🎮" }] }, query: {} }, statsResponse, () => { nextCalled = true; });
   assert.equal(statsResponse.statusCode, 200);
+  const creatorCodeResponse = response();
+  validateInputMiddleware({ path: "/internal/carbon/creator-codes/activate", body: { code: "RUSTY", steamId64: "76561198000000000", playerName: "[CLAN] Игрок 🎮 | Rust" }, query: {} }, creatorCodeResponse, () => { nextCalled = true; });
+  assert.equal(creatorCodeResponse.statusCode, 200);
+  const creatorCodeBadSteamResponse = response();
+  validateInputMiddleware({ path: "/internal/carbon/creator-codes/activate", body: { code: "RUSTY", steamId64: "not-a-steam-id", playerName: "[CLAN] Игрок 🎮" }, query: {} }, creatorCodeBadSteamResponse, () => { nextCalled = true; });
+  assert.equal(creatorCodeBadSteamResponse.statusCode, 400);
 });

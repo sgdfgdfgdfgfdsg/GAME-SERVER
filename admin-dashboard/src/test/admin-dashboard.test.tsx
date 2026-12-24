@@ -161,7 +161,7 @@ describe('Creator Codes UI', () => {
     })
 
     render(<CreatorCodesPage />)
-    expect(await screen.findByText('/RUSTY')).toBeInTheDocument()
+    expect(await screen.findAllByText('/RUSTY')).toHaveLength(2)
     expect(screen.getByText('Player One')).toBeInTheDocument()
     expect(screen.getByText('76561198000000001')).toBeInTheDocument()
     expect(screen.getByText('Отправлено')).toBeInTheDocument()

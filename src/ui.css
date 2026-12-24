@@ -639,3 +639,38 @@ html body main .btn, html body main button.btn { padding: 8px 16px !important; f
 html body main .page-section > :is(.page-heading, .giveaways-heading) h1 { font-size: 1.7rem !important; }
 html body main .page-section :is(.store-grid, .store-products, .shop-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 @media (max-width: 760px) { html body main .page-section :is(.store-grid, .store-products, .shop-grid) { grid-template-columns: 1fr !important; } }
+
+/* ===== Розыгрыши: минимализм ===== */
+html body main .giveaways-page .giveaways-heading { display: block !important; }
+html body main .giveaways-page .giveaways-heading-index { display: none !important; }
+html body main .giveaways-page .giveaway-kicker { display: none !important; }
+html body main .giveaways-page :is(.giveaways-tabs) { display: inline-flex !important; gap: 4px; padding: 3px; border: 1px solid var(--gh-line); border-radius: 10px; margin-block: 4px 16px; background: none !important; border-bottom: 1px solid var(--gh-line) !important; }
+html body main .giveaways-page .giveaways-tabs button { padding: 7px 14px !important; font: 600 13px var(--gh-body, inherit) !important; min-height: 0 !important; border-radius: 8px !important; background: none !important; border: 0 !important; color: var(--gh-muted) !important; box-shadow: none !important; }
+html body main .giveaways-page .giveaways-tabs button.is-active { background: var(--gh-accent) !important; color: #fff !important; }
+html body main .giveaways-page .giveaways-list-heading { margin: 0 0 10px; font-size: 12px; letter-spacing: .08em; color: var(--gh-muted); }
+html body main .giveaways-page .giveaway-feature { padding: 0 !important; border-radius: 12px !important; background: var(--gh-surface) !important; border: 1px solid var(--gh-line) !important; overflow: hidden; }
+html body main .giveaways-page .giveaway-feature-top { padding: 16px 20px !important; margin: 0 !important; min-height: 0 !important; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: none !important; border: 0 !important; border-bottom: 1px solid var(--gh-line) !important; }
+html body main .giveaways-page .giveaway-feature-top h2 { font-size: 1.4rem !important; margin: 0 !important; }
+html body main .giveaways-page .giveaway-feature-top p { margin: 2px 0 0; font-size: 14px; color: var(--gh-muted); }
+html body main .giveaways-page .giveaway-date-block { padding: 8px 14px !important; border-radius: 10px !important; text-align: right; background: var(--gh-surface-2) !important; }
+html body main .giveaways-page .giveaway-date-block strong { font-size: 1.15rem !important; display: block; }
+html body main .giveaways-page .giveaway-date-block :is(span, b) { font-size: 11px !important; letter-spacing: .06em; color: var(--gh-muted); }
+html body main .giveaways-page .giveaway-feature-body { display: grid !important; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 0 !important; }
+html body main .giveaways-page :is(.giveaway-prizes-list, .giveaway-entry) { padding: 16px 20px !important; background: none !important; border: 0 !important; border-radius: 0 !important; }
+html body main .giveaways-page .giveaway-entry { border-left: 1px solid var(--gh-line) !important; align-self: start; }
+html body main .giveaways-page .giveaway-subheading { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 6px; }
+html body main .giveaways-page .giveaway-subheading h3, html body main .giveaways-page .giveaway-entry h3 { font-size: 1.1rem !important; margin: 0 0 8px; }
+html body main .giveaways-page .giveaway-subheading small { font-size: 11px; color: var(--gh-muted); }
+html body main .giveaways-page .giveaway-prize-row { display: flex !important; justify-content: space-between; align-items: center; padding: 9px 0 !important; min-height: 0 !important; border-top: 1px solid var(--gh-line) !important; font-size: 14px; }
+html body main .giveaways-page .giveaway-prize-row strong { font-weight: 600; font-size: 14px !important; }
+html body main .giveaways-page .giveaway-prize-row em { font-style: normal; font-size: 11px; letter-spacing: .06em; color: var(--gh-muted); }
+html body main .giveaways-page .giveaway-entry ol { padding-left: 18px; margin: 0; display: grid; gap: 8px; font-size: 14px; }
+html body main .giveaways-page .giveaway-entry li a { display: block; margin-top: 2px; }
+html body main .giveaways-page .giveaway-connect { display: flex !important; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px !important; margin: 0 !important; border-top: 1px solid var(--gh-line) !important; background: var(--gh-surface-2) !important; border-radius: 0 !important; }
+html body main .giveaways-page .giveaway-connect strong { font-size: 14px; }
+@media (max-width: 800px) { html body main .giveaways-page .giveaway-feature-body { grid-template-columns: 1fr !important; } html body main .giveaways-page .giveaway-entry { border-left: 0 !important; border-top: 1px solid var(--gh-line) !important; } html body main .giveaways-page .giveaway-feature-top { flex-direction: column; align-items: flex-start; } }
+html body main .giveaways-page .giveaways-content { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html body main .giveaways-page .giveaway-feature { margin: 0 !important; }
+html body main .giveaways-page .giveaway-feature-top h2 { font-size: 1.6rem !important; }
+html body main .giveaways-page .giveaway-feature :is(.giveaway-feature-top, .giveaway-feature-body, .giveaway-prizes-list, .giveaway-entry, .giveaway-connect) { box-shadow: none !important; }
+html body main .giveaways-page .giveaway-connect button { padding: 7px 14px !important; font-size: 12px !important; }

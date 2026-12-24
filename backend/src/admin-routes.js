@@ -2839,7 +2839,7 @@ export function registerAdminRoutes({
     if (requestedCodeId && !CREATOR_CODE_ID_PATTERN.test(requestedCodeId)) {
       return res.status(400).json({ error: "creator_code_id_invalid" });
     }
-    const search = String(req.query.search || "").replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 100).toLowerCase();
+    const search = String(req.query.search || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 100).toLowerCase();
     try {
       const data = await supabaseCreatorCodes.listAdminData();
       const matchesSearch = (...values) => !search || values.some((value) => String(value || "").toLowerCase().includes(search));

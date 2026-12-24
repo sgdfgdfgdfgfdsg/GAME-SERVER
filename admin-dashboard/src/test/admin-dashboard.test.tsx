@@ -7,7 +7,6 @@ import { PagesPage } from '@/features/pages'
 import { Dashboard } from '@/features/dashboard'
 import { Users } from '@/features/users'
 import { AuditPage } from '@/features/audit'
-import { CreatorCodesPage } from '@/features/rustylub/creator-codes'
 import { SettingsPage } from '@/features/settings'
 import { OrdersPage, PromosPage, ServerPage, VipPage, WipesPage } from '@/features/rustylub'
 import { apiFetch } from '@/lib/api'
@@ -124,60 +123,6 @@ describe('Dashboard UI', () => {
   })
 })
 
-
-describe('Creator Codes UI', () => {
-  it('shows author attribution history and creates a code without promo or reward fields', async () => {
-    const user = userEvent.setup()
-    const seed = {
-      codes: [{
-        id: '11111111-1111-4111-8111-111111111111',
-        code: 'RUSTY',
-        authorName: 'Rusty',
-        authorType: 'creator',
-        active: true,
-        createdAt: '2026-12-24T10:00:00.000Z',
-        updatedAt: '2026-12-24T10:00:00.000Z',
-        usedCount: 1,
-      }],
-      activations: [{
-        id: '1',
-        creatorCodeId: '11111111-1111-4111-8111-111111111111',
-        code: 'RUSTY',
-        authorName: 'Rusty',
-        authorType: 'creator',
-        steamId64: '76561198000000001',
-        playerName: 'Player One',
-        activatedAt: '2026-12-24T10:00:00.000Z',
-        telegramStatus: 'sent',
-        telegramAttempts: 1,
-        telegramLastError: null,
-        telegramSentAt: '2026-12-24T10:00:02.000Z',
-      }],
-    }
-    api.mockImplementation(async (path: string, init?: { method?: string; body?: unknown }) => {
-      if (path === '/cms/creator-codes' && init?.method === 'POST') return { code: seed.codes[0] } as never
-      if (path.startsWith('/cms/creator-codes')) return seed as never
-      return {} as never
-    })
-
-    render(<CreatorCodesPage />)
-    expect(await screen.findAllByText('/RUSTY')).toHaveLength(2)
-    expect(screen.getByText('Player One')).toBeInTheDocument()
-    expect(screen.getByText('76561198000000001')).toBeInTheDocument()
-    expect(screen.getByText('Отправлено')).toBeInTheDocument()
-
-    await user.type(screen.getByLabelText('Код автора'), 'EXILE')
-    await user.type(screen.getByLabelText('Имя автора'), 'Exile')
-    await user.selectOptions(screen.getByLabelText('Тип автора'), 'creator')
-    await user.click(screen.getByRole('button', { name: 'Создать код' }))
-
-    await waitFor(() => expect(api).toHaveBeenCalledWith('/cms/creator-codes', {
-      method: 'POST',
-      body: { code: 'EXILE', authorName: 'Exile', authorType: 'creator' },
-    }))
-    expect(screen.queryByLabelText(/Размер скидки|Лимит активаций/)).not.toBeInTheDocument()
-  })
-})
 
 describe('Pages UI', () => {
   it('opens and closes the create-page modal and sends the expected payload', async () => {

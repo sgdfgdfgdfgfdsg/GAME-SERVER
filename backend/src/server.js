@@ -42,6 +42,7 @@ import { createSupabaseRateLimiter } from "./supabase-rate-limit.js";
 import { createSupabaseClansAdapter, registerClansRoutes } from "./supabase-clans.js";
 import { createSupabaseNotificationsAdapter } from "./supabase-notifications.js";
 import { createSupabaseCreatorCodesAdapter, normalizeCreatorCode, sanitizeCreatorAuthorName } from "./supabase-creator-codes.js";
+import { createCreatorCodeTelegramWebhookSender } from "./creator-code-telegram.js";
 
 function requiredEnv(name) {
   const value = process.env[name]?.trim();
@@ -131,8 +132,8 @@ const HOLDBOOST_API_KEY = process.env.HOLDBOOST_API_KEY?.trim() || "";
 const PLATEGA_PAYMENT_METHOD = Number(process.env.PLATEGA_PAYMENT_METHOD || 2);
 const VIP_SCHEDULER_SERVICE_ACCOUNT = process.env.VIP_SCHEDULER_SERVICE_ACCOUNT?.trim() || "";
 const CARBON_SYNC_SECRET = process.env.CARBON_SYNC_SECRET || "";
-const TELEGRAM_CREATOR_CODES_BOT_TOKEN = process.env.TELEGRAM_CREATOR_CODES_BOT_TOKEN?.trim() || "";
-const TELEGRAM_CREATOR_CODES_CHAT_ID = process.env.TELEGRAM_CREATOR_CODES_CHAT_ID?.trim() || "";
+const CREATOR_CODES_WEBHOOK_URL = process.env.CREATOR_CODES_WEBHOOK_URL?.trim() || "";
+const CREATOR_CODES_WEBHOOK_SECRET = process.env.CREATOR_CODES_WEBHOOK_SECRET?.trim() || "";
 const LEGAL_DETAILS_COMPLETE = process.env.LEGAL_DETAILS_COMPLETE === "true";
 const VIP_TERMS_VERSION = "store-terms-2026-12-16-v1";
 const googleAuthClient = new OAuth2Client();
@@ -3482,45 +3483,22 @@ function escapeTelegramHtml(value) {
   })[character]);
 }
 
-async function sendCreatorCodeTelegramMessage(job) {
-  const authorType = job.authorType === "admin" ? "Администратор" : "Контент-креатор";
-  const activatedAt = Number.isFinite(Date.parse(job.activatedAt || ""))
-    ? new Date(job.activatedAt).toLocaleString("ru-RU", { timeZone: "Europe/Moscow" })
-    : "Не указано";
-  const message = [
-    "<b>Новая активация кода автора</b>",
-    "<b>Код:</b> " + escapeTelegramHtml(job.code),
-    "<b>Автор:</b> " + escapeTelegramHtml(job.authorName) + " (" + authorType + ")",
-    "<b>Игрок:</b> " + escapeTelegramHtml(job.playerName),
-    "<b>SteamID64:</b> <code>" + escapeTelegramHtml(job.steamId64) + "</code>",
-    "<b>Дата:</b> " + escapeTelegramHtml(activatedAt) + " МСК",
-  ].join("\n");
-  const response = await fetch("https://api.telegram.org/bot" + TELEGRAM_CREATOR_CODES_BOT_TOKEN + "/sendMessage", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: TELEGRAM_CREATOR_CODES_CHAT_ID,
-      text: message,
-      parse_mode: "HTML",
-      disable_web_page_preview: true,
-    }),
-    signal: AbortSignal.timeout(7000),
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok || result?.ok !== true) throw new Error("telegram_send_failed");
-}
+const sendCreatorCodeTelegramMessage = createCreatorCodeTelegramWebhookSender({
+  webhookUrl: CREATOR_CODES_WEBHOOK_URL,
+  secret: CREATOR_CODES_WEBHOOK_SECRET,
+});
 
 async function processCreatorCodeTelegramQueue() {
-  if (!supabaseCreatorCodes || !TELEGRAM_CREATOR_CODES_BOT_TOKEN || !TELEGRAM_CREATOR_CODES_CHAT_ID) return;
+  if (!supabaseCreatorCodes || !CREATOR_CODES_WEBHOOK_URL || !CREATOR_CODES_WEBHOOK_SECRET) return;
   const jobs = await supabaseCreatorCodes.claimTelegramJobs(10);
   for (const job of jobs) {
     try {
       await sendCreatorCodeTelegramMessage(job);
       await supabaseCreatorCodes.markTelegramSent(job.id);
     } catch (error) {
-      await supabaseCreatorCodes.scheduleTelegramRetry(job.id, job.attempts, error?.message || "telegram_send_failed")
+      await supabaseCreatorCodes.scheduleTelegramRetry(job.id, job.attempts, "creator_code_telegram_delivery_failed")
         .catch((retryError) => console.error("Creator code Telegram retry scheduling failed:", retryError?.message || "unknown error"));
-      console.error("Creator code Telegram notification failed:", error?.message || "unknown error");
+      console.error("Creator code Telegram notification failed: delivery was not confirmed");
     }
   }
 }

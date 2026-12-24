@@ -126,12 +126,15 @@ test("validates callback and authoritative transaction against the stored order"
   });
 });
 
-test("rejects mismatched order, amount, currency, merchant and provider transaction", () => {
+test("accepts payer fees while rejecting underpayment and mismatched order details", () => {
   assert.throws(() => validatePlategaTransaction({ ...callback, payload: "another-order" }, transaction, order, "merchant-test"), /payload/);
-  assert.throws(() => validatePlategaTransaction({ ...callback, amount: 148 }, transaction, order, "merchant-test"), /amount/);
+  assert.throws(() => validatePlategaTransaction({ ...callback, amount: 148 }, transaction, order, "merchant-test"), /below order amount/);
   assert.throws(() => validatePlategaTransaction({ ...callback, currency: "USD" }, transaction, order, "merchant-test"), /currency/);
   assert.throws(() => validatePlategaTransaction(callback, { ...transaction, merchantId: "wrong" }, order, "merchant-test"), /Merchant ID/);
   assert.throws(() => validatePlategaTransaction(callback, { ...transaction, id: "wrong" }, order, "merchant-test"), /Transaction ID/);
+  assert.equal(validatePlategaTransaction({ ...callback, amount: 149.25 }, transaction, order, "merchant-test").status, "CONFIRMED");
+  assert.equal(validatePlategaTransaction(callback, { ...transaction, paymentDetails: { amount: 149.25, currency: "RUB" } }, order, "merchant-test").status, "CONFIRMED");
+  assert.throws(() => validatePlategaTransaction(callback, { ...transaction, paymentDetails: { amount: 148.99, currency: "RUB" } }, order, "merchant-test"), /below order amount/);
 });
 
 test("accepts the provider's documented legacy mechantId field", () => {

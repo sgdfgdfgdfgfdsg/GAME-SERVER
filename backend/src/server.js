@@ -2782,7 +2782,10 @@ async function plategaRequest(url, options = {}) {
     signal: AbortSignal.timeout(10000),
   });
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error("Platega API returned HTTP " + response.status);
+  if (!response.ok) {
+    const details = [payload.code, payload.traceId ? "traceId=" + payload.traceId : ""].filter(Boolean).join(" ");
+    throw new Error("Platega API returned HTTP " + response.status + (details ? " (" + details + ")" : ""));
+  }
   return payload;
 }
 

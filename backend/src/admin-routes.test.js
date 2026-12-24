@@ -17,7 +17,7 @@ const OTHER_ADMIN = "76561198000000003";
 const MODERATOR = "76561198000000004";
 const ENV_OWNER = "76561198000000005";
 
-async function setup({ extraOwnerIds = [], f7ServerToken = "", listRecentAccess = () => [], supabaseAuth = null, supabaseAdminOverviewRead = null, supabaseCommerceRead = null, supabaseCmsRead = null, supabaseRustStatsSessionRead = null, supabaseRustStatsSessionWrite = null, supabaseNotifications = null, supabaseSupportChats = null, supabaseAdminOrders = null, storageFetch = null } = {}) {
+async function setup({ extraOwnerIds = [], f7ServerToken = "", listRecentAccess = () => [], supabaseAuth = null, supabaseCreatorCodes = null, supabaseAdminOverviewRead = null, supabaseCommerceRead = null, supabaseCmsRead = null, supabaseRustStatsSessionRead = null, supabaseRustStatsSessionWrite = null, supabaseNotifications = null, supabaseSupportChats = null, supabaseAdminOrders = null, storageFetch = null } = {}) {
   const db = createFakeDb();
   const calls = { updateUser: [], revoke: [], rcon: [], rconWeb: [] };
   const auth = {
@@ -51,7 +51,7 @@ async function setup({ extraOwnerIds = [], f7ServerToken = "", listRecentAccess 
     next();
   });
   registerAdminRoutes({
-    app, db, auth, supabaseAuth, supabaseNotifications, supabaseSupportChats, supabaseAdminOrders, supabaseAdminOverviewRead, supabaseCommerceRead, supabaseCmsRead, supabaseRustStatsSessionRead, supabaseRustStatsSessionWrite, supabaseStorageUrl: storageFetch ? "https://storage-test.supabase.co" : "", supabaseStorageSecretKey: storageFetch ? "test-secret-key" : "", storageFetch: storageFetch || globalThis.fetch, FieldValue, Timestamp,
+    app, db, auth, supabaseAuth, supabaseCreatorCodes, supabaseNotifications, supabaseSupportChats, supabaseAdminOrders, supabaseAdminOverviewRead, supabaseCommerceRead, supabaseCmsRead, supabaseRustStatsSessionRead, supabaseRustStatsSessionWrite, supabaseStorageUrl: storageFetch ? "https://storage-test.supabase.co" : "", supabaseStorageSecretKey: storageFetch ? "test-secret-key" : "", storageFetch: storageFetch || globalThis.fetch, FieldValue, Timestamp,
     authenticatedSteamUid: async (req) => { const uid = req.headers["x-uid"]; if (!uid) throw new Error("unauthorized"); return String(uid); },
     requestFrontendOrigin: () => "https://rusty-lub.online",
     ownerIds: new Set([OWNER, ...extraOwnerIds]),
@@ -1774,5 +1774,53 @@ test("the admin role cannot manage pages/sections, SEO and settings, backups, th
     // Moderators are unaffected by the admin-specific restriction (their Rust moderation tools keep working).
     assert.deepEqual((await t.call(MODERATOR, "GET", "/cms/me")).body.restrictedAreas, []);
     assert.notEqual((await t.call(MODERATOR, "GET", "/cms/rust/f7-reports", undefined, site)).status, 403);
+  } finally { await t.close(); }
+});
+
+
+test("creator codes are admin-managed, searchable, and preserve activation history on deletion", async () => {
+  const calls = [];
+  const codeId = "11111111-1111-4111-8111-111111111111";
+  const codeRow = {
+    id: codeId, code: "RUSTY", author_name: "Rusty", author_type: "creator",
+    is_active: true, created_at: "2026-12-24T10:00:00.000Z", updated_at: "2026-12-24T10:00:00.000Z",
+  };
+  const supabaseCreatorCodes = {
+    listAdminData: async () => ({
+      codes: [{ id: codeId, code: "RUSTY", authorName: "Rusty", authorType: "creator", active: true, usedCount: 1 }],
+      activations: [{
+        id: "1", creatorCodeId: codeId, code: "RUSTY", authorName: "Rusty", authorType: "creator",
+        steamId64: PLAYER, playerName: "Alice", activatedAt: "2026-12-24T10:00:00.000Z",
+        telegramStatus: "sent", telegramAttempts: 1, telegramLastError: null, telegramSentAt: "2026-12-24T10:00:02.000Z",
+      }],
+    }),
+    createCode: async (input) => { calls.push(["create", input]); return { ...codeRow, code: input.code, author_name: input.authorName, author_type: input.authorType }; },
+    updateCode: async (id, patch) => { calls.push(["update", id, patch]); return { ...codeRow, code: patch.code || codeRow.code, author_name: patch.authorName || codeRow.author_name, is_active: patch.active ?? codeRow.is_active }; },
+    softDeleteCode: async (id) => { calls.push(["delete", id]); return true; },
+  };
+  const t = await setup({ supabaseCreatorCodes });
+  try {
+    assert.equal((await t.call(MODERATOR, "GET", "/cms/creator-codes")).status, 403);
+
+    const listed = await t.call(ADMIN, "GET", "/cms/creator-codes?type=creator&search=rusty");
+    assert.equal(listed.status, 200);
+    assert.equal(listed.body.codes.length, 1);
+    assert.equal(listed.body.activations[0].steamId64, PLAYER);
+
+    const created = await t.call(OWNER, "POST", "/cms/creator-codes", {
+      code: "exile", authorName: "Exile", authorType: "creator",
+    });
+    assert.equal(created.status, 201);
+    assert.equal(calls[0][0], "create");
+    assert.equal(calls[0][1].createdBy, "steam_" + OWNER);
+
+    const updated = await t.call(ADMIN, "PATCH", "/cms/creator-codes/" + codeId, { active: false });
+    assert.equal(updated.status, 200);
+    assert.deepEqual(calls[1], ["update", codeId, { active: false }]);
+
+    const deleted = await t.call(OWNER, "DELETE", "/cms/creator-codes/" + codeId);
+    assert.equal(deleted.status, 200);
+    assert.equal(deleted.body.historyPreserved, true);
+    assert.deepEqual(calls[2], ["delete", codeId]);
   } finally { await t.close(); }
 });

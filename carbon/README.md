@@ -86,9 +86,11 @@ Creator Codes let a player select one author by entering the author's command in
 
 ### Telegram notifications
 
-The backend sends a Telegram message after a successful database insert. Configure both backend-only environment variables on the Render `rustylub-auth` service:
+The backend sends activation notices through the existing `qrls` Telegram bot service. It does not create a second bot and does not need the Telegram bot token.
 
-- `TELEGRAM_CREATOR_CODES_BOT_TOKEN` — token of the Telegram bot that posts activation notices.
-- `TELEGRAM_CREATOR_CODES_CHAT_ID` — destination group or channel chat ID. Add the bot to that destination and grant it permission to send messages.
+Configure these backend-only environment variables on the Render `rustylub-auth` service:
 
-Notifications are queued in the database and retried after temporary Telegram/API failures. If these variables are not configured, player activation still works and notification records remain pending until Telegram is configured. Never put the bot token in the Carbon plugin config, the website, or Git.
+- `CREATOR_CODES_WEBHOOK_URL=https://qrls-production.up.railway.app`
+- `CREATOR_CODES_WEBHOOK_SECRET` — a random secret shared only with the `qrls` Railway service.
+
+Set the same `CREATOR_CODES_WEBHOOK_SECRET` on the Railway `qrls` service. The bot sends notices to the existing `TELEGRAM_ADMIN_IDS` and `TELEGRAM_STAFF_IDS` recipients. Notifications are queued in Supabase and retried after temporary delivery failures. If the webhook is not configured, player activation still works and notices remain pending.

@@ -76,7 +76,6 @@ function statusLabel(status: string | undefined, english: boolean) {
 // The public Render auth service is the production default. The Vite variable
 // remains an override for staging or a future backend hostname.
 const apiBase = (import.meta.env.VITE_API_BASE_URL?.trim() || "https://rustylub-auth.onrender.com").replace(/\/$/, "");
-const OWNER_STEAM_ID64 = "76561199180387602";
 
 export default function AccountPanel({ language = "ru", storeMode = false }: { language?: "ru" | "en"; stats?: boolean; storeMode?: boolean }) {
   const en = language === "en";
@@ -646,7 +645,6 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
       setError(t("Перед оформлением нужно принять условия покупки VIP Queue Pass.", "Please accept the VIP Queue Pass purchase terms before checkout."));
       return;
     }
-    const currentUser = auth?.currentUser;
     if (!vipConfig?.enabled && promo?.price !== 0) {
       setMessage(t("Оплата пока недоступна. Бесплатный промокод можно оформить без платёжной системы.", "Payment is unavailable. A free promo code can still be redeemed without a payment provider."));
       return;

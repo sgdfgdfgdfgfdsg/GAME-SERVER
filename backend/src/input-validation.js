@@ -119,7 +119,11 @@ export function isValidSteamId(value) { return typeof value === "string" && STEA
 export function isValidRconCommand(value) { return typeof value === "string" && value.length > 0 && value.length <= 500 && RCON_COMMAND.test(value); }
 
 export function validateInputMiddleware(req, res, next) {
-  const trustedStatsFields = req.path === "/internal/rust-stats/event" ? new Set(["displayName", "victimName", "label"]) : null;
+  const trustedStatsFields = req.path === "/internal/rust-stats/event"
+    ? new Set(["displayName", "victimName", "label"])
+    : req.path === "/internal/carbon/creator-codes/activate"
+      ? new Set(["playerName"])
+      : null;
   if (!inspect(req.body, true, trustedStatsFields) || !inspect(req.query, false, trustedStatsFields)) return res.status(400).json({ error: "invalid_input_characters" });
   return next();
 }

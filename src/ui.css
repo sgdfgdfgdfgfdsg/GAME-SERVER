@@ -600,3 +600,29 @@ html body main :is(.tl-row, .tl-item) { font-size: 14px; }
 html body main .lb-podium > * { box-shadow: none !important; }
 html body main .lb-podium > *:first-child { border-color: rgb(227 65 37 / 50%) !important; }
 html body main .lb-podium > *::after { display: none !important; }
+
+/* v3.3: компактные блоки */
+:root { --pg-gap: 14px; --sec-gap: 28px; }
+html body main .page-section :is(.server-card, .page-panel, .store-product-card, .store-checkout, .account-panel, .clan-panel, .giveaway-feature, .bm-card, .server-overview, .wipe-days > div, .upcoming-wipes li, .faq-section details) { padding: 16px 18px !important; border-radius: 12px !important; }
+html body main .page-section > * + * { margin-top: 14px !important; }
+html body main .page-section :is(.page-columns, .store-layout, .shop-grid, .rules-grid) { gap: 14px !important; }
+html body main .store-product-card { min-height: 0 !important; }
+html body main .store-product-card :is(h2, h3) { font-size: 1.35rem; margin: 4px 0; }
+html body main .store-product-card ul { gap: 6px; margin-block: 10px; }
+html body main .store-product-card :is(p) { margin-block: 4px; }
+html body main .gh .gh-section { padding-block: 18px !important; }
+html body main .gh .gh-head { margin-bottom: 12px; }
+html body main .gh-server .gh-server-art { max-width: 38%; }
+html body main .gh-server .gh-server-body { padding: 18px 20px !important; gap: 10px; }
+html body main .gh-steps li, html body main .gh-wipe-list li { padding: 14px 16px !important; }
+html body main .gh-faq details { padding: 12px 16px !important; margin-bottom: 8px; }
+html body main .gh-news-hero.gh-news-mini { padding: 14px 16px !important; max-width: 520px; }
+html body main .gh .gh-hero { min-height: min(72vh, 620px) !important; }
+html body main .lb-podium > * { padding: 14px 18px !important; }
+html body main .lb-podium { gap: 12px !important; margin-block: 14px !important; }
+html body main .server-overview-toolbar { grid-template-columns: minmax(220px, 340px) minmax(0, 1fr); gap: 18px; }
+html body main .server-overview-details { gap: 18px; padding-top: 12px !important; }
+html body main .showcase-info, html body main .showcase-aside { padding: 18px 20px !important; }
+html body main .page-tools :is(.tl-panel, .tl-side) { padding: 14px !important; }
+html body main :is(.account-panel, .clan-panel) > * + * { margin-top: 10px; }
+html body main .site-footer, html body footer { padding-block: 28px 20px; }

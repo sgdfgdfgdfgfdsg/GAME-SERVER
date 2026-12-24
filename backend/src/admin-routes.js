@@ -2874,7 +2874,7 @@ export function registerAdminRoutes({
     try {
       const created = await supabaseCreatorCodes.createCode({ code, authorName, authorType, createdBy: context.uid });
       if (!created) return res.status(503).json({ error: "creator_codes_unavailable" });
-      await audit(context, "creator_code_create", code, { authorName, authorType });
+      await audit(context, "creator_code_create", code, { authorName, authorType }).catch((error) => console.warn("Creator code audit failed:", error?.message || "unknown error"));
       return res.status(201).json({ code: {
         id: created.id, code: created.code, authorName: created.author_name,
         authorType: created.author_type, active: created.is_active === true,
@@ -2910,7 +2910,7 @@ export function registerAdminRoutes({
     try {
       const updated = await supabaseCreatorCodes.updateCode(id, patch);
       if (!updated) return res.status(404).json({ error: "creator_code_not_found" });
-      await audit(context, "creator_code_update", updated.code, { fields: Object.keys(body) });
+      await audit(context, "creator_code_update", updated.code, { fields: Object.keys(body) }).catch((error) => console.warn("Creator code audit failed:", error?.message || "unknown error"));
       return res.status(200).json({ code: {
         id: updated.id, code: updated.code, authorName: updated.author_name,
         authorType: updated.author_type, active: updated.is_active === true,
@@ -2931,7 +2931,7 @@ export function registerAdminRoutes({
     try {
       const deleted = await supabaseCreatorCodes.softDeleteCode(id);
       if (!deleted) return res.status(404).json({ error: "creator_code_not_found" });
-      await audit(context, "creator_code_delete", id, { historyPreserved: true });
+      await audit(context, "creator_code_delete", id, { historyPreserved: true }).catch((error) => console.warn("Creator code audit failed:", error?.message || "unknown error"));
       return res.status(200).json({ ok: true, historyPreserved: true });
     } catch (error) {
       console.error("Creator code delete failed:", error?.message || "unknown error");

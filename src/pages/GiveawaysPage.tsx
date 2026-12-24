@@ -38,9 +38,9 @@ export default function GiveawaysPage({ language = "ru" }: { language?: "ru" | "
       <header className="giveaways-subsite-header">
         <a href="/" aria-label="Rusty.Lub — главная"><img src="/brand/rustylub-logo.jpeg" alt="Rusty.Lub" /></a>
         <nav aria-label={en ? "Site navigation" : "Навигация"}>
-          <a href="/">{en ? "HOME" : "ГЛАВНАЯ"}</a>
-          <a href="/servers">{en ? "SERVERS" : "СЕРВЕРЫ"}</a>
-          <a href="/news">{en ? "NEWS" : "НОВОСТИ"}</a>
+          <a href={en ? "/en" : "/"}>{en ? "HOME" : "ГЛАВНАЯ"}</a>
+          <a href={en ? "/en/servers" : "/servers"}>{en ? "SERVERS" : "СЕРВЕРЫ"}</a>
+          <a href={en ? "/en/news" : "/news"}>{en ? "NEWS" : "НОВОСТИ"}</a>
         </nav>
         <a className="giveaways-header-telegram" href="https://t.me/rustylub" target="_blank" rel="noreferrer">TELEGRAM ↗</a>
       </header>

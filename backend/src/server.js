@@ -8,7 +8,7 @@ import { applicationDefault, cert, getApps, initializeApp } from "firebase-admin
 import { verifyFirebaseIdToken } from "./auth-security.js";
 import { getAuth } from "firebase-admin/auth";
 import { FieldPath, FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
-import { buildPlategaCreateRequest, constantTimeEqual, isFullyRefunded, paymentEventKey, validatePlategaTransaction, isSafePlategaRedirect, isCheckoutLockActive, isValidVipRuntimeConfig, calculateVipPeriod, restoreVipPeriod } from "./payments.js";
+import { buildPlategaCreateRequest, isPlategaCallbackProbe, constantTimeEqual, isFullyRefunded, paymentEventKey, validatePlategaTransaction, isSafePlategaRedirect, isCheckoutLockActive, isValidVipRuntimeConfig, calculateVipPeriod, restoreVipPeriod } from "./payments.js";
 import { createCachedServerStatusReader } from "./server-status.js";
 import { readPlayerStats, readPlayerRank, emptyPlayerStats } from "./my-stats.js";
 import { cleanPlayerStats } from "./stat-keys.js";
@@ -3758,6 +3758,7 @@ app.post("/payments/platega/callback", async (req, res) => {
   if (!constantTimeEqual(PLATEGA_MERCHANT_ID, String(req.headers["x-merchantid"] || "")) ||
       !constantTimeEqual(PLATEGA_SECRET, String(req.headers["x-secret"] || ""))) return res.sendStatus(401);
   const callback = req.body;
+  if (isPlategaCallbackProbe(callback)) return res.sendStatus(200);
   if (!callback || typeof callback.id !== "string" || typeof callback.payload !== "string") {
     return res.status(400).json({ error: "invalid_callback" });
   }

@@ -565,3 +565,17 @@ html body main .server-overview-map a { display: block; }
 html body main .server-overview-map img { display: block; min-height: 260px; }
 html body main .gh-wipe-list li.is-next { box-shadow: none !important; background: var(--gh-surface) !important; border-color: rgb(227 65 37 / 45%) !important; }
 html body main .gh-wipe-list li.is-next::after { display: none !important; }
+
+/* ===== v3 pages: компактные шапки, единая колонка, меньше анимации ===== */
+html body main .page-section > :is(.page-heading, .giveaways-heading) { background: none !important; border-bottom: 1px solid var(--gh-line) !important; padding: 28px var(--pg-pad, 20px) 20px !important; min-height: 0 !important; max-width: 1120px; margin-inline: auto; }
+html body main .page-section > :is(.page-heading, .giveaways-heading)::before { display: none !important; }
+html body main .page-section > .page-heading .page-lead, html body main .page-section > .page-heading p { font-size: .95rem; margin: 6px 0 0; max-width: 64ch; }
+html body main .page-section > :not(.page-heading):not(.giveaways-heading) { max-width: 1120px; margin-inline: auto; width: 100%; }
+html body main .page-section { padding-block: 0 48px !important; }
+html body main .page-section *, html body main .page-section *::before { animation-duration: .01s !important; animation-delay: 0s !important; }
+html body main .giveaways-page .giveaways-heading h1, html body main .giveaways-heading h1 { font-family: "Neucha", "Manrope", sans-serif !important; font-size: clamp(1.8rem, 3vw, 2.4rem) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; line-height: 1.1 !important; }
+html body main .giveaways-heading :is(.giveaway-mark, img, svg) { max-height: 48px; width: auto; }
+html body main .page-section :is(.server-card, .page-panel, .store-product-card, .account-panel, .clan-panel, .faq-section details) { box-shadow: none !important; }
+.page-tools .tl-note { position: relative; z-index: 0; max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 760px) { html body main .page-section > :is(.page-heading, .giveaways-heading) { padding: 20px 16px 14px !important; } }
+html body main .giveaways-page .giveaways-heading h1, html body main .giveaways-page h1 { font-size: clamp(1.8rem, 3vw, 2.4rem) !important; text-transform: none !important; font-family: "Neucha", "Manrope", sans-serif !important; letter-spacing: 0 !important; }

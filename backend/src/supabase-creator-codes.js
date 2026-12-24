@@ -112,7 +112,7 @@ export function createSupabaseCreatorCodesAdapter({ projectUrl, secretKey, fetch
       limit: "200",
     });
     const activationsParams = new URLSearchParams({
-      select: "id,creator_code_id,steam_id64,player_name,activated_at,telegram_status,telegram_attempts,telegram_last_error,telegram_sent_at,creator_codes!inner(code,author_name,author_type)",
+      select: "id,creator_code_id,code_snapshot,author_name_snapshot,author_type_snapshot,steam_id64,player_name,activated_at,telegram_status,telegram_attempts,telegram_last_error,telegram_sent_at",
       order: "activated_at.desc",
       limit: "2000",
     });
@@ -134,9 +134,9 @@ export function createSupabaseCreatorCodesAdapter({ projectUrl, secretKey, fetch
       activations: activationRows.map((row) => ({
         id: String(row.id),
         creatorCodeId: row.creator_code_id,
-        code: row.creator_codes?.code || "",
-        authorName: row.creator_codes?.author_name || "",
-        authorType: row.creator_codes?.author_type || "",
+        code: row.code_snapshot || "",
+        authorName: row.author_name_snapshot || "",
+        authorType: row.author_type_snapshot || "",
         steamId64: row.steam_id64,
         playerName: row.player_name,
         activatedAt: row.activated_at,

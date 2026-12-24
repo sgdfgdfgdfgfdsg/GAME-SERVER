@@ -72,3 +72,23 @@ Collects per-player counters and sends them to `/internal/rust-stats/event` ever
 - Accuracy = `bulletsHit / bulletsFired`; hits are counted on players and animals.
 - Raiding: `raidBlocksDestroyed` / `raidDoorsDestroyed` count other players' building blocks and doors destroyed by a player, plus C4, satchel and rocket counters.
 - After updating, reload with `c.reload RustyLubPlayerStats` and watch the console for `statistics event ... accepted by backend: HTTP 202`.
+
+## Creator Codes (`RustyLubCreatorCodes.cs`)
+
+Creator Codes let a player select one author by entering the author's command in the Rust chat, for example `/rusty`, `/exile` or `/cheater`.
+
+- Install `RustyLubCreatorCodes.cs` in the Carbon plugins directory and load it with `c.load RustyLubCreatorCodes`.
+- The plugin creates `carbon/config/RustyLubCreatorCodes.json`. Set `Shared secret` to the exact same 32+ character value as `CARBON_SYNC_SECRET` on the backend. Keep the API URL as `https://rustylub-auth.onrender.com`.
+- The plugin refreshes active codes from the backend every 60 seconds. A code is checked against the database again when a player enters it, so a recently disabled code is rejected even if its command is still cached by the server.
+- On the first successful activation, the player receives a private chat reply thanking them for supporting the author. A SteamID64 can be linked to only one author for all time.
+- The backend stores activations in Supabase. Data is not stored in the plugin's local data files and is not reset by map or global wipes.
+- Creator Codes do not grant discounts, items, VIP, permissions, points or any other gameplay advantage.
+
+### Telegram notifications
+
+The backend sends a Telegram message after a successful database insert. Configure both backend-only environment variables on the Render `rustylub-auth` service:
+
+- `TELEGRAM_CREATOR_CODES_BOT_TOKEN` — token of the Telegram bot that posts activation notices.
+- `TELEGRAM_CREATOR_CODES_CHAT_ID` — destination group or channel chat ID. Add the bot to that destination and grant it permission to send messages.
+
+Notifications are queued in the database and retried after temporary Telegram/API failures. If these variables are not configured, player activation still works and notification records remain pending until Telegram is configured. Never put the bot token in the Carbon plugin config, the website, or Git.

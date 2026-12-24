@@ -91,8 +91,11 @@ export function validatePlategaTransaction(callback, transaction, order, merchan
   if (typeof callback.id !== "string" || callback.id !== transaction.id) throw new Error("Transaction ID mismatch");
   if (!PLATEGA_STATUSES.has(callback.status) || !PLATEGA_STATUSES.has(transaction.status)) throw new Error("Unknown payment status");
   if (callback.payload !== order.id || transaction.payload !== order.id) throw new Error("Order payload mismatch");
-  if (toMinorUnits(callback.amount) !== toMinorUnits(order.amount)) throw new Error("Callback amount mismatch");
-  if (toMinorUnits(transaction.paymentDetails?.amount) !== toMinorUnits(order.amount)) throw new Error("Provider amount mismatch");
+  const expectedAmount = toMinorUnits(order.amount);
+  // SBP may add the payer's fee to the callback/provider amount. Never accept
+  // an underpayment, but do not reject a valid payment for that extra fee.
+  if (toMinorUnits(callback.amount) < expectedAmount) throw new Error("Callback amount below order amount");
+  if (toMinorUnits(transaction.paymentDetails?.amount) < expectedAmount) throw new Error("Provider amount below order amount");
   if (String(callback.currency).toUpperCase() !== String(order.currency).toUpperCase()) throw new Error("Callback currency mismatch");
   if (String(transaction.paymentDetails?.currency).toUpperCase() !== String(order.currency).toUpperCase()) throw new Error("Provider currency mismatch");
   const providerMerchantId = transaction.merchantId || transaction.mechantId;

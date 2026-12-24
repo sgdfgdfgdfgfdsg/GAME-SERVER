@@ -554,7 +554,6 @@ html body main :is(.gh-steps li, .gh-wipe-list li):hover { transform: none; }
 html body main .gh .gh-section { padding-block: 28px !important; border-top: 0 !important; }
 html body main .gh .gh-section:first-of-type { padding-top: 12px !important; }
 /* единая колонка */
-html body main .gh .gh-section, html body main .page-section { max-width: 1120px; margin-inline: auto; }
 /* карта сервера крупнее */
 html body main .server-overview-toolbar { display: grid !important; grid-template-columns: minmax(280px, 460px) minmax(0, 1fr); gap: 28px; align-items: start; }
 html body main .server-overview-map { width: 100% !important; max-width: none !important; margin: 0; }
@@ -567,10 +566,9 @@ html body main .gh-wipe-list li.is-next { box-shadow: none !important; backgroun
 html body main .gh-wipe-list li.is-next::after { display: none !important; }
 
 /* ===== v3 pages: компактные шапки, единая колонка, меньше анимации ===== */
-html body main .page-section > :is(.page-heading, .giveaways-heading) { background: none !important; border-bottom: 1px solid var(--gh-line) !important; padding: 28px var(--pg-pad, 20px) 20px !important; min-height: 0 !important; max-width: 1120px; margin-inline: auto; }
+html body main .page-section > :is(.page-heading, .giveaways-heading) { background: none !important; border-bottom: 1px solid var(--gh-line) !important; padding: 28px var(--pg-pad, 20px) 20px !important; min-height: 0 !important; }
 html body main .page-section > :is(.page-heading, .giveaways-heading)::before { display: none !important; }
 html body main .page-section > .page-heading .page-lead, html body main .page-section > .page-heading p { font-size: .95rem; margin: 6px 0 0; max-width: 64ch; }
-html body main .page-section > :not(.page-heading):not(.giveaways-heading) { max-width: 1120px; margin-inline: auto; width: 100%; }
 html body main .page-section { padding-block: 0 48px !important; }
 html body main .page-section *, html body main .page-section *::before { animation-duration: .01s !important; animation-delay: 0s !important; }
 html body main .giveaways-page .giveaways-heading h1, html body main .giveaways-heading h1 { font-family: "Neucha", "Manrope", sans-serif !important; font-size: clamp(1.8rem, 3vw, 2.4rem) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; line-height: 1.1 !important; }
@@ -579,3 +577,13 @@ html body main .page-section :is(.server-card, .page-panel, .store-product-card,
 .page-tools .tl-note { position: relative; z-index: 0; max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 760px) { html body main .page-section > :is(.page-heading, .giveaways-heading) { padding: 20px 16px 14px !important; } }
 html body main .giveaways-page .giveaways-heading h1, html body main .giveaways-page h1 { font-size: clamp(1.8rem, 3vw, 2.4rem) !important; text-transform: none !important; font-family: "Neucha", "Manrope", sans-serif !important; letter-spacing: 0 !important; }
+
+/* v3.1: всё по ширине экрана, единые боковые поля */
+:root { --edge: clamp(16px, 3vw, 48px); }
+html body main .gh .gh-section { width: 100% !important; max-width: none !important; margin: 0 !important; padding-inline: var(--edge) !important; box-sizing: border-box; }
+html body main .page-section { width: 100% !important; max-width: none !important; margin: 0 !important; padding-inline: var(--edge) !important; box-sizing: border-box; }
+html body main .page-section > :is(.page-heading, .giveaways-heading) { margin: 0 calc(var(--edge) * -1) 24px !important; padding: 24px var(--edge) 18px !important; max-width: none !important; width: auto !important; }
+html body main .page-section > * { max-width: none; }
+html body main .gh .gh-server { max-width: none; }
+html body main .page-section > :is(.page-heading, .giveaways-heading) { margin: 0 0 20px !important; padding: 22px 0 16px !important; }
+@media (min-width: 1100px) { .page-tools .tl-note { padding-right: 340px; } }

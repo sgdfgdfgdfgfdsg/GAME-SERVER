@@ -2842,15 +2842,14 @@ export function registerAdminRoutes({
     const search = String(req.query.search || "").replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 100).toLowerCase();
     try {
       const data = await supabaseCreatorCodes.listAdminData();
-      const matchesSearch = (value) => !search || String(value || "").toLowerCase().includes(search);
+      const matchesSearch = (...values) => !search || values.some((value) => String(value || "").toLowerCase().includes(search));
       const codes = data.codes.filter((row) =>
         (!requestedType || row.authorType === requestedType) &&
-        matchesSearch(row.code) && matchesSearch(row.authorName));
+        matchesSearch(row.code, row.authorName));
       const activations = data.activations.filter((row) =>
         (!requestedType || row.authorType === requestedType) &&
         (!requestedCodeId || row.creatorCodeId === requestedCodeId) &&
-        matchesSearch(row.code) && matchesSearch(row.authorName) &&
-        matchesSearch(row.playerName) && matchesSearch(row.steamId64)
+        matchesSearch(row.code, row.authorName, row.playerName, row.steamId64)
       ).slice(0, 1000);
       return res.setHeader("Cache-Control", "no-store").status(200).json({ codes, activations });
     } catch (error) {

@@ -28,6 +28,11 @@ export const PLATEGA_STATUSES = new Set([
   "DISPUTED",
 ]);
 
+export function isPlategaCallbackProbe(callback) {
+  return callback !== null && typeof callback === "object" &&
+    !Array.isArray(callback) && Object.keys(callback).length === 0;
+}
+
 export function constantTimeEqual(expected, actual) {
   if (typeof expected !== "string" || typeof actual !== "string" || !expected || !actual) return false;
   const left = Buffer.from(expected, "utf8");

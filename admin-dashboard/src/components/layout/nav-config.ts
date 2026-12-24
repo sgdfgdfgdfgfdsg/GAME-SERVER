@@ -1,6 +1,6 @@
 import {
   IconActivity, IconBell, IconCalendarClock, IconClipboardList, IconCrown, IconFileText, IconHistory, IconLayoutDashboard,
-  IconMessageCircle, IconServer, IconSettings, IconShieldLock, IconShoppingCart, IconTicket, IconUsers, IconUsersGroup,
+  IconMessageCircle, IconServer, IconSettings, IconShieldLock, IconShoppingCart, IconTicket, IconUserCheck, IconUsers, IconUsersGroup,
 } from '@tabler/icons-react'
 
 export type AdminRole = 'owner' | 'admin' | 'moderator'
@@ -31,6 +31,7 @@ export const navGroups: NavGroup[] = [
     { label: 'Чаты заказов', to: '/support-orders', icon: IconMessageCircle, min: 'moderator', badge: 'supportOrder', keywords: 'обращения по заказам' },
     { label: 'Кланы', to: '/clans', icon: IconUsersGroup, min: 'admin' },
     { label: 'Логи игроков', to: '/user-logs', icon: IconHistory, min: 'admin' },
+    { label: 'Коды авторов', to: '/creator-codes', icon: IconUserCheck, min: 'admin', keywords: 'creator codes авторские коды поддержка авторов' },
   ] },
   { title: 'Магазин', items: [
     { label: 'Заказы', to: '/orders', icon: IconShoppingCart, min: 'moderator', badge: 'ordersPending', keywords: 'оплата платежи' },

@@ -41,6 +41,7 @@ import { createSupabaseCommerceReadAdapter } from "./supabase-commerce-read.js";
 import { createSupabaseRateLimiter } from "./supabase-rate-limit.js";
 import { createSupabaseClansAdapter, registerClansRoutes } from "./supabase-clans.js";
 import { createSupabaseNotificationsAdapter } from "./supabase-notifications.js";
+import { createSupabaseCreatorCodesAdapter, normalizeCreatorCode, sanitizeCreatorAuthorName } from "./supabase-creator-codes.js";
 
 function requiredEnv(name) {
   const value = process.env[name]?.trim();
@@ -130,6 +131,8 @@ const HOLDBOOST_API_KEY = process.env.HOLDBOOST_API_KEY?.trim() || "";
 const PLATEGA_PAYMENT_METHOD = Number(process.env.PLATEGA_PAYMENT_METHOD || 2);
 const VIP_SCHEDULER_SERVICE_ACCOUNT = process.env.VIP_SCHEDULER_SERVICE_ACCOUNT?.trim() || "";
 const CARBON_SYNC_SECRET = process.env.CARBON_SYNC_SECRET || "";
+const TELEGRAM_CREATOR_CODES_BOT_TOKEN = process.env.TELEGRAM_CREATOR_CODES_BOT_TOKEN?.trim() || "";
+const TELEGRAM_CREATOR_CODES_CHAT_ID = process.env.TELEGRAM_CREATOR_CODES_CHAT_ID?.trim() || "";
 const LEGAL_DETAILS_COMPLETE = process.env.LEGAL_DETAILS_COMPLETE === "true";
 const VIP_TERMS_VERSION = "store-terms-2026-12-16-v1";
 const googleAuthClient = new OAuth2Client();
@@ -225,6 +228,9 @@ const supabaseDiscordBoosts = SUPABASE_URL && SUPABASE_SECRET_KEY
   : null;
 const supabaseClans = SUPABASE_URL && SUPABASE_SECRET_KEY
   ? createSupabaseClansAdapter({ projectUrl: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY })
+  : null;
+const supabaseCreatorCodes = SUPABASE_URL && SUPABASE_SECRET_KEY
+  ? createSupabaseCreatorCodesAdapter({ projectUrl: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY })
   : null;
 const app = express();
 const privateAccess = createPrivateAccessTools({ db, FieldValue, Timestamp, secret: RATE_LIMIT_HASH_SECRET, authenticatedSteamUid, supabaseCommerceRead: supabaseAdminData, supabaseAuth });
@@ -3470,6 +3476,91 @@ function logCarbonPollDegradation(error, stage) {
     error?.code || "", error?.message || "unknown error");
 }
 
+function escapeTelegramHtml(value) {
+  return String(value ?? "").replace(/[&<>"]/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;",
+  })[character]);
+}
+
+async function sendCreatorCodeTelegramMessage(job) {
+  const authorType = job.authorType === "admin" ? "Администратор" : "Контент-креатор";
+  const activatedAt = Number.isFinite(Date.parse(job.activatedAt || ""))
+    ? new Date(job.activatedAt).toLocaleString("ru-RU", { timeZone: "Europe/Moscow" })
+    : "Не указано";
+  const message = [
+    "<b>Новая активация кода автора</b>",
+    "<b>Код:</b> " + escapeTelegramHtml(job.code),
+    "<b>Автор:</b> " + escapeTelegramHtml(job.authorName) + " (" + authorType + ")",
+    "<b>Игрок:</b> " + escapeTelegramHtml(job.playerName),
+    "<b>SteamID64:</b> <code>" + escapeTelegramHtml(job.steamId64) + "</code>",
+    "<b>Дата:</b> " + escapeTelegramHtml(activatedAt) + " МСК",
+  ].join("\n");
+  const response = await fetch("https://api.telegram.org/bot" + TELEGRAM_CREATOR_CODES_BOT_TOKEN + "/sendMessage", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: TELEGRAM_CREATOR_CODES_CHAT_ID,
+      text: message,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    }),
+    signal: AbortSignal.timeout(7000),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result?.ok !== true) throw new Error("telegram_send_failed");
+}
+
+async function processCreatorCodeTelegramQueue() {
+  if (!supabaseCreatorCodes || !TELEGRAM_CREATOR_CODES_BOT_TOKEN || !TELEGRAM_CREATOR_CODES_CHAT_ID) return;
+  const jobs = await supabaseCreatorCodes.claimTelegramJobs(10);
+  for (const job of jobs) {
+    try {
+      await sendCreatorCodeTelegramMessage(job);
+      await supabaseCreatorCodes.markTelegramSent(job.id);
+    } catch (error) {
+      await supabaseCreatorCodes.scheduleTelegramRetry(job.id, job.attempts, error?.message || "telegram_send_failed")
+        .catch((retryError) => console.error("Creator code Telegram retry scheduling failed:", retryError?.message || "unknown error"));
+      console.error("Creator code Telegram notification failed:", error?.message || "unknown error");
+    }
+  }
+}
+
+app.get("/internal/carbon/creator-codes", async (req, res) => {
+  if (!isCarbonBridgeRequest(req)) return res.sendStatus(401);
+  if (!supabaseCreatorCodes) return res.status(503).json({ error: "creator_codes_unavailable" });
+  try {
+    const codes = await supabaseCreatorCodes.listActiveCodes();
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ codes });
+  } catch (error) {
+    console.error("Carbon creator code list failed:", error?.message || "unknown error");
+    return res.status(503).json({ error: "creator_codes_unavailable" });
+  }
+});
+
+app.post("/internal/carbon/creator-codes/activate", async (req, res) => {
+  if (!isCarbonBridgeRequest(req)) return res.sendStatus(401);
+  if (!supabaseCreatorCodes) return res.status(503).json({ error: "creator_codes_unavailable" });
+  const code = normalizeCreatorCode(req.body?.code);
+  const steamId64 = String(req.body?.steamId64 || "");
+  const playerName = sanitizeCreatorAuthorName(String(req.body?.playerName || "")) || "Unknown player";
+  if (!code || !/^7656119[0-9]{10}$/.test(steamId64)) {
+    return res.status(400).json({ error: "creator_code_input_invalid" });
+  }
+  try {
+    const result = await supabaseCreatorCodes.activate({ code, steamId64, playerName });
+    if (result.status === "activated") {
+      void processCreatorCodeTelegramQueue().catch((error) =>
+        console.error("Creator code Telegram queue failed:", error?.message || "unknown error"));
+    }
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Carbon creator code activation failed:", error?.message || "unknown error");
+    const status = error?.message === "creator_code_input_invalid" ? 400 : 503;
+    return res.status(status).json({ error: status === 400 ? "creator_code_input_invalid" : "creator_codes_unavailable" });
+  }
+});
+
 app.get("/internal/carbon/jobs", async (req, res) => {
   if (!isCarbonBridgeRequest(req)) return res.sendStatus(401);
 
@@ -4117,7 +4208,7 @@ app.post("/internal/vip/reconcile", async (req, res) => {
 });
 
 registerAdminRoutes({
-  app, db, auth, supabaseAuth, supabaseNotifications, supabaseAdminOrders, supabaseSupportChats, supabaseCommerceRead: supabaseAdminData, supabaseAdminOverviewRead, supabaseCmsRead: supabaseAdminOverviewRead, supabaseCommerceEnabled: process.env.SUPABASE_COMMERCE_READ_ENABLED === "true", supabaseRustStats, supabaseRustStatsRead, supabaseRustStatsSessionRead, supabaseRustStatsSessionWrite, supabaseUserActivityLog, supabaseStorageUrl: SUPABASE_URL, supabaseStorageSecretKey: SUPABASE_SECRET_KEY, FieldValue, Timestamp, authenticatedSteamUid, requestFrontendOrigin,
+  app, db, auth, supabaseAuth, supabaseCreatorCodes, supabaseNotifications, supabaseAdminOrders, supabaseSupportChats, supabaseCommerceRead: supabaseAdminData, supabaseAdminOverviewRead, supabaseCmsRead: supabaseAdminOverviewRead, supabaseCommerceEnabled: process.env.SUPABASE_COMMERCE_READ_ENABLED === "true", supabaseRustStats, supabaseRustStatsRead, supabaseRustStatsSessionRead, supabaseRustStatsSessionWrite, supabaseUserActivityLog, supabaseStorageUrl: SUPABASE_URL, supabaseStorageSecretKey: SUPABASE_SECRET_KEY, FieldValue, Timestamp, authenticatedSteamUid, requestFrontendOrigin,
   ownerIds: CMS_OWNER_IDS, setBlockedIpCache: privateAccess.setBlockedIpCache, listRecentAccess: privateAccess.listRecent, onBanChanged: forgetBanCache, sendRconCommand, sendWebRconCommand, webRconEventStream, f7ServerToken: RUST_F7_SERVER_TOKEN,
   muteCommandTemplate: RCON_MUTE_COMMAND_TEMPLATE, unmuteCommandTemplate: RCON_UNMUTE_COMMAND_TEMPLATE,
   ensurePublicId: (uid) => ensurePublicId(db, FieldValue, uid),
@@ -4133,6 +4224,16 @@ registerAdminRoutes({
 });
 
 
+
+if (process.env.NODE_ENV !== "test") {
+  const creatorCodeTelegramTimer = setInterval(() => {
+    void processCreatorCodeTelegramQueue().catch((error) =>
+      console.error("Creator code Telegram worker failed:", error?.message || "unknown error"));
+  }, 30_000);
+  creatorCodeTelegramTimer.unref?.();
+  void processCreatorCodeTelegramQueue().catch((error) =>
+    console.error("Creator code Telegram worker failed:", error?.message || "unknown error"));
+}
 
 if (process.env.NODE_ENV !== "test") {
   const cleanupExpiredLogs = () => purgeExpiredPrivateAccessLogs(db, Timestamp, Date.now(), supabaseAdminData)

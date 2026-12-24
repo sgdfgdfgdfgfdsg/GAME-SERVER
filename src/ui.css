@@ -626,3 +626,16 @@ html body main .showcase-info, html body main .showcase-aside { padding: 18px 20
 html body main .page-tools :is(.tl-panel, .tl-side) { padding: 14px !important; }
 html body main :is(.account-panel, .clan-panel) > * + * { margin-top: 10px; }
 html body main .site-footer, html body footer { padding-block: 28px 20px; }
+
+/* v3.4: общий масштаб интерфейса ~ -12% */
+html { font-size: 14px !important; }
+@media (min-width: 1600px) { html { font-size: 14.5px !important; } }
+html body main .gh .gh-hero { min-height: min(60vh, 520px) !important; }
+html body main .gh .gh-hero h1 { font-size: clamp(2rem, 4vw, 2.8rem) !important; }
+html body main .gh .gh-lead { font-size: .95rem !important; max-width: 52ch; }
+html body main .gh-server { max-height: none; }
+html body main .gh-server .gh-server-art { max-width: 30%; }
+html body main .btn, html body main button.btn { padding: 8px 16px !important; font-size: 14px !important; }
+html body main .page-section > :is(.page-heading, .giveaways-heading) h1 { font-size: 1.7rem !important; }
+html body main .page-section :is(.store-grid, .store-products, .shop-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+@media (max-width: 760px) { html body main .page-section :is(.store-grid, .store-products, .shop-grid) { grid-template-columns: 1fr !important; } }

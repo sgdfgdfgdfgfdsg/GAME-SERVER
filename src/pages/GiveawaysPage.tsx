@@ -35,6 +35,15 @@ export default function GiveawaysPage({ language = "ru" }: { language?: "ru" | "
     </video>
     <div className="giveaways-video-shade" aria-hidden="true" />
     <div className="giveaways-landing-inner">
+      <header className="giveaways-subsite-header">
+        <a href="/" aria-label="Rusty.Lub — главная"><img src="/brand/rustylub-logo.jpeg" alt="Rusty.Lub" /></a>
+        <nav aria-label={en ? "Site navigation" : "Навигация"}>
+          <a href="/">{en ? "HOME" : "ГЛАВНАЯ"}</a>
+          <a href="/servers">{en ? "SERVERS" : "СЕРВЕРЫ"}</a>
+          <a href="/news">{en ? "NEWS" : "НОВОСТИ"}</a>
+        </nav>
+        <a className="giveaways-header-telegram" href="https://t.me/rustylub" target="_blank" rel="noreferrer">TELEGRAM ↗</a>
+      </header>
       <div className="giveaways-intro">
         <span className="giveaways-eyebrow">RUSTY.LUB <i /> {en ? "COMMUNITY EVENT" : "РОЗЫГРЫШ СООБЩЕСТВА"}</span>
         <h1 id="giveaways-title">{en ? "GIVEAWAY" : "РОЗЫГРЫШ"}</h1>

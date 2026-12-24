@@ -50,7 +50,7 @@ test("activation calls the atomic database function with validated Steam identit
   });
 
   const result = await adapter.activate({ code: "rusty", steamId64: STEAM_ID, playerName: "Player" });
-  assert.match(requestUrl, /rpc/activate_creator_code$/);
+  assert.ok(requestUrl.endsWith("/rpc/activate_creator_code"));
   assert.deepEqual(payload, { p_code: "RUSTY", p_steam_id64: STEAM_ID, p_player_name: "Player" });
   assert.equal(result.status, "activated");
   assert.equal(result.activationId, 17);

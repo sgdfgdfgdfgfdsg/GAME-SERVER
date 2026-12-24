@@ -409,3 +409,18 @@
   .giveaways-connect-line { grid-column: auto; grid-row: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .giveaways-background { display: none; } }
+
+.giveaways-subsite-header { display:flex; align-items:center; gap:30px; min-height:54px; margin-bottom:clamp(34px,5vh,62px); padding-bottom:12px; border-bottom:1px solid rgb(255 255 255 / .2); }
+.giveaways-subsite-header>a:first-child { display:flex; align-items:center; flex:0 0 auto; width:150px; height:48px; overflow:hidden; }
+.giveaways-subsite-header>a:first-child img { display:block; width:100%; height:100%; object-fit:contain; object-position:left center; }
+.giveaways-subsite-header nav { display:flex; flex:1; align-items:center; gap:clamp(16px,3vw,42px); }
+.giveaways-subsite-header nav a,.giveaways-header-telegram { color:#c8c8c2; font-size:11px; font-weight:600; letter-spacing:.1em; text-decoration:none; }
+.giveaways-subsite-header nav a:hover,.giveaways-header-telegram:hover { color:#fff; }
+.giveaways-header-telegram { white-space:nowrap; }
+@media(max-width:600px) {
+ .giveaways-subsite-header { gap:12px; margin-bottom:28px; }
+ .giveaways-subsite-header>a:first-child { width:104px; height:42px; }
+ .giveaways-subsite-header nav { gap:12px; }
+ .giveaways-subsite-header nav a { font-size:9px; }
+ .giveaways-header-telegram { font-size:9px; }
+}

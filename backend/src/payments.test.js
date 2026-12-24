@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildPlategaCreateRequest,
+  isPlategaCallbackProbe,
   buildVipGrantCommand,
   buildVipRemoveCommand,
   constantTimeEqual,
@@ -29,6 +30,13 @@ const transaction = {
   payload: orderId,
   refundedAmount: 0,
 };
+
+test("accepts only an empty JSON object as the Platega callback URL probe", () => {
+  assert.equal(isPlategaCallbackProbe({}), true);
+  assert.equal(isPlategaCallbackProbe({ id: "payment" }), false);
+  assert.equal(isPlategaCallbackProbe([]), false);
+  assert.equal(isPlategaCallbackProbe(null), false);
+});
 
 test("Platega credentials are compared without timing-safe length errors", () => {
   assert.equal(constantTimeEqual("secret", "secret"), true);

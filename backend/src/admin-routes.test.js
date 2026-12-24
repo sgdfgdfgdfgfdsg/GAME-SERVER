@@ -1807,6 +1807,11 @@ test("creator codes are admin-managed, searchable, and preserve activation histo
     assert.equal(listed.body.codes.length, 1);
     assert.equal(listed.body.activations[0].steamId64, PLAYER);
 
+    const playerSearch = await t.call(ADMIN, "GET", "/cms/creator-codes?search=alice");
+    assert.equal(playerSearch.status, 200);
+    assert.equal(playerSearch.body.codes.length, 0);
+    assert.equal(playerSearch.body.activations.length, 1);
+
     const created = await t.call(OWNER, "POST", "/cms/creator-codes", {
       code: "exile", authorName: "Exile", authorType: "creator",
     });

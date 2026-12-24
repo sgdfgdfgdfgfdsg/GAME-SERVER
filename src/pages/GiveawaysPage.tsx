@@ -17,7 +17,7 @@ export default function GiveawaysPage({ language = "ru" }: { language?: Giveaway
   const event = (
     <article className="giveaway-feature">
       <header className="giveaway-feature-top">
-        <div><span className="giveaway-kicker">RUSTY.LUB / COMMUNITY EVENT 01</span><h2>{en ? "December giveaway" : "Декабрьский розыгрыш"}</h2><p>{en ? "Eight prize places for Rusty.Lub players. Complete the requirements to qualify." : "Восемь призовых мест для игроков Rusty.Lub. Выполни условия розыгрыша."}</p></div>
+        <div><span className="giveaway-kicker">RUSTY.LUB / COMMUNITY EVENT 01</span><h2>{en ? "January giveaway" : "Январский розыгрыш"}</h2><p>{en ? "Eight prize places for Rusty.Lub players." : "Восемь призовых мест для игроков Rusty.Lub."}</p></div>
         <div className="giveaway-date-block"><span>{en ? "RESULTS" : "ПОДВЕДЕНИЕ ИТОГОВ"}</span><strong>10.01.2027</strong><b>22:00 МСК</b></div>
       </header>
       <div className="giveaway-feature-body">
@@ -32,7 +32,7 @@ export default function GiveawaysPage({ language = "ru" }: { language?: Giveaway
           <div className="giveaway-prize-row"><span>08</span><strong>{en ? "VIP pass for 14 days" : "VIP-пропуск на 14 дней"}</strong><em>VIP</em></div>
         </section>
         <aside className="giveaway-entry"><span className="giveaway-kicker">02 / {en ? "PARTICIPATION" : "УЧАСТИЕ"}</span><h3>{en ? "How to enter" : "Условия участия"}</h3><ol>
-          <li>{en ? "Subscribe to our Telegram channel, then press “I’m feeling lucky” below the giveaway post in Telegram." : "Подпишись на Telegram-канал, затем нажми «Мне повезёт» под постом розыгрыша в самом Telegram."}<a href={telegramPost} target="_blank" rel="noreferrer">{en ? "Open giveaway post" : "Открыть пост розыгрыша"}</a></li>
+          <li>{en ? "Subscribe to our Telegram channel." : "Подпишись на наш Telegram-канал."}<a href={telegramPost} target="_blank" rel="noreferrer">{en ? "Open Telegram" : "Открыть Telegram"}</a></li>
           <li>{en ? "Play at least 25 hours on the server. AFK time does not count." : "Проведи на сервере не менее 25 часов реальной игры. AFK-время не учитывается."}</li>
         </ol></aside>
       </div>

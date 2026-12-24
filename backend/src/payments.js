@@ -68,8 +68,15 @@ export function buildPlategaCreateRequest({
     failedUrl: frontendOrigin + "/store?payment=failed",
     payload: orderId,
     metadata: {
+      // Platega requires a stable buyer identifier in email format when the
+      // store does not collect customer email addresses.
+      user_email: String(steamId64) + "@mail.ru",
+      userId: String(steamId64),
+      userName: safeName,
       user_id: String(steamId64),
       user_name: safeName,
+      client_name: safeName,
+      client_phone: "",
     },
   };
 }

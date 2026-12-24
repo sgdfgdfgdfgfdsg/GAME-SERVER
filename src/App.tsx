@@ -102,6 +102,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const publicConfig = usePublicSiteConfig();
   const isEnglish = path === "/en" || path.startsWith("/en/");
   const routePath = isEnglish ? path.slice(3) || "/" : path;
+  const isGiveawayLanding = routePath === "/giveaways" || routePath === "/news/giveaways";
   const isStatsOwner = auth?.currentUser?.uid === "steam_76561199180387602";
   const playerStatsKey = /^\/leaderboards\/player\/([a-f0-9]{12})$/.exec(routePath)?.[1] || "";
   const publicProfileId = /^\/(?:profile|account)\/(RL-\d{6,})$/.exec(routePath)?.[1] || "";
@@ -327,7 +328,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
 
   return <div className="app-shell">
     <ToastViewport language={isEnglish ? "en" : "ru"} />
-    <SiteBanner lang={isEnglish ? "en" : "ru"} />
+    {!isGiveawayLanding && <SiteBanner lang={isEnglish ? "en" : "ru"} />}
     <TextOverrides />
     <CookieConsent consent={analyticsConsent} onConsentChange={saveAnalyticsConsent} settingsOpen={cookieSettingsOpen} onSettingsOpen={() => setCookieSettingsOpen(true)} onSettingsClose={() => setCookieSettingsOpen(false)} language={isEnglish ? "en" : "ru"} />
     <a className="skip-link" href="#main-content">{isEnglish ? "Skip to content" : "Перейти к содержимому"}</a>
@@ -338,7 +339,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
       </filter>
     </svg>
     {routePath === "/" && <WipeBanner lang={isEnglish ? "en" : "ru"} href={localize("/servers")} />}
-    <header className="header">
+    {!isGiveawayLanding && <header className="header">
       <a className="logo" href={localize("/")} aria-label="Rusty.Lub — home">
         <img src={publicConfig?.server?.logoUrl || "/brand/rustylub-logo.jpeg"} width="1280" height="853" alt="" />
       </a>
@@ -357,9 +358,9 @@ function App({ initialPath }: { initialPath?: string } = {}) {
         <a className="steam-button" href={signedIn && userPublicId ? (isEnglish ? "/en" : "") + "/profile/" + userPublicId : localize("/account")}>{signedIn ? (isEnglish ? "My profile" : "Мой профиль") : (isEnglish ? "Sign in with Steam" : "Войти через Steam")}</a>
       </div>
       <button className="mobile-menu" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? (isEnglish ? "Close menu" : "Закрыть меню") : (isEnglish ? "Open menu" : "Открыть меню")} aria-expanded={menuOpen} aria-controls="primary-navigation">{menuOpen ? "✕" : "☰"}</button>
-    </header>
+    </header>}
     <main id="main-content"><CmsPageFallback path={routePath} existingPage={activePage || (isEnglish ? <NotFoundPageEn /> : <NotFoundPage />)} isEnglish={isEnglish} /></main>
-    <footer className="footer site-footer">
+    {!isGiveawayLanding && <footer className="footer site-footer">
       <div className="site-footer-grid">
         <div className="site-footer-brand">
           <a className="logo" href={localize("/")} aria-label="Rusty.Lub"><img src={publicConfig?.server?.logoUrl || "/brand/rustylub-logo.jpeg"} width="1280" height="853" alt="" /></a>
@@ -392,8 +393,8 @@ function App({ initialPath }: { initialPath?: string } = {}) {
         </nav>
       </div>
       <p className="site-footer-note">© 2026 Rusty.Lub. {isEnglish ? "An unofficial project, not affiliated with Facepunch Studios." : "Неофициальный проект, не связан с Facepunch Studios."} <a href={"mailto:" + (publicConfig?.contacts?.email || "rusty.lub-slq@inbox.ru")}>{publicConfig?.contacts?.email || "rusty.lub-slq@inbox.ru"}</a></p>
-    </footer>
-    <SupportChatWidget language={isEnglish ? "en" : "ru"} />
+    </footer>}
+    {!isGiveawayLanding && <SupportChatWidget language={isEnglish ? "en" : "ru"} />}
   </div>;
 }
 

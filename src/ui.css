@@ -520,3 +520,22 @@ html body main .page-section > .page-heading .eyebrow { color: var(--pm-gold) !i
 html body main .gh .gh-hero .gh-hero-inner > .gh-kicker { color: var(--pm-gold) !important; }
 html body main .gh .gh-hero .gh-news-mini { background: linear-gradient(180deg, rgb(20 17 15 / 45%), rgb(12 10 9 / 78%)) !important; backdrop-filter: blur(18px) saturate(1.3); border: 1px solid var(--pm-line) !important; border-radius: 22px !important; max-width: 560px; }
 html body main .gh .gh-news-mini .gh-news-more { color: var(--pm-gold) !important; }
+/* — компактный масштаб — */
+html body main .gh .gh-section { padding-block: clamp(32px, 4vw, 56px) !important; }
+html body main .gh .gh-head { margin-bottom: 20px; }
+html body main .gh .gh-head h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem) !important; text-transform: none; gap: 6px; }
+html body main .gh .gh-hero h1 { font-size: clamp(2.4rem, 5vw, 3.6rem) !important; line-height: 1; margin-block: 10px 14px; }
+html body main .gh .gh-lead { font-size: 1rem !important; }
+html body main .page-section > .page-heading h1 { font-size: clamp(1.8rem, 3vw, 2.4rem) !important; text-transform: none; }
+html body main .lb-summary b, html body main .lb-summary strong { font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+html body main .lb-pod-name { font-size: clamp(1.2rem, 2vw, 1.5rem) !important; }
+html body main :is(.gh-bento li, .gh-steps li, .gh-wipe-list li, .gh-final-card, .gh-faq details) { border-radius: 14px !important; }
+.gh-bento { gap: 12px; }
+.gh-bento li { padding: 18px !important; min-height: 0; }
+.gh-bento li.is-wide:last-child { gap: 20px; }
+.gh-bento b { font-size: clamp(1.8rem, 3vw, 2.4rem); margin-bottom: 4px; }
+.gh-bento h3 { margin: 6px 0 0; font-size: 1rem; }
+.gh-bento p { font-size: .9rem; }
+html body main .gh-final { padding-bottom: 40px !important; }
+html body main .gh-final-card { padding: 28px 24px !important; gap: 10px; }
+html body main .gh-final-card h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); text-transform: none; max-width: none; }

@@ -53,10 +53,10 @@ export const pageMeta: Record<string, { title: string; description: string }> = 
   "/en/store/vip/success": { title: "Order received — Rusty.Lub", description: "VIP Queue Pass test checkout confirmation for the site owner." },
   "/en/store/discord-boosts": { title: "Discord Boosts — Rusty.Lub Store", description: "Order Discord boosts for the Rusty.Lub community." },
   "/en/clans": { title: "Clans — Rusty.Lub", description: "Create a clan, manage members, roles and invitations on Rusty.Lub." },
-  "/en/giveaways": { title: "Giveaway — Rusty.Lub", description: "Rusty.Lub giveaway with eight prize places. Results on January 10 at 22:00 MSK." },
+  "/en/giveaways": { title: "Giveaways — Rusty.Lub", description: "Rusty.Lub giveaway with eight prize places. Results on January 10 at 22:00 MSK." },
   "/en/news": { title: "News & announcements — Rusty.Lub", description: "News, important announcements and gameplay updates for Rusty.Lub EU Medium." },
   "/en/news/barge-spawn": { title: "Barge spawns added to our server — Rusty.Lub", description: "Barge spawning is live on Rusty.Lub EU Medium: harbors, limit and spawn interval." },
-  "/en/news/giveaways": { title: "Giveaway — Rusty.Lub", description: "Rusty.Lub giveaway with eight prize places. Results on January 10 at 22:00 MSK." },
+  "/en/news/giveaways": { title: "Giveaways — Rusty.Lub", description: "Rusty.Lub giveaways, entry requirements and prizes." },
 };
 
 for (const server of SITE_CONFIG.servers) {

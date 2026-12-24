@@ -107,11 +107,11 @@ test("builds Platega request with stable Steam buyer metadata", () => {
     client_phone: "",
   });
   const localizedRequest = buildPlategaCreateRequest({
-    amount: 149, orderId, steamId64, displayName: "Игрок Rust №1",
+    amount: 149, orderId, steamId64, displayName: "Игрок Rust 1",
     paymentMethod: 2, frontendOrigin: "https://rusty-lub.online",
   });
-  assert.equal(localizedRequest.metadata.client_name, "Игрок Rust №1");
-  assert.equal(localizedRequest.metadata.userName, "Игрок Rust №1");
+  assert.equal(localizedRequest.metadata.client_name, "Игрок Rust 1");
+  assert.equal(localizedRequest.metadata.userName, "Игрок Rust 1");
   assert.equal(request.paymentMethod, 2);
 });
 

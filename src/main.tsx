@@ -1,3 +1,5 @@
+import "@fontsource/neucha/cyrillic-400.css";
+import "@fontsource/neucha/latin-400.css";
 import React from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";

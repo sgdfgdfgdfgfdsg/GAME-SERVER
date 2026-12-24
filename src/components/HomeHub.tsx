@@ -174,16 +174,11 @@ export default function HomeHub({ lang }: { lang: Lang }) {
         </a>
     </div>
 
-    {extraNews.length > 0 && <section className="gh-section gh-news" aria-labelledby="gh-news-title">
-      <div className="gh-head"><h2 id="gh-news-title">{en ? "More news" : "Ещё новости"}</h2><a href={prefix + "/news"}>{en ? "All news →" : "Все новости →"}</a></div>
-      <div className="gh-news-list">
-        {extraNews.map((item) => <a key={item.id} href={prefix + "/news"}>
-          <time dateTime={item.date}>{new Date(item.date + "T12:00:00Z").toLocaleDateString(en ? "en-GB" : "ru-RU", { day: "numeric", month: "long" })}</time>
-          <h3>{en ? item.titleEn || item.titleRu : item.titleRu || item.titleEn}</h3>
-          <p>{en ? item.bodyEn || item.bodyRu : item.bodyRu || item.bodyEn}</p>
-        </a>)}
-      </div>
-    </section>}
+
+    <section className="gh-section" id="servers">
+      <div className="gh-head"><h2>{en ? "Servers" : "Серверы"}</h2><a href={prefix + "/servers"}>{en ? "All details →" : "Подробнее →"}</a></div>
+      <ServerCard server={server} lang={lang} />
+    </section>
 
     <section className="gh-section gh-wipes" aria-labelledby="gh-wipes-title">
       <div className="gh-head"><h2 id="gh-wipes-title">{en ? "Next wipes" : "Ближайшие вайпы"}</h2><a href={prefix + "/wipes"}>{en ? "Full schedule →" : "Всё расписание →"}</a></div>
@@ -196,20 +191,6 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       </ul>
     </section>
 
-    <section className="gh-section gh-facts" aria-label={en ? "Server in numbers" : "Сервер в цифрах"}>
-      <ul className="gh-bento">
-        <li className="is-wide"><b>x1</b><h3>{en ? "Pure vanilla" : "Чистая ваниль"}</h3><p>{en ? "Classic Rust rates with no gameplay plugins." : "Классические рейты Rust без игровых плагинов."}</p></li>
-        <li><b>12</b><h3>{en ? "Team limit" : "Лимит команды"}</h3><p>{en ? "Up to twelve players per team." : "До двенадцати игроков в команде."}</p></li>
-        <li><b>22:00</b><h3>{en ? "Wipe time, MSK" : "Время вайпа, МСК"}</h3><p>{en ? "Fixed schedule, announced in advance." : "Чёткое расписание, заранее на сайте."}</p></li>
-        <li className="is-wide"><b>0</b><div><h3>{en ? "Pay-to-win" : "Доната за преимущество"}</h3><p>{en ? "The store supports the project and never sells power." : "Магазин поддерживает проект и не продаёт силу."}</p></div></li>
-      </ul>
-    </section>
-
-    <section className="gh-section" id="servers">
-      <div className="gh-head"><h2>{en ? "Servers" : "Серверы"}</h2><a href={prefix + "/servers"}>{en ? "All details →" : "Подробнее →"}</a></div>
-      <ServerCard server={server} lang={lang} />
-    </section>
-
     <section className="gh-section">
       <div className="gh-head"><h2>{en ? "New here?" : "Впервые у нас?"}</h2></div>
       <ol className="gh-steps">{steps.map(([head, text], index) => <li key={head}><span>{index + 1}</span><h3>{head}</h3><p>{text}</p></li>)}</ol>
@@ -220,15 +201,16 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       {faq.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
     </section>
 
-    <section className="gh-section gh-final">
-      <div className="gh-final-card">
-        <p className="gh-kicker">{en ? "Ready?" : "Готов?"}</p>
-        <h2>{en ? "Your next wipe starts here" : "Следующий вайп начинается здесь"}</h2>
-        <div className="gh-cta">
-          <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Play now" : "Играть"}</a>
-          <a className="gh-btn gh-btn-ghost" href={discord} target="_blank" rel="noreferrer">Discord</a>
-        </div>
+    {extraNews.length > 0 && <section className="gh-section gh-news" aria-labelledby="gh-news-title">
+      <div className="gh-head"><h2 id="gh-news-title">{en ? "More news" : "Ещё новости"}</h2><a href={prefix + "/news"}>{en ? "All news →" : "Все новости →"}</a></div>
+      <div className="gh-news-list">
+        {extraNews.map((item) => <a key={item.id} href={prefix + "/news"}>
+          <time dateTime={item.date}>{new Date(item.date + "T12:00:00Z").toLocaleDateString(en ? "en-GB" : "ru-RU", { day: "numeric", month: "long" })}</time>
+          <h3>{en ? item.titleEn || item.titleRu : item.titleRu || item.titleEn}</h3>
+          <p>{en ? item.bodyEn || item.bodyRu : item.bodyRu || item.bodyEn}</p>
+        </a>)}
       </div>
-    </section>
+    </section>}
+
   </div>;
 }

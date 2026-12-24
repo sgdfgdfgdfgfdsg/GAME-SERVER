@@ -19,6 +19,7 @@ import { Route as AuthenticatedActivityRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
 import { Route as AuthenticatedClansRouteImport } from './routes/_authenticated/clans'
 import { Route as AuthenticatedContentRouteImport } from './routes/_authenticated/content'
+import { Route as AuthenticatedCreatorCodesRouteImport } from './routes/_authenticated/creator-codes'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedPromosRouteImport } from './routes/_authenticated/promos'
@@ -97,6 +98,11 @@ const AuthenticatedPromosRoute = AuthenticatedPromosRouteImport.update({
   path: '/promos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCreatorCodesRoute = AuthenticatedCreatorCodesRouteImport.update({
+  id: '/creator-codes',
+  path: '/creator-codes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedServerRoute = AuthenticatedServerRouteImport.update({
   id: '/server',
   path: '/server',
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/audit': typeof AuthenticatedAuditRoute
   '/clans': typeof AuthenticatedClansRoute
   '/content': typeof AuthenticatedContentRoute
+  '/creator-codes': typeof AuthenticatedCreatorCodesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/promos': typeof AuthenticatedPromosRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/audit': typeof AuthenticatedAuditRoute
   '/clans': typeof AuthenticatedClansRoute
   '/content': typeof AuthenticatedContentRoute
+  '/creator-codes': typeof AuthenticatedCreatorCodesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/promos': typeof AuthenticatedPromosRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
   '/_authenticated/clans': typeof AuthenticatedClansRoute
   '/_authenticated/content': typeof AuthenticatedContentRoute
+  '/_authenticated/creator-codes': typeof AuthenticatedCreatorCodesRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/promos': typeof AuthenticatedPromosRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/clans'
     | '/content'
+    | '/creator-codes'
     | '/notifications'
     | '/orders'
     | '/promos'
@@ -251,6 +261,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/clans'
     | '/content'
+    | '/creator-codes'
     | '/notifications'
     | '/orders'
     | '/promos'
@@ -370,6 +381,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContentRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/creator-codes': {
+      id: '/_authenticated/creator-codes'
+      path: '/creator-codes'
+      fullPath: '/creator-codes'
+      preLoaderRoute: typeof AuthenticatedCreatorCodesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
@@ -462,6 +480,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
   AuthenticatedClansRoute: typeof AuthenticatedClansRoute
   AuthenticatedContentRoute: typeof AuthenticatedContentRoute
+  AuthenticatedCreatorCodesRoute: typeof AuthenticatedCreatorCodesRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
   AuthenticatedPromosRoute: typeof AuthenticatedPromosRoute
@@ -482,6 +501,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,
   AuthenticatedClansRoute: AuthenticatedClansRoute,
   AuthenticatedContentRoute: AuthenticatedContentRoute,
+  AuthenticatedCreatorCodesRoute: AuthenticatedCreatorCodesRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
   AuthenticatedPromosRoute: AuthenticatedPromosRoute,

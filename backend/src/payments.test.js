@@ -90,10 +90,14 @@ test("builds Platega request with stable Steam buyer metadata", () => {
   assert.equal(request.paymentDetails.currency, "RUB");
   assert.equal(request.payload, orderId);
   assert.deepEqual(request.metadata, {
+    user_email: steamId64 + "@mail.ru",
+    userId: steamId64,
+    userName: "Rust Player",
     user_id: steamId64,
     user_name: "Rust Player",
+    client_name: "Rust Player",
+    client_phone: "",
   });
-  assert.equal("user_email" in request.metadata, false);
   assert.equal(request.paymentMethod, 2);
 });
 

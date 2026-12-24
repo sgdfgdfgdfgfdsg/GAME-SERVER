@@ -68,9 +68,8 @@ export function buildPlategaCreateRequest({
     failedUrl: frontendOrigin + "/store?payment=failed",
     payload: orderId,
     metadata: {
-      userId: String(steamId64),
-      userName: safeName,
-      user_email: String(steamId64) + "@mail.ru",
+      user_id: String(steamId64),
+      user_name: safeName,
     },
   };
 }

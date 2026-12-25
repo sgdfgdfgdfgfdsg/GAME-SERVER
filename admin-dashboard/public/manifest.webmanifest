@@ -1,0 +1,22 @@
+{
+  "id": "/admin-v2/",
+  "name": "Rusty.Lub — Панель управления",
+  "short_name": "Rusty.Lub",
+  "description": "Мобильная панель управления Rusty.Lub",
+  "lang": "ru",
+  "start_url": "/admin-v2/",
+  "scope": "/admin-v2/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0d0f13",
+  "theme_color": "#0d0f13",
+  "icons": [
+    {
+      "src": "/brand/rustylub-logo.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

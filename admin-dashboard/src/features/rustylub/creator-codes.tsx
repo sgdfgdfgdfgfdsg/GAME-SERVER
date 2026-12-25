@@ -27,9 +27,26 @@ type Activation = {
   telegramAttempts: number
   telegramLastError: string | null
   telegramSentAt: string | null
+  firstSeenAt: string | null
+  lastSeenAt: string | null
+  playtimeSeconds: number
 }
 
 const date = (value: string | null) => value ? new Date(value).toLocaleString('ru-RU') : '—'
+const playtime = (seconds: number) => {
+  const totalMinutes = Math.floor(Math.max(0, Number(seconds) || 0) / 60)
+  const months = Math.floor(totalMinutes / 43_200)
+  const days = Math.floor((totalMinutes % 43_200) / 1_440)
+  const hours = Math.floor((totalMinutes % 1_440) / 60)
+  const minutes = totalMinutes % 60
+  const parts = [
+    months ? months + ' мес.' : '',
+    days ? days + ' д.' : '',
+    hours ? hours + ' ч.' : '',
+    minutes ? minutes + ' мин.' : '',
+  ].filter(Boolean)
+  return parts.join(' ') || '0 мин.'
+}
 const authorTypeLabel = (value: AuthorType) => value === 'admin' ? 'Администратор' : 'Контент-креатор'
 const telegramStatusLabel = (value: Activation['telegramStatus']) =>
   value === 'sent' ? 'Отправлено' : value === 'sending' ? 'Отправляется' : 'Ожидает отправки'
@@ -78,7 +95,7 @@ export function CreatorCodesPage() {
   }, [search, typeFilter, codeFilter])
 
   useEffect(() => { void load() }, [load])
-  useAdminAutoRefresh(load)
+  useAdminAutoRefresh(load, true, 600_000)
 
   function resetForm() {
     setEditingId(null)
@@ -297,17 +314,20 @@ export function CreatorCodesPage() {
         </div>
         <div className="table-responsive">
           <table className="table table-vcenter card-table">
-            <thead><tr><th>Дата</th><th>Игрок</th><th>Steam ID</th><th>Код</th><th>Автор</th><th>Telegram</th></tr></thead>
+            <thead><tr><th>Активация</th><th>Игрок</th><th>Первый вход</th><th>Наиграно</th><th>Последний вход</th><th>Steam ID</th><th>Код</th><th>Автор</th><th>Telegram</th></tr></thead>
             <tbody>
               {activations.map((row) => <tr key={row.id}>
                 <td className="text-nowrap">{date(row.activatedAt)}</td>
                 <td>{row.playerName}</td>
+                <td className="text-nowrap">{date(row.firstSeenAt)}</td>
+                <td className="text-nowrap fw-semibold">{playtime(row.playtimeSeconds)}</td>
+                <td className="text-nowrap">{date(row.lastSeenAt)}</td>
                 <td className="font-monospace">{row.steamId64}</td>
                 <td className="font-monospace">/{row.code}</td>
                 <td><div>{row.authorName}</div><div className="text-secondary small">{authorTypeLabel(row.authorType)}</div></td>
                 <td><span className={'badge ' + (row.telegramStatus === 'sent' ? 'bg-success-lt' : 'bg-secondary-lt')}>{telegramStatusLabel(row.telegramStatus)}</span></td>
               </tr>)}
-              {!activations.length && <tr><td colSpan={6} className="text-center text-secondary py-4">Активаций пока нет.</td></tr>}
+              {!activations.length && <tr><td colSpan={9} className="text-center text-secondary py-4">Активаций пока нет.</td></tr>}
             </tbody>
           </table>
         </div>

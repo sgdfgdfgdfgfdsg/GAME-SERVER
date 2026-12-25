@@ -198,7 +198,7 @@ namespace Oxide.Plugins
                 {
                     if (!TrySpawnTugboat()) break;
                     spawned++;
-                    missing = config.MaxTugboats - CountTugboats();
+                    missing = config.MaxTugboats - CountTugboats() - (reserveScheduledRespawns ? respawnTimers.Count : 0);
                 }
             }
             finally

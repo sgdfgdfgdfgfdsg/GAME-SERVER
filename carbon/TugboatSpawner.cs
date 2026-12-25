@@ -27,6 +27,7 @@ namespace Oxide.Plugins
         {
             public int MaxTugboats = GlobalLimit;
             public float RespawnMinutes = 90f;
+            public float RespawnMaxMinutes = 120f;
             public bool SmallHarbor = true;
             public bool LargeHarbor = true;
             public bool VerboseLogging = true;
@@ -66,7 +67,8 @@ namespace Oxide.Plugins
             }
 
             config.MaxTugboats = GlobalLimit;
-            config.RespawnMinutes = Mathf.Clamp(config.RespawnMinutes, 1f, 1440f);
+            config.RespawnMinutes = Mathf.Clamp(config.RespawnMinutes, 90f, 1440f);
+            config.RespawnMaxMinutes = Mathf.Clamp(config.RespawnMaxMinutes, config.RespawnMinutes, 1440f);
             SaveConfig();
         }
 
@@ -94,10 +96,11 @@ namespace Oxide.Plugins
             int before = CountTugboats();
             Puts("Starting initial fill. Existing Tugboats: " + before + "/" + config.MaxTugboats + ". Spawn points: " + spawnPoints.Count + ".");
 
-            // Initial fill is immediate; old saved timers must not delay missing boats.
+            // Preserve pending respawns across restarts and only fill slots with no saved timer.
             ClearRespawnTimers();
-            storedData.PendingRespawnsUtc.Clear();
-            FillMissingTugboats();
+            RestoreRespawnTimers();
+            FillMissingTugboats(true);
+            EnsureRespawnTimersForMissingTugboats();
             SavePendingTimers();
         }
 
@@ -115,9 +118,7 @@ namespace Oxide.Plugins
             timer.Once(2f, delegate
             {
                 if (!initialized) return;
-                int missing = config.MaxTugboats - CountTugboats() - respawnTimers.Count;
-                if (missing > 0)
-                    ScheduleRespawn(config.RespawnMinutes * 60f);
+                EnsureRespawnTimersForMissingTugboats();
             });
         }
 
@@ -185,14 +186,14 @@ namespace Oxide.Plugins
             return count;
         }
 
-        private int FillMissingTugboats()
+        private int FillMissingTugboats(bool reserveScheduledRespawns = false)
         {
             if (filling) return 0;
             filling = true;
             int spawned = 0;
             try
             {
-                int missing = config.MaxTugboats - CountTugboats();
+                int missing = config.MaxTugboats - CountTugboats() - (reserveScheduledRespawns ? respawnTimers.Count : 0);
                 while (missing > 0)
                 {
                     if (!TrySpawnTugboat()) break;
@@ -257,6 +258,21 @@ namespace Oxide.Plugins
             return false;
         }
 
+        private float GetRespawnDelaySeconds()
+        {
+            return UnityEngine.Random.Range(config.RespawnMinutes, config.RespawnMaxMinutes) * 60f;
+        }
+
+        private void EnsureRespawnTimersForMissingTugboats()
+        {
+            int missing = config.MaxTugboats - CountTugboats() - respawnTimers.Count;
+            while (missing > 0)
+            {
+                ScheduleRespawn(GetRespawnDelaySeconds());
+                missing--;
+            }
+        }
+
         private void ScheduleRespawn(float delaySeconds)
         {
             double due = DateTime.UtcNow.AddSeconds(delaySeconds).Subtract(new DateTime(1970, 1, 1)).TotalSeconds;
@@ -281,17 +297,24 @@ namespace Oxide.Plugins
             {
                 if (!TrySpawnTugboat())
                 {
-                    // A blocked harbor point is retried soon, not after another 90 minutes.
+                    // A blocked harbor point is retried soon, not after another full respawn interval.
                     ScheduleRespawn(RetryDelaySeconds);
                 }
             }
+            EnsureRespawnTimersForMissingTugboats();
             SavePendingTimers();
         }
 
         private void RestoreRespawnTimers()
         {
             double now = DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds;
-            List<double> saved = storedData.PendingRespawnsUtc.Where(x => x > 0).OrderBy(x => x).ToList();
+            int slotsToRestore = Math.Max(0, config.MaxTugboats - CountTugboats());
+            List<double> saved = storedData.PendingRespawnsUtc
+                .Where(x => x > 0)
+                .Distinct()
+                .OrderBy(x => x)
+                .Take(slotsToRestore)
+                .ToList();
             storedData.PendingRespawnsUtc.Clear();
             foreach (double due in saved)
             {

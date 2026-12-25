@@ -120,6 +120,17 @@ export function createSupabaseCreatorCodesAdapter({ projectUrl, secretKey, fetch
       request("creator_codes?" + codesParams),
       request("creator_code_activations?" + activationsParams),
     ]);
+    const playerStats = new Map();
+    const steamIds = [...new Set(activationRows.map((row) => row.steam_id64).filter(Boolean))];
+    for (let offset = 0; offset < steamIds.length; offset += 100) {
+      const batch = steamIds.slice(offset, offset + 100);
+      const statsParams = new URLSearchParams({
+        select: "steam_id64,first_seen_at,last_seen_at,stats",
+        steam_id64: "in.(" + batch.join(",") + ")",
+      });
+      const statsRows = await request("rust_stats_lifetime?" + statsParams);
+      for (const row of statsRows) playerStats.set(row.steam_id64, row);
+    }
     return {
       codes: codeRows.map((row) => ({
         id: row.id,
@@ -131,7 +142,9 @@ export function createSupabaseCreatorCodesAdapter({ projectUrl, secretKey, fetch
         updatedAt: row.updated_at,
         usedCount: Number(row.creator_code_activations?.[0]?.count || 0),
       })),
-      activations: activationRows.map((row) => ({
+      activations: activationRows.map((row) => {
+        const stats = playerStats.get(row.steam_id64);
+        return {
         id: String(row.id),
         creatorCodeId: row.creator_code_id,
         code: row.code_snapshot || "",
@@ -144,7 +157,11 @@ export function createSupabaseCreatorCodesAdapter({ projectUrl, secretKey, fetch
         telegramAttempts: Number(row.telegram_attempts || 0),
         telegramLastError: row.telegram_last_error || null,
         telegramSentAt: row.telegram_sent_at || null,
-      })),
+        firstSeenAt: stats?.first_seen_at || null,
+        lastSeenAt: stats?.last_seen_at || null,
+        playtimeSeconds: Math.max(0, Number(stats?.stats?.playtimeSeconds) || 0),
+      };
+      }),
     };
   }
 

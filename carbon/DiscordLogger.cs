@@ -115,7 +115,7 @@ namespace Oxide.Plugins
 
                 if (!string.IsNullOrEmpty(url))
                 {
-                    webrequest.Enqueue(url, new DiscordMessage(Lang(LangKeys.Event.Shutdown)).ToJson(), DiscordSendMessageDirectCallback, null, RequestMethod.POST, _headers);
+                    webrequest.Enqueue(url, new DiscordMessage(Lang(LangKeys.Event.Shutdown)).ToJson(), DiscordSendMessageDirectCallback, null, RequestMethod.POST, _headers, 15f);
                 }
             }
         }
@@ -2074,7 +2074,7 @@ namespace Oxide.Plugins
         /// <param name="message">Message being sent</param>
         public void DiscordSendMessage(string url, DiscordMessage message)
         {
-            webrequest.Enqueue(url, message.ToJson(), DiscordSendMessageDirectCallback, this, RequestMethod.POST, _headers);
+            webrequest.Enqueue(url, message.ToJson(), DiscordSendMessageDirectCallback, this, RequestMethod.POST, _headers, 15f);
         }
 
         /// <summary>

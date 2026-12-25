@@ -14,8 +14,8 @@ Bilingual public website for the Rusty.Lub Rust server network. The server catal
 | Setting | Value |
 | --- | --- |
 | Server | Rusty.Lub EU Medium |
-| Address | 202.36.95.233:26536 |
-| Console command | client.connect 202.36.95.233:26536 |
+| Address | 157.85.85.184:27252 |
+| Console command | client.connect 157.85.85.184:27252 |
 | Region | Europe |
 | Mode | Classic Vanilla x1 |
 | Map | Procedural |

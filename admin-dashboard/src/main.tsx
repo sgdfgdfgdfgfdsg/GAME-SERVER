@@ -15,6 +15,13 @@ import '@tabler/core/dist/js/tabler.min.js'
 import './styles/tabler-shell.css'
 import './styles/rl-theme.css'
 
+// Keep the admin app installable while deliberately avoiding offline caching of authenticated data.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/admin-v2/sw.js', { scope: '/admin-v2/' }).catch(() => {})
+  })
+}
+
 // Restore a nested route forwarded by the GitHub Pages root 404 fallback.
 const deepLink = new URLSearchParams(window.location.search).get('adminPath')
 if (deepLink) {

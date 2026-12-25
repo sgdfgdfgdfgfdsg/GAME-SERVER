@@ -134,3 +134,103 @@ button, a, input, select, textarea { touch-action: manipulation; }
   .rl-topbar { padding-top: env(safe-area-inset-top); }
   .rl-page-body { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
 }
+
+
+/* Correct mobile shell geometry: Tabler .page is a horizontal flex layout on desktop.
+   On phones the sidebar and content must become full-width stacked blocks. */
+@media (max-width: 991.98px) {
+  html, body, #root { width: 100%; min-width: 0; max-width: 100%; overflow-x: hidden; }
+  .page.rl-admin-page {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+  .rl-admin-page > .rl-sidebar {
+    display: block;
+    position: relative;
+    inset: auto;
+    float: none;
+    flex: none;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
+    transform: none;
+  }
+  .rl-sidebar > .container-fluid {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-inline: max(.85rem, env(safe-area-inset-left)) max(.85rem, env(safe-area-inset-right));
+  }
+  .rl-sidebar .navbar-brand { flex: 1 1 auto; min-width: 0; margin: 0; }
+  .rl-sidebar .navbar-collapse.rl-sidebar-nav {
+    display: none !important;
+    flex: 0 0 100%;
+    width: 100%;
+    max-height: min(62dvh, 560px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rl-sidebar.rl-sidebar-open .navbar-collapse.rl-sidebar-nav { display: flex !important; }
+  .rl-sidebar .rl-sidebar-footer { flex: 0 0 100%; min-width: 0; }
+  .rl-admin-page > .rl-page-wrapper {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 0;
+    margin: 0 !important;
+    overflow-x: clip;
+  }
+  .rl-page-wrapper > .rl-topbar,
+  .rl-page-wrapper > .rl-page-body { width: 100%; min-width: 0; max-width: 100%; }
+  .rl-topbar > .container-fluid,
+  .rl-page-body > .container-fluid {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  .rl-page-body { min-height: calc(100dvh - 4rem); }
+  .rl-page-body .row { min-width: 0; }
+  .rl-page-body [class*="col-"] { min-width: 0; }
+  .rl-page-body .card,
+  .rl-page-body .rl-card,
+  .rl-page-body .table-responsive { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 767.98px) {
+  .rl-topbar > .container-fluid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .45rem;
+    padding-inline: .7rem;
+  }
+  .rl-topbar .rl-search { flex: 0 0 2.65rem; width: 2.65rem; height: 2.65rem; justify-content: center; padding: 0; }
+  .rl-topbar .navbar-nav { min-width: 0; }
+  .rl-header-actions { min-width: 0; }
+  .rl-page-body > .container-fluid { padding-inline: .75rem; }
+  .rl-dashboard, .rl-page-head, .rl-grid-2, .rl-grid-3, .rl-grid-2-1,
+  .rl-kpi-grid, .rl-kpi-grid.is-compact, .rl-kpi-row { min-width: 0; max-width: 100%; }
+  .rl-kpi-grid, .rl-kpi-grid.is-compact, .rl-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rl-grid-2, .rl-grid-3, .rl-grid-2-1 { grid-template-columns: minmax(0, 1fr); }
+  .rl-card, .rl-kpi { min-width: 0; }
+  .rl-page-body img, .rl-page-body canvas, .rl-page-body svg { max-width: 100%; }
+}
+@media (max-width: 390px) {
+  .rl-page-body > .container-fluid { padding-inline: .6rem; }
+  .rl-kpi-grid, .rl-kpi-grid.is-compact, .rl-kpi-row { gap: .55rem; }
+  .rl-kpi { padding: .7rem; }
+  .rl-kpi-value { font-size: 1.25rem; overflow-wrap: anywhere; }
+}

@@ -80,3 +80,57 @@ body { min-height: 100vh; }
   .rl-promo-modal-header, .rl-promo-modal-footer { padding: .85rem; }
   .rl-promo-modal-body { grid-template-columns: minmax(0, 1fr); gap: .85rem; padding: .85rem; }
 }
+
+
+/* Mobile and iOS PWA ergonomics */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overscroll-behavior-y: contain; }
+button, a, input, select, textarea { touch-action: manipulation; }
+@media (max-width: 991.98px) {
+  .rl-admin-page { overflow: visible; }
+  .rl-sidebar { position: relative; inset: auto; width: 100%; min-height: 0; max-height: min(76dvh, 680px); overflow: visible; border-inline-end: 0; border-bottom: 1px solid var(--rl-border); }
+  .rl-sidebar > .container-fluid { padding-inline: max(.85rem, env(safe-area-inset-left)); }
+  .rl-sidebar .navbar-brand { min-height: 3.65rem; padding: .55rem 0; }
+  .rl-sidebar .navbar-collapse.rl-sidebar-nav { max-height: calc(76dvh - 4.5rem); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .rl-sidebar .nav-link { min-height: 44px; margin-inline: .25rem; padding: .7rem .8rem; }
+  .rl-sidebar .rl-sidebar-footer { padding-bottom: max(.7rem, env(safe-area-inset-bottom)); }
+  .rl-page-wrapper { min-height: calc(100dvh - 3.65rem); }
+  .rl-topbar { top: 0; min-height: 3.5rem; padding-top: env(safe-area-inset-top); }
+  .rl-topbar > .container-fluid { min-height: 3.5rem; padding-inline: .85rem; gap: .5rem; }
+  .rl-page-body { min-height: calc(100dvh - 7.2rem); padding-block: 1rem 2rem; }
+  .rl-page-body > .container-fluid { padding-inline: .85rem; }
+  .rl-header-actions { gap: .4rem; }
+  .rl-sidebar .navbar-nav { padding-bottom: .75rem; }
+}
+@media (max-width: 767.98px) {
+  .rl-page-head { align-items: stretch; gap: .65rem; }
+  .rl-page-head h2 { font-size: 1.3rem; line-height: 1.25; }
+  .rl-page-head p { font-size: .88rem; }
+  .rl-card { padding: .9rem; border-radius: .85rem; }
+  .rl-card-head { align-items: flex-start; }
+  .rl-card-foot { margin: .75rem -.9rem -.9rem; padding: .7rem .9rem; }
+  .rl-kpi { min-height: 112px; padding: .8rem; border-radius: .85rem; }
+  .rl-kpi-grid, .rl-kpi-grid.is-compact, .rl-kpi-row { gap: .65rem; }
+  .rl-grid-2, .rl-grid-3, .rl-grid-2-1 { gap: .75rem; }
+  .rl-actions { gap: .45rem; }
+  .rl-actions > .btn, .rl-page-head .btn { min-height: 40px; }
+  .rl-topbar .navbar-nav { gap: .25rem !important; }
+  .rl-topbar .btn, .rl-sidebar .btn { min-width: 40px; min-height: 40px; }
+  .table-responsive, .table-responsive-md, .rl-promo-table-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .modal-dialog { margin: .5rem; }
+  .modal-content { max-height: calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; }
+  .form-control, .form-select { min-height: 42px; font-size: 16px; }
+  input, select, textarea { font-size: 16px; }
+  [data-sonner-toaster] { top: max(12px, env(safe-area-inset-top)) !important; }
+}
+@media (max-width: 380px) {
+  .rl-brand strong { font-size: .94rem; }
+  .rl-brand small { font-size: .56rem; }
+  .rl-brand-logo { width: 2.1rem; height: 2.1rem; }
+  .rl-kpi { padding: .7rem; }
+  .rl-page-body > .container-fluid { padding-inline: .65rem; }
+}
+@media (display-mode: standalone) {
+  .rl-topbar { padding-top: env(safe-area-inset-top); }
+  .rl-page-body { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+}

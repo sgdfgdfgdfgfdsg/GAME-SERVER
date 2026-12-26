@@ -2134,7 +2134,7 @@ export function registerAdminRoutes({
     if (!siteId) return;
     const page = await loadPage(siteId, req.params.pageId, context.isSupabase);
     if (!page) return res.status(404).json({ error: "page_not_found" });
-    if (isProtectedHomePage(page)) return res.status(403).json({ error: "home_page_locked" });
+    const isHomePage = isProtectedHomePage(page);
     const body = req.body || {};
     const nextLanguage = body.language === undefined ? pageLanguage(page.data.language) : pageLanguage(body.language);
     const update = { updatedAt: FieldValue.serverTimestamp(), updatedBy: context.uid };
@@ -2158,7 +2158,8 @@ export function registerAdminRoutes({
     if (body.slug !== undefined) {
       const slug = localizedPageSlug(body.slug, nextLanguage);
       if (!slug) return res.status(400).json({ error: "invalid_slug" });
-      if (slug === "/") return res.status(403).json({ error: "home_page_locked" });
+      if (isHomePage && slug !== "/") return res.status(403).json({ error: "home_page_locked" });
+      if (!isHomePage && slug === "/") return res.status(403).json({ error: "home_page_locked" });
       const duplicate = await pageCollection(siteId, context.isSupabase).where("slug", "==", slug).limit(1).get();
       if (duplicate.docs.some((doc) => doc.id !== page.snapshot.id)) return res.status(409).json({ error: "page_slug_exists" });
       update.slug = slug;
@@ -2208,7 +2209,6 @@ export function registerAdminRoutes({
     if (!siteId) return;
     const page = await loadPage(siteId, req.params.pageId, context.isSupabase);
     if (!page) return res.status(404).json({ error: "page_not_found" });
-    if (isProtectedHomePage(page)) return res.status(403).json({ error: "home_page_locked" });
     const versions = await page.ref.collection("versions").orderBy("createdAt", "desc").limit(50).get();
     return res.json({ versions: versions.docs.map((doc) => ({
       id: doc.id, label: doc.data().label || "Снимок", createdAt: iso(doc.data().createdAt),
@@ -2221,7 +2221,6 @@ export function registerAdminRoutes({
     if (!siteId) return;
     const page = await loadPage(siteId, req.params.pageId, context.isSupabase);
     if (!page) return res.status(404).json({ error: "page_not_found" });
-    if (isProtectedHomePage(page)) return res.status(403).json({ error: "home_page_locked" });
     const versionId = await savePageVersion(siteId, page.snapshot.id, page.data, context, req.body?.label || "Снимок", context.isSupabase);
     await auditSite(context, siteId, "page_version_create", page.snapshot.id, { versionId });
     return res.status(201).json({ ok: true, versionId });
@@ -2232,11 +2231,12 @@ export function registerAdminRoutes({
     if (!siteId) return;
     const page = await loadPage(siteId, req.params.pageId, context.isSupabase);
     if (!page) return res.status(404).json({ error: "page_not_found" });
-    if (isProtectedHomePage(page)) return res.status(403).json({ error: "home_page_locked" });
+    const isHomePage = isProtectedHomePage(page);
     const versionRef = page.ref.collection("versions").doc(cleanText(req.params.versionId, 128));
     const version = await versionRef.get();
     if (!version.exists || !version.data()?.page) return res.status(404).json({ error: "version_not_found" });
     const snapshot = version.data().page;
+    if ((isHomePage && pageSlug(snapshot.slug) !== "/") || (!isHomePage && pageSlug(snapshot.slug) === "/")) return res.status(409).json({ error: "home_page_locked" });
     if (!pageSlug(snapshot.slug) || !cleanText(snapshot.title, 160) || !["draft", "published"].includes(snapshot.status) || !pageSections(snapshot.sections || [])) {
       return res.status(409).json({ error: "version_invalid" });
     }

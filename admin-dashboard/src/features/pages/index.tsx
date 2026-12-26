@@ -325,7 +325,7 @@ export function PagesPage() {
   ]
   const groupForPage = (page: Page) => {
     if (page.category) return page.category
-    const slug = page.slug.replace(/^en\\//, '')
+    const slug = page.slug.replace(/^en\//, '')
     if (['servers','community','support','about','team','contacts'].includes(slug)) return 'main'
     if (['rules','wipes','leaderboards','clans','faq'].includes(slug) || slug.startsWith('wiki/')) return 'game'
     if (slug === 'store' || slug.startsWith('store/')) return 'store'

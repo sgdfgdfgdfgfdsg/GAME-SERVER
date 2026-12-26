@@ -41,7 +41,7 @@ export const navGroups: NavGroup[] = [
   { title: 'Сайт', items: [
     { label: 'CMS / Контент сайта', to: '/content', icon: IconFileText, min: 'admin', area: 'pages', keywords: 'cms контент страницы секции seo open graph медиатека' },
     { label: 'Уведомления сайта', to: '/notifications', icon: IconBell, min: 'admin' },
-    { label: 'Настройки и SEO', to: '/settings', icon: IconSettings, min: 'admin', keywords: 'настройки seo техработы api' },
+    { label: 'Настройки и SEO', to: '/settings', icon: IconSettings, min: 'admin', area: 'seo', keywords: 'настройки seo техработы api' },
   ] },
   { title: 'Игровой сервер', items: [
     { label: 'Сервер Rust', to: '/server', icon: IconServer, min: 'moderator', area: 'server', badge: 'reportsNew', keywords: 'rcon репорты f7 игроки онлайн баны' },

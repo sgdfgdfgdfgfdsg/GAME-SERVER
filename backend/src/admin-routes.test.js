@@ -709,7 +709,7 @@ test("promo codes use the shared PostgreSQL store for both Supabase and legacy a
 
     const updated = await t.call(OWNER, "PATCH", "/cms/promos/PG10", {
       code: "PG15", value: 15,
-    }, "rusty-lub-online", "admin");
+    }, "rusty-lub-online");
     assert.equal(updated.status, 200);
     assert.equal(updated.body.promo.code, "PG15");
     assert.equal(adapter.promoCodes.has("PG10"), false);
@@ -718,12 +718,12 @@ test("promo codes use the shared PostgreSQL store for both Supabase and legacy a
     adapter.promoCodes.set("PG15", { ...adapter.promoCodes.get("PG15"), usedCount: 1 });
     const usedRename = await t.call(OWNER, "PATCH", "/cms/promos/PG15", {
       code: "PG20",
-    }, "rusty-lub-online", "admin");
+    }, "rusty-lub-online");
     assert.equal(usedRename.status, 409);
     assert.equal(adapter.promoCodes.has("PG15"), true);
     const usagePreserved = await t.call(OWNER, "PATCH", "/cms/promos/PG15", {
       value: 20,
-    }, "rusty-lub-online", "admin");
+    }, "rusty-lub-online");
     assert.equal(usagePreserved.status, 200);
     assert.equal(usagePreserved.body.promo.usedCount, 1);
     const usedDelete = await t.call(OWNER, "DELETE", "/cms/promos/PG15", undefined, "rusty-lub-online");

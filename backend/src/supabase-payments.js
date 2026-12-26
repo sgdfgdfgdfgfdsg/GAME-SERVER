@@ -148,6 +148,13 @@ export function createSupabasePaymentsAdapter({ projectUrl, secretKey, fetchImpl
     return count;
   }
 
+  async function setCustomerEmail(orderId, customerEmail) {
+    const rows = await request("orders?" + new URLSearchParams({ select: "payload", id: "eq." + String(orderId), limit: "1" }).toString());
+    const payload = rows?.[0]?.payload && typeof rows[0].payload === "object" ? rows[0].payload : {};
+    await request("orders?id=eq." + encodeURIComponent(orderId), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ payload: { ...payload, customerEmail } }) });
+    return true;
+  }
+
   async function getOrder(orderId) {
     const rows = await request("orders?" + new URLSearchParams({
       select: "id,user_id,status,product_type,amount,currency,provider,provider_transaction_id,provider_status,redirect_url,payment_method,expires_at,created_at,payload",
@@ -247,5 +254,5 @@ export function createSupabasePaymentsAdapter({ projectUrl, secretKey, fetchImpl
     return items[0] || null;
   }
 
-  return { getPromoCode, getAppUserBySteamId64, reserveVipOrder, reserveFreeVipOrder, completeFreeVipOrder, finalizeVipOrder, failVipOrder, expireStaleVipOrders, getOrder, applyVipPaymentEvent, listUserOrders, createOwnerTestOrder, updateOwnerTestOrder, deleteOwnerTestOrder, getVipEntitlement, getAdminVipStatus, adminGrantVip, adminRevokeVip };
+  return { getPromoCode, getAppUserBySteamId64, setCustomerEmail, reserveVipOrder, reserveFreeVipOrder, completeFreeVipOrder, finalizeVipOrder, failVipOrder, expireStaleVipOrders, getOrder, applyVipPaymentEvent, listUserOrders, createOwnerTestOrder, updateOwnerTestOrder, deleteOwnerTestOrder, getVipEntitlement, getAdminVipStatus, adminGrantVip, adminRevokeVip };
 }

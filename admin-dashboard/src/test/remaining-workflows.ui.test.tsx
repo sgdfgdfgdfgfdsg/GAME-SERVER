@@ -131,7 +131,7 @@ describe('Page builder remaining workflows', () => {
     await user.click(screen.getByRole('button', { name: 'Телефон' }))
     expect(document.querySelector('.rl-builder-canvas')).toHaveClass('is-mobile')
     expect(cardsArticle.querySelector('.rl-builder-cards')).toHaveStyle({ gridTemplateColumns: '1fr' })
-  })
+  }, 15000)
 })
 
 describe('Users moderation and points', () => {

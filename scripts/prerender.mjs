@@ -19,11 +19,8 @@ const template = await fs.readFile(path.join(dist, "index.html"), "utf8");
 const serverEntry = pathToFileURL(path.join(root, "dist-ssr", "entry-server.js")).href;
 const { render, serverRoutes } = await import(serverEntry);
 const routes = [
-  "/", "/servers", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms",
-  "/account", "/link", "/leaderboards", "/store", "/giveaways", "/news", "/news/giveaways", "/news/barge-spawn", "/tools", "/tools/raid", "/tools/craft", "/tools/recycler", "/tools/binds",
-  "/en", "/en/servers", "/en/wipes", "/en/rules", "/en/support", "/en/privacy", "/en/cookies",
-  "/en/terms", "/en/account", "/en/link", "/en/leaderboards", "/en/store", "/en/giveaways", "/en/news", "/en/news/giveaways", "/en/news/barge-spawn", "/en/tools", "/en/tools/raid", "/en/tools/craft", "/en/tools/recycler", "/en/tools/binds",
-  ...serverRoutes,
+  "/", "/servers", "/community", "/support", "/about", "/team", "/contacts", "/rules", "/wipes", "/leaderboards", "/clans", "/wiki/guides", "/faq", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/news", "/news/giveaways", "/news/barge-spawn", "/tools", "/tools/raid", "/tools/craft", "/tools/recycler", "/tools/binds", "/account", "/link", "/privacy", "/cookies", "/terms", "/legal/offer", "/legal/refunds", "/en", "/en/servers", "/en/community", "/en/support", "/en/about", "/en/team", "/en/contacts", "/en/rules", "/en/wipes", "/en/leaderboards", "/en/clans", "/en/wiki/guides", "/en/faq", "/en/store", "/en/store/vip", "/en/store/vip/success", "/en/store/discord-boosts", "/en/news", "/en/news/giveaways", "/en/news/barge-spawn", "/en/tools", "/en/tools/raid", "/en/tools/craft", "/en/tools/recycler", "/en/tools/binds", "/en/account", "/en/link", "/en/privacy", "/en/cookies", "/en/terms", "/en/legal/offer", "/en/legal/refunds", "/giveaways", "/en/giveaways"
+  , ...serverRoutes
 ];
 
 function escapeHtml(value) {

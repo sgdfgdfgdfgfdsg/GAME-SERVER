@@ -323,8 +323,24 @@ test("published Russian and English homepage routes are served from the CMS data
   try {
     const pages = await t.call(OWNER, "GET", "/cms/pages", undefined, "rusty-lub-online");
     assert.equal(pages.status, 200);
-    assert.equal(pages.body.pages.find((page) => page.id === "home").slug, "/");
+    const homePage = pages.body.pages.find((page) => page.id === "home");
+    assert.equal(homePage.slug, "/");
     assert.equal(pages.body.pages.find((page) => page.id === "en-home").slug, "en/home");
+
+    const savedHome = await t.call(OWNER, "PATCH", "/cms/pages/home", {
+      title: homePage.title, slug: "/", category: "main", language: "ru",
+      seo: homePage.seo, sections: homePage.sections,
+    }, "rusty-lub-online");
+    assert.equal(savedHome.status, 200);
+    assert.equal(savedHome.body.page.slug, "/");
+    const homeVersions = await t.call(OWNER, "GET", "/cms/pages/home/versions", undefined, "rusty-lub-online");
+    assert.equal(homeVersions.status, 200);
+    assert.ok(homeVersions.body.versions.length >= 1);
+    const newVersion = await t.call(OWNER, "POST", "/cms/pages/home/versions", { label: "Homepage editor test" }, "rusty-lub-online");
+    assert.equal(newVersion.status, 201);
+    const rollback = await t.call(OWNER, "POST", "/cms/pages/home/rollback/" + newVersion.body.versionId, undefined, "rusty-lub-online");
+    assert.equal(rollback.status, 200);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/pages/home", { slug: "not-home" }, "rusty-lub-online")).status, 403);
 
     const draftHome = await t.call(null, "GET", "/public/pages/home?siteId=rusty-lub-online");
     assert.equal(draftHome.status, 404);

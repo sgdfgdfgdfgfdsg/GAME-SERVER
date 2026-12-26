@@ -160,8 +160,8 @@ export function registerAdminRoutes({
   // SEO and site settings, backups, and the Rust server section (monitor, moderation tools and the RCON console).
   const ADMIN_RESTRICTED_AREAS = [
     { area: "pages", test: /^\/cms\/(pages|content|media)(\/|$)/ },
-    { area: "seo", test: /^\/cms\/(settings|backup)(\/|$)/ },
-    { area: "server", test: /^\/cms\/rust(\/|$)/ },
+    { area: "seo", test: /^\/cms\/backup(\/|$)/ },
+    { area: "server", test: /^\/cms\/rust\/(console|players)(\/|$)/ },
   ];
   const restrictedAreasFor = (role) => (role === "admin" ? ADMIN_RESTRICTED_AREAS.map((entry) => entry.area) : []);
 

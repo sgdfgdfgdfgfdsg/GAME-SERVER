@@ -1728,7 +1728,7 @@ export function registerAdminRoutes({
   }));
 
   // --- Site-scoped pages and section builder ----------------------------
-  const PAGE_SECTION_TYPES = new Set(["hero", "text", "cards", "table", "gallery", "html"]);
+  const PAGE_SECTION_TYPES = new Set(["hero", "text", "cards", "table", "gallery", "faq", "callout", "divider", "html"]);
   const pageCollection = (siteId, isSupabase = Boolean(supabaseCommerceRead)) => {
     if (isSupabase && !cmsRead) throw Object.assign(new Error("supabase_commerce_unavailable"), { statusCode: 503 });
     if (!isSupabase) return db.collection("cmsSites").doc(siteId).collection("pages");
@@ -1831,6 +1831,13 @@ export function registerAdminRoutes({
     return query();
   };
   const pageSlug = normalizeCmsSlug;
+  const pageLanguage = (value) => value === "en" ? "en" : "ru";
+  const localizedPageSlug = (value, language) => {
+    const normalized = pageSlug(value);
+    if (!normalized || normalized === "/") return normalized;
+    const unprefixed = normalized.replace(/^en\//, "");
+    return language === "en" ? "en/" + unprefixed : unprefixed;
+  };
   const pageSeo = (value) => ({
     title: cleanText(value?.title || "", 160),
     description: cleanText(value?.description || "", 320),
@@ -2046,11 +2053,13 @@ export function registerAdminRoutes({
     const siteId = requirePageSite(context, res);
     if (!siteId) return;
     await ensurePrimaryPages(siteId, context.isSupabase);
-    const slug = pageSlug(req.body?.slug);
+    const language = pageLanguage(req.body?.language);
+    const slug = localizedPageSlug(req.body?.slug, language);
     const title = cleanText(req.body?.title || "", 160);
+    const category = cleanText(req.body?.category || "main", 48).toLowerCase();
     const pageStatus = req.body?.status === "published" ? "published" : req.body?.status === "draft" || req.body?.status === undefined ? "draft" : null;
     const sections = req.body?.sections === undefined ? [] : pageSections(req.body.sections);
-    if (!slug || !title || !pageStatus || !sections) return res.status(400).json({ error: "invalid_page" });
+    if (!slug || !title || !pageStatus || !sections || !/^[a-z0-9-]{2,48}$/.test(category)) return res.status(400).json({ error: "invalid_page" });
     if (slug === "/") return res.status(403).json({ error: "home_page_locked" });
     const duplicate = await pageCollection(siteId, context.isSupabase).where("slug", "==", slug).limit(1).get();
     if (!duplicate.empty) return res.status(409).json({ error: "page_slug_exists" });
@@ -2058,7 +2067,7 @@ export function registerAdminRoutes({
     const order = orderSnapshot.empty ? 0 : (Number(orderSnapshot.docs[0].data().order) || 0) + 1;
     const ref = pageCollection(siteId, context.isSupabase).doc("page-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
     await ref.create({
-      slug, title, status: pageStatus, seo: pageSeo(req.body?.seo), sections, order,
+      slug, title, language, category, status: pageStatus, seo: pageSeo(req.body?.seo), sections, order,
       createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       createdBy: context.uid, updatedBy: context.uid,
     });
@@ -2083,14 +2092,27 @@ export function registerAdminRoutes({
     if (!page) return res.status(404).json({ error: "page_not_found" });
     if (isProtectedHomePage(page)) return res.status(403).json({ error: "home_page_locked" });
     const body = req.body || {};
+    const nextLanguage = body.language === undefined ? pageLanguage(page.data.language) : pageLanguage(body.language);
     const update = { updatedAt: FieldValue.serverTimestamp(), updatedBy: context.uid };
+    if (body.language !== undefined) update.language = nextLanguage;
+    if (body.category !== undefined) {
+      const category = cleanText(body.category, 48).toLowerCase();
+      if (!/^[a-z0-9-]{2,48}$/.test(category)) return res.status(400).json({ error: "invalid_page_category" });
+      update.category = category;
+    }
+    if (body.language !== undefined && body.slug === undefined) {
+      const localized = localizedPageSlug(page.data.slug, nextLanguage);
+      const duplicate = await pageCollection(siteId, context.isSupabase).where("slug", "==", localized).limit(1).get();
+      if (duplicate.docs.some((doc) => doc.id !== page.snapshot.id)) return res.status(409).json({ error: "page_slug_exists" });
+      update.slug = localized;
+    }
     if (body.title !== undefined) {
       const title = cleanText(body.title, 160);
       if (!title) return res.status(400).json({ error: "invalid_title" });
       update.title = title;
     }
     if (body.slug !== undefined) {
-      const slug = pageSlug(body.slug);
+      const slug = localizedPageSlug(body.slug, nextLanguage);
       if (!slug) return res.status(400).json({ error: "invalid_slug" });
       if (slug === "/") return res.status(403).json({ error: "home_page_locked" });
       const duplicate = await pageCollection(siteId, context.isSupabase).where("slug", "==", slug).limit(1).get();
@@ -3396,7 +3418,7 @@ export function registerAdminRoutes({
     }
   });
   app.get("/public/site", async (req, res) => {
-    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     const siteId = await resolvePublicSiteId(req);
     if (!siteId) return res.status(404).json({ error: "site_not_found" });
     const site = supabaseCommerceRead ? await supabaseCommerceRead.getCmsSite(siteId) : await db.collection("cmsSites").doc(siteId).get().then((snapshot) => snapshot.exists ? snapshot.data() : null);
@@ -3407,7 +3429,7 @@ export function registerAdminRoutes({
 
   // Public, read-only CMS delivery. Domain is resolved from the request Host.
   app.get(/^\/public\/pages\/(.+)\/?$/, async (req, res) => {
-    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     const siteId = await resolvePublicSiteId(req);
     if (!siteId) return res.status(404).json({ error: "site_not_found" });
     const site = supabaseCommerceRead ? await supabaseCommerceRead.getCmsSite(siteId) : await db.collection("cmsSites").doc(siteId).get().then((snapshot) => snapshot.exists ? snapshot.data() : null);

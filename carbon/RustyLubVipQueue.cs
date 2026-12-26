@@ -437,14 +437,14 @@ namespace Oxide.Plugins
             }
 
             var args = arg.Args;
-            if (args == null || args.Length != 2 || !IsValidSteamId64(args[0]) ||
-                !string.Equals(args[1], "permanent", StringComparison.OrdinalIgnoreCase))
+            var steamId64 = args != null && args.Length > 0 ? args[0].ToString() : string.Empty;
+            var duration = args != null && args.Length > 1 ? args[1].ToString() : string.Empty;
+            if (args == null || args.Length != 2 || !IsValidSteamId64(steamId64) ||
+                !string.Equals(duration, "permanent", StringComparison.OrdinalIgnoreCase))
             {
                 arg.ReplyWith("Использование: vip.give <SteamID64> permanent");
                 return;
             }
-
-            var steamId64 = args[0];
             var orderId = "manual-" + steamId64;
             server.Command("global.skipqueueid", steamId64, "Rusty.Lub VIP", "VIP Queue Pass");
             server.Command("server.writecfg");
@@ -476,13 +476,12 @@ namespace Oxide.Plugins
             }
 
             var args = arg.Args;
-            if (args == null || args.Length != 1 || !IsValidSteamId64(args[0]))
+            var steamId64 = args != null && args.Length > 0 ? args[0].ToString() : string.Empty;
+            if (args == null || args.Length != 1 || !IsValidSteamId64(steamId64))
             {
                 arg.ReplyWith("Использование: vip.remove <SteamID64>");
                 return;
             }
-
-            var steamId64 = args[0];
             server.Command("global.removeskipqueue", steamId64);
             server.Command("server.writecfg");
             _records.Remove(steamId64);

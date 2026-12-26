@@ -745,7 +745,7 @@ async function hasActiveBan(uid) {
 
 function verifyTelegramAdminAssertion(req) {
   const token = String(req.headers["x-rustylub-telegram-auth"] || "");
-  const secret = String(process.env.SUPABASE_SECRET_KEY || "");
+  const secret = String(process.env.TELEGRAM_ADMIN_ASSERTION_SECRET || process.env.SUPABASE_SECRET_KEY || "");
   if (!token || !secret) return null;
   const [payload, signature, extra] = token.split(".");
   if (!payload || !signature || extra) return null;

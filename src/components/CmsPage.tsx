@@ -22,7 +22,8 @@ export function CmsPageFallback({path,existingPage,isEnglish}:{path:string;exist
  const [siteSettings,setSiteSettings]=useState<CmsSettings|null>(null)
  useEffect(()=>{
   let active=true
-  const slug=path==='/'?'home':path.replace(/^\/en\/?/,'').replace(/^\//,'')
+  const routeSlug=path==='/'?'home':path.replace(/^\//,'')
+  const slug=isEnglish?(routeSlug==='home'?'en/home':'en/'+routeSlug):routeSlug
   setData(null)
   const encodedSlug=slug.split('/').map(encodeURIComponent).join('/')
   const pageRequest=slug?fetch(apiBase+'/public/pages/'+encodedSlug,{cache:'no-store'}).then(async response=>response.ok?await response.json() as Promise<CmsResult>:null).catch(()=>null):Promise.resolve(null)

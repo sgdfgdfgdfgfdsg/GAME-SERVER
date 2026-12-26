@@ -775,8 +775,12 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
     assert.equal((await t.call(OWNER, "GET", "/cms/pages")).status, 400);
     const seeded = await t.call(OWNER, "GET", "/cms/pages", undefined, "rusty-lub-online");
     assert.equal(seeded.status, 200);
-    assert.equal(seeded.body.pages.length, 5);
-    assert.deepEqual(seeded.body.pages.map((page) => page.slug), ["/", "servers", "rules", "wipes", "news"]);
+    assert.equal(seeded.body.pages.length, 64);
+    const seededSlugs = new Set(seeded.body.pages.map((page) => page.slug));
+    for (const slug of ["/", "servers", "about", "team", "contacts", "wiki/guides", "faq", "legal/offer", "legal/refunds", "en/home", "en/about", "en/team", "en/contacts", "en/wiki/guides", "en/faq", "en/legal/offer", "en/legal/refunds"]) {
+      assert.ok(seededSlugs.has(slug), "missing seeded CMS route: " + slug);
+    }
+    assert.ok(seeded.body.pages.every((page) => page.status === "draft"));
     assert.ok(seeded.body.pages.every((page) => page.status === "draft"));
 
     // The homepage is intentionally outside the visual CMS editor scope.

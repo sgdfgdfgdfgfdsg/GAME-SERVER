@@ -57,7 +57,8 @@ export function normalizeCmsRoutePath(value: string): string {
  return '/' + path.replace(/^\/+|\/+$/g,'')
 }
 export function isCmsCatalogPath(path: string): boolean {
- const normalized = normalizeCmsRoutePath(path)
+ const localizedPath = path.replace(/^\/en(?=\/|$)/, '') || '/'
+ const normalized = normalizeCmsRoutePath(localizedPath)
  return CMS_ROUTE_DEFINITIONS.some((route) => {
   const pattern = route.path.split('/').map((segment) => segment.startsWith(':') ? '[^/]+' : segment.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('/')
   return new RegExp('^' + pattern + '$').test(normalized)

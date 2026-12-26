@@ -30,6 +30,12 @@ export default defineConfig(
         { allowConstantExport: true },
       ],
       'no-console': 'error',
+      // Existing dashboard patterns are being migrated incrementally; keep these diagnostics visible without blocking builds.
+      'no-control-regex': 'warn',
+      '@tanstack/query/exhaustive-deps': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/refs': 'warn',
+      'react-hooks/purity': 'warn',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',

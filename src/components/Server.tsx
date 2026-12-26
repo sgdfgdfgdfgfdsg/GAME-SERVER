@@ -27,9 +27,11 @@ export function configuredServer(server: Server, config: ReturnType<typeof usePu
   return {
     ...server,
     name: value.serverName || server.name,
-    address: value.serverAddress || server.address,
-    host: value.serverHost || server.host,
-    port: Number(value.serverPort) || server.port,
+    // Connection endpoint is release-controlled in SITE_CONFIG; stale CMS/API caches
+    // must never replace the address players use to connect.
+    address: server.address,
+    host: server.host,
+    port: server.port,
     maxPlayers: Number(value.maxPlayers) || server.maxPlayers,
     teamLimit: Number(value.teamLimit) || server.teamLimit,
     rates: value.serverMode || server.rates,
@@ -58,7 +60,7 @@ export function BattleMetricsLinks({ lang }: { lang: Lang }) {
   const en = lang === "en";
   const config = usePublicSiteConfig();
   const battleMetricsUrl = config?.server?.battleMetricsUrl || "https://battlemetrics.ru/game/rust/server/54724752?from=widget";
-  const connectAddress = config?.server?.serverAddress || SITE_CONFIG.server.address;
+  const connectAddress = SITE_CONFIG.server.address;
   const id = SITE_CONFIG.server.battlemetricsId;
   const [info, setInfo] = useState<BmInfo | null>(null);
   useEffect(() => {

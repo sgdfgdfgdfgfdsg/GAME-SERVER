@@ -7,6 +7,7 @@ import {
 import { getActiveBan } from "./user-registry.js";
 import { createAdminStateStore } from "./admin-state.js";
 import { normalizeCreatorCode, sanitizeCreatorAuthorName } from "./supabase-creator-codes.js";
+import { normalizeCmsSlug } from "./cms-routing.js";
 import { escapeRconArgument, isValidBanDuration, isValidSteamId64, normalizeModerationReason, normalizeRustBanList, normalizeRustPlayerList, normalizeRustServerInfo, renderMuteCommand } from "./rust-rcon.js";
 
 const STEAM_UID = /^steam_\d{17}$/;
@@ -38,7 +39,7 @@ export function registerAdminRoutes({
       await supabaseNotifications.createAnnouncement({
         category: "update", titleRu: "Новый раздел сайта", bodyRu: title + " — теперь доступен на сайте.",
         titleEn: "New site section", bodyEn: title + " is now available on the site.",
-        href: "/" + encodeURIComponent(slug), dedupeKey: "cms-page-published:" + pageId,
+        href: "/" + String(slug || "").split("/").map(encodeURIComponent).join("/"), dedupeKey: "cms-page-published:" + pageId,
       });
     } catch (error) { console.warn("Published page notification failed:", error?.message || "unknown error"); }
   };
@@ -1829,12 +1830,7 @@ export function registerAdminRoutes({
     });
     return query();
   };
-  const pageSlug = (value) => {
-    if (value === "/") return "/";
-    const slug = cleanText(String(value || ""), 96).toLowerCase()
-      .replace(/[^a-z0-9а-яё-]+/gi, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
-    return slug && /^[a-z0-9а-яё-]+$/i.test(slug) ? slug : "";
-  };
+  const pageSlug = normalizeCmsSlug;
   const pageSeo = (value) => ({
     title: cleanText(value?.title || "", 160),
     description: cleanText(value?.description || "", 320),
@@ -3349,14 +3345,14 @@ export function registerAdminRoutes({
   });
 
   // Public, read-only CMS delivery. Domain is resolved from the request Host.
-  app.get("/public/pages/:slug", async (req, res) => {
+  app.get(/^\\/public\\/pages\\/(.+)\\/?$/, async (req, res) => {
     res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     const siteId = await resolvePublicSiteId(req);
     if (!siteId) return res.status(404).json({ error: "site_not_found" });
     const site = supabaseCommerceRead ? await supabaseCommerceRead.getCmsSite(siteId) : await db.collection("cmsSites").doc(siteId).get().then((snapshot) => snapshot.exists ? snapshot.data() : null);
     if (!site || site.status !== "active") return res.status(404).json({ error: "site_not_found" });
     await ensurePrimaryPages(siteId);
-    const requestedSlug = decodeURIComponent(req.params.slug);
+    const requestedSlug = decodeURIComponent(req.params[0]);
     const slug = requestedSlug === "home" ? "/" : pageSlug(requestedSlug);
     const match = await pageCollection(siteId).where("slug", "==", slug).where("status", "==", "published").limit(1).get();
     if (match.empty) return res.status(404).json({ error: "published_page_not_found" });

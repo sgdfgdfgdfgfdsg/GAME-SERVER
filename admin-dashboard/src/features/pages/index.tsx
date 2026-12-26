@@ -188,7 +188,7 @@ export function PagesPage() {
     setLoading(true); setError('')
     try {
       const result = await apiFetch<{ pages: Page[] }>('/cms/pages')
-      const editablePages = result.pages.filter(page => page.slug !== '/')
+      const editablePages = result.pages
       const localizedPages = editablePages.filter(page => (page.language || 'ru') === languageFilter)
       setPages(editablePages)
       setSelectedId(current => localizedPages.some(page => page.id === current) ? current : localizedPages[0]?.id || '')

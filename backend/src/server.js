@@ -1575,7 +1575,7 @@ app.get("/admin/users", async (req, res) => {
 
   try {
     const pageSize = 200;
-    if (req.supabaseIdentity) {
+    if (req.supabaseIdentity || req.telegramAdminIdentity) {
       if (!supabaseAuth?.listAdminUsers) return res.status(503).json({ error: "admin_users_unavailable" });
       const allUsers = await supabaseAuth.listAdminUsers();
       const cursorIndex = rawCursor ? allUsers.findIndex((row) => row.uid === rawCursor) : -1;
@@ -1682,7 +1682,7 @@ app.get("/admin/users/:steamId64/vip-status", async (req, res) => {
   } catch {
     return res.status(401).json({ error: "unauthorized" });
   }
-  if (!isOwnerUid(adminUid)) return res.sendStatus(403);
+  if (!isOwnerUid(adminUid) && req.telegramAdminIdentity?.role !== "admin") return res.sendStatus(403);
 
   const steamId64 = String(req.params.steamId64 || "");
   if (!/^\d{17}$/.test(steamId64) ||
@@ -1691,7 +1691,7 @@ app.get("/admin/users/:steamId64/vip-status", async (req, res) => {
     return res.status(400).json({ error: "invalid_steam_id" });
   }
   try {
-    if (req.supabaseIdentity && supabasePayments) {
+    if ((req.supabaseIdentity || req.telegramAdminIdentity) && supabasePayments) {
       const entitlement = await supabasePayments.getAdminVipStatus(steamId64);
       return res.status(200).json(entitlement || { status: null, expiresAt: null });
     }
@@ -1717,7 +1717,7 @@ app.post("/admin/users/:steamId64/vip-grant", async (req, res) => {
   let vipPersonaName = "Steam Player";
   let adminUid;
   try { adminUid = await authenticatedSteamUid(req); } catch { return res.status(401).json({ error: "unauthorized" }); }
-  if (!isOwnerUid(adminUid)) return res.sendStatus(403);
+  if (!isOwnerUid(adminUid) && req.telegramAdminIdentity?.role !== "admin") return res.sendStatus(403);
 
   const steamId64 = String(req.params.steamId64 || "");
   if (!/^\d{17}$/.test(steamId64) ||
@@ -1728,7 +1728,7 @@ app.post("/admin/users/:steamId64/vip-grant", async (req, res) => {
   const reason = typeof req.body?.reason === "string" ? req.body.reason.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 300) : "";
   if (!duration) return res.status(400).json({ error: "invalid_duration" });
   if (reason.length < 3) return res.status(400).json({ error: "reason_required" });
-  const isSupabaseSession = Boolean(req.supabaseIdentity);
+  const isSupabaseSession = Boolean(req.supabaseIdentity || req.telegramAdminIdentity);
   if (isSupabaseSession && (!supabasePayments || !supabaseCarbonVipBridge)) {
     return res.status(503).json({ error: "admin_vip_grant_unavailable" });
   }
@@ -1864,7 +1864,7 @@ app.post("/admin/users/:steamId64/vip-grant", async (req, res) => {
 app.post("/admin/users/:steamId64/vip-revoke", async (req, res) => {
   let adminUid;
   try { adminUid = await authenticatedSteamUid(req); } catch { return res.status(401).json({ error: "unauthorized" }); }
-  if (!isOwnerUid(adminUid)) return res.sendStatus(403);
+  if (!isOwnerUid(adminUid) && req.telegramAdminIdentity?.role !== "admin") return res.sendStatus(403);
   const steamId64 = String(req.params.steamId64 || "");
   if (!/^\d{17}$/.test(steamId64) ||
       BigInt(steamId64) < 76561197960265728n || BigInt(steamId64) > 76561202255233023n) return res.status(400).json({ error: "invalid_steam_id" });

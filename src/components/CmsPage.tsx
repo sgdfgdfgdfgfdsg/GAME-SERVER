@@ -40,7 +40,17 @@ export function CmsPageFallback({path,existingPage,isEnglish}:{path:string;exist
    else if(site?.settings?.maintenanceMode)setData({page:{title:"",seo:{title:"",description:"",image:""},sections:[]},settings:site.settings || {}})
    else setData(null)
   })
-  return()=>{active=false}
+  const refreshPage=()=>{
+   fetch(apiBase+'/public/pages/'+encodedSlug,{cache:'no-store'}).then(async response=>{
+    if(!active)return
+    if(response.ok){const latest=await response.json() as CmsResult;setData(latest);setSiteSettings(latest.settings||null)}
+    else if(response.status===404)setData(current=>current?.settings.maintenanceMode?current:null)
+   }).catch(()=>{})
+  }
+  const timer=window.setInterval(refreshPage,4000)
+  const onVisible=()=>{if(document.visibilityState==='visible')refreshPage()}
+  document.addEventListener('visibilitychange',onVisible)
+  return()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',onVisible)}
  },[path,publicConfig,isEnglish])
  useEffect(()=>{
   const seo=data?.page.seo

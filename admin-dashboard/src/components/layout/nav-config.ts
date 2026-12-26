@@ -17,7 +17,7 @@ export const restrictedAreasFor = (role: AdminRole): RestrictedArea[] => role ==
 export const canUseArea = (role: AdminRole, area?: RestrictedArea) => !area || !restrictedAreasFor(role).includes(area)
 export const canOpen = (role: AdminRole, item: Pick<NavItem, 'min' | 'area'>) => canSee(role, item.min) && canUseArea(role, item.area)
 /** Route prefixes that belong to a restricted area, used to bounce direct URL visits. */
-export const areaByPath: Record<string, RestrictedArea> = { '/content': 'pages', '/settings': 'seo', '/server': 'server' }
+export const areaByPath: Record<string, RestrictedArea> = { '/content': 'pages', '/server': 'server' }
 
 /** Single source of truth for the sidebar and the Ctrl+K command palette. Backend still enforces every permission. */
 export const navGroups: NavGroup[] = [
@@ -41,7 +41,7 @@ export const navGroups: NavGroup[] = [
   { title: 'Сайт', items: [
     { label: 'CMS / Контент сайта', to: '/content', icon: IconFileText, min: 'admin', area: 'pages', keywords: 'cms контент страницы секции seo open graph медиатека' },
     { label: 'Уведомления сайта', to: '/notifications', icon: IconBell, min: 'admin' },
-    { label: 'Настройки и SEO', to: '/settings', icon: IconSettings, min: 'admin', area: 'seo', keywords: 'бэкап техработы api' },
+    { label: 'Настройки и SEO', to: '/settings', icon: IconSettings, min: 'admin', keywords: 'настройки seo техработы api' },
   ] },
   { title: 'Игровой сервер', items: [
     { label: 'Сервер Rust', to: '/server', icon: IconServer, min: 'moderator', area: 'server', badge: 'reportsNew', keywords: 'rcon репорты f7 игроки онлайн баны' },

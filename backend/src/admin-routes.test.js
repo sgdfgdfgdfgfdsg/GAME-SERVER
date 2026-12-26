@@ -465,6 +465,7 @@ test("ban and unban: record, Firebase account, tokens and game server", async ()
   const t = await setup();
   try {
     assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + PLAYER + "/ban", { reason: "Cheats" })).body.error, "admin_action_restricted");
+    assert.equal((await t.call(OWNER, "POST", "/cms/users/steam_" + PLAYER + "/ban", { reason: "x" })).body.error, "reason_required");
     const ban = await t.call(OWNER, "POST", "/cms/users/steam_" + PLAYER + "/ban", { reason: "Cheats", days: 7, gameBan: true });
     assert.equal(ban.status, 200);
     assert.equal(ban.body.game, "done");
@@ -1020,7 +1021,7 @@ test("order detail, public reply and internal note are role-protected and audite
   } finally { await t.close(); }
 });
 
-test("order retry only requeues paid pending VIP grants and is admin-only", async () => {
+test("order retry only requeues paid pending VIP grants and is owner-only", async () => {
   const t = await setup();
   try {
     await t.db.collection("orders").doc("retry-1").set({ userId: "steam_" + PLAYER, status: "paid", vipStatus: "retry_pending" });

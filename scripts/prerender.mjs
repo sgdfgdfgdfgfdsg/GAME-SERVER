@@ -48,7 +48,7 @@ for (const route of routes) {
     .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, '<meta name="twitter:title" content="' + escapeHtml(result.meta.title) + '" />')
     .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, '<meta name="twitter:description" content="' + escapeHtml(result.meta.description) + '" />')
     .replace(/<meta name="twitter:image" content="[^"]*"\s*\/>/, '<meta name="twitter:image" content="' + image + '" />')
-    .replace('<div id="root"></div>', '<div id="root"></div>');
+    .replace('<div id="root"></div>', '<div id="root">' + result.html + '</div>');
   const output = route === "/" ? path.join(dist, "index.html") : path.join(dist, route.slice(1), "index.html");
   await fs.mkdir(path.dirname(output), { recursive: true });
   await fs.writeFile(output, html, "utf8");
@@ -75,7 +75,7 @@ function notFoundHtml(_pathname, english) {
     .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, '<meta name="twitter:title" content="' + title + '" />')
     .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, '<meta name="twitter:description" content="' + description + '" />')
     .replace(/<meta name="twitter:image" content="[^"]*"\s*\/>/, '<meta name="twitter:image" content="' + image + '" />')
-    .replace('<div id="root"></div>', '<div id="root">' + result.html + '</div>');
+    .replace('<div id="root"></div>', '<div id="root"></div>');
 }
 
 await fs.writeFile(path.join(dist, "404.html"), notFoundHtml("/__not_found__", false), "utf8");

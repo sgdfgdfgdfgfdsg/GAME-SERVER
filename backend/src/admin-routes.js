@@ -169,7 +169,7 @@ export function registerAdminRoutes({
     const closeRejectedMediaUpload = () => {
       if (req.method === "POST" && req.path === "/cms/media") res.setHeader("Connection", "close");
     };
-    if (!req.telegramAdminIdentity && !requestFrontendOrigin(req)) { closeRejectedMediaUpload(); return res.sendStatus(403); }
+    if (!req.headers["x-rustylub-telegram-auth"] && !requestFrontendOrigin(req)) { closeRejectedMediaUpload(); return res.sendStatus(403); }
     res.setHeader("Cache-Control", "no-store");
     let context;
     try { context = await contextFor(req); }
@@ -330,7 +330,7 @@ export function registerAdminRoutes({
         details: { method: req.method, reason }, at: FieldValue.serverTimestamp(),
       }).catch(() => {});
     };
-    if (!req.telegramAdminIdentity && !requestFrontendOrigin(req)) {
+    if (!req.headers["x-rustylub-telegram-auth"] && !requestFrontendOrigin(req)) {
       await denied(null, "guest", "origin_rejected");
       return res.sendStatus(403);
     }

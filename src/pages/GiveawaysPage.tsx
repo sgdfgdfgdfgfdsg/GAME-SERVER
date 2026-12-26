@@ -1,7 +1,7 @@
 import { useState } from "react";
 type GiveawayLanguage = "ru" | "en";
 type GiveawayTab = "active" | "month" | "archive";
-const connectCommand = "client.connect 202.36.95.233:26536";
+const connectCommand = "client.connect 157.85.85.184:27252";
 const telegramPost = "https://t.me/rustylub/58";
 function copyCommand(message: string) {
   void navigator.clipboard.writeText(connectCommand).then(() => window.dispatchEvent(new CustomEvent("rustylub:toast", { detail: { type: "success", message } }))).catch(() => window.dispatchEvent(new CustomEvent("rustylub:toast", { detail: { type: "error", message } })));

@@ -56,7 +56,7 @@ export function BargeNewsArticle({ lang }: { lang: "ru" | "en" }) {
       <p style={{ fontSize: "clamp(18px, 2vw, 22px)", lineHeight: 1.5 }}>{t.lead}</p>
       {t.h.map((h, i) => <div key={h} style={{ marginTop: 26 }}><h2 style={{ fontSize: "clamp(22px, 3vw, 30px)", margin: "0 0 10px" }}>{h}</h2><p style={{ lineHeight: 1.65, margin: 0 }}>{t.p[i]}</p></div>)}
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 34 }}>
-        <a className="btn" href="steam://connect/202.36.95.233:26536">{t.cta}</a>
+        <a className="btn" href="steam://connect/157.85.85.184:27252">{t.cta}</a>
         <a className="text-link" href={t.prefix + "/news/giveaways"} style={{ alignSelf: "center" }}>{t.giveaways}</a>
       </div>
     </article>

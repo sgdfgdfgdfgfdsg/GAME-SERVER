@@ -291,7 +291,7 @@ test("primary site is first in the site registry and public config contains the 
     assert.equal(sites.body.sites[0].id, "rusty-lub-online");
     const config = await fetch(t.base + "/public/site-config?siteId=rusty-lub-online").then((response) => response.json());
     assert.equal(config.site.domain, "rusty-lub.online");
-    assert.equal(config.server.serverAddress, "202.36.95.233:26536");
+    assert.equal(config.server.serverAddress, "157.85.85.184:27252");
     assert.equal(config.contacts.email, "rusty.lub-slq@inbox.ru");
     assert.equal(config.pages.length, 0);
     assert.equal("webhooks" in config.settings, false);

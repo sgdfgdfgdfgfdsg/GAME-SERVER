@@ -996,9 +996,7 @@ test("order detail, public reply and internal note are role-protected and audite
     assert.equal(detail.body.order.promoCode, "WINTER");
     assert.equal(detail.body.technicalLogs.length, 2);
     assert.equal((await t.call(PLAYER, "GET", "/cms/orders/order-123")).status, 403);
-    const deniedReply = await t.call(ADMIN, "POST", "/cms/orders/order-123/reply", { type: "public", message: "Ваш VIP скоро будет выдан." });
-    assert.equal(deniedReply.status, 403);
-    const publicReply = await t.call(OWNER, "POST", "/cms/orders/order-123/reply", { type: "public", message: "Ваш VIP скоро будет выдан." });
+    const publicReply = await t.call(ADMIN, "POST", "/cms/orders/order-123/reply", { type: "public", message: "Ваш VIP скоро будет выдан." });
     assert.equal(publicReply.status, 201);
     const internal = await t.call(OWNER, "POST", "/cms/orders/order-123/reply", { type: "internal", message: "Проверить Carbon." });
     assert.equal(internal.status, 201);

@@ -227,6 +227,7 @@ export function PagesPage() {
     try {
       const result = await apiFetch<{ page: Page }>('/cms/pages', { method: 'POST', body: { ...pageForm, category: pageForm.category === 'custom' ? pageForm.customCategory : pageForm.category, seo: { title: pageForm.title, description: '', image: '' }, sections: [] } })
       setPages(current => [...current, result.page].sort((a, b) => a.order - b.order))
+      setLanguageFilter(pageForm.language)
       setSelectedId(result.page.id); setDraft(result.page); setDirty(false); setPageModal(false); setPageForm({ title: '', slug: '', category: 'main', customCategory: '', language: 'ru', status: 'draft' })
     } catch (e) { setError(errorMessage(e)) }
     finally { setSaving(false) }

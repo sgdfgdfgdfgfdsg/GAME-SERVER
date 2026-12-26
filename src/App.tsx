@@ -96,12 +96,14 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const getPath = () => {
     if (initialPath) return initialPath;
     if (typeof window === "undefined") return "/";
-    const redirectedPath = window.sessionStorage.getItem("rl-cms-redirect-path");
-    if (redirectedPath) {
-      window.sessionStorage.removeItem("rl-cms-redirect-path");
-      window.history.replaceState(null, "", redirectedPath);
-      return window.location.pathname.replace(/\/$/, "") || "/";
-    }
+    try {
+      const redirectedPath = window.sessionStorage.getItem("rl-cms-redirect-path");
+      if (redirectedPath) {
+        window.sessionStorage.removeItem("rl-cms-redirect-path");
+        window.history.replaceState(null, "", redirectedPath);
+        return window.location.pathname.replace(/\/$/, "") || "/";
+      }
+    } catch { /* use the current path when session storage is unavailable */ }
     return window.location.pathname.replace(/\/$/, "") || "/";
   };
   const [path, setPath] = useState(getPath);

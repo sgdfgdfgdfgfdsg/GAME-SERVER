@@ -179,7 +179,7 @@ export function PagesPage() {
   const [error, setError] = useState('')
   const [pageModal, setPageModal] = useState(false)
   const [historyModal, setHistoryModal] = useState(false)
-  const [pageForm, setPageForm] = useState({ title: '', slug: '', status: 'draft' as 'draft' | 'published' })
+  const [pageForm, setPageForm] = useState({ title: '', slug: '', category: 'main', language: 'ru' as 'ru' | 'en', status: 'draft' as 'draft' | 'published' })
   const [languageFilter, setLanguageFilter] = useState<'ru' | 'en'>('ru')
   const [mediaOpen, setMediaOpen] = useState(false)
   const [mediaTarget, setMediaTarget] = useState<{ sectionId: string; itemIndex?: number } | null>(null)
@@ -227,7 +227,7 @@ export function PagesPage() {
     try {
       const result = await apiFetch<{ page: Page }>('/cms/pages', { method: 'POST', body: { ...pageForm, seo: { title: pageForm.title, description: '', image: '' }, sections: [] } })
       setPages(current => [...current, result.page].sort((a, b) => a.order - b.order))
-      setSelectedId(result.page.id); setDraft(result.page); setDirty(false); setPageModal(false); setPageForm({ title: '', slug: '', status: 'draft' })
+      setSelectedId(result.page.id); setDraft(result.page); setDirty(false); setPageModal(false); setPageForm({ title: '', slug: '', category: 'main', language: 'ru', status: 'draft' })
     } catch (e) { setError(errorMessage(e)) }
     finally { setSaving(false) }
   }
@@ -236,7 +236,7 @@ export function PagesPage() {
     if (!draft) return
     setSaving(true); setError('')
     try {
-      const result = await apiFetch<{ page: Page }>('/cms/pages/' + encodeURIComponent(draft.id), { method: 'PATCH', body: { title: draft.title, slug: draft.slug, status: draft.status, seo: draft.seo, sections: (draft.sections || []).map((section, order) => ({ ...section, order })) } })
+      const result = await apiFetch<{ page: Page }>('/cms/pages/' + encodeURIComponent(draft.id), { method: 'PATCH', body: { title: draft.title, slug: draft.slug, category: draft.category || 'main', language: draft.language || 'ru', status: draft.status, seo: draft.seo, sections: (draft.sections || []).map((section, order) => ({ ...section, order })) } })
       setDraft(result.page); setDirty(false); setPages(current => current.map(page => page.id === result.page.id ? result.page : page))
     } catch (e) { setError(errorMessage(e)) }
     finally { setSaving(false) }
@@ -250,7 +250,7 @@ export function PagesPage() {
     try {
       const result = await apiFetch<{ page: Page }>('/cms/pages/' + encodeURIComponent(draft.id), {
         method: 'PATCH',
-        body: { title: draft.title, slug: draft.slug, status: 'published', seo: draft.seo, sections: (draft.sections || []).map((section, order) => ({ ...section, order })) },
+        body: { title: draft.title, slug: draft.slug, category: draft.category || 'main', language: draft.language || 'ru', status: 'published', seo: draft.seo, sections: (draft.sections || []).map((section, order) => ({ ...section, order })) },
       })
       setDraft(result.page)
       setDirty(false)

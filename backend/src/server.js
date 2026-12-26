@@ -3943,6 +3943,7 @@ app.post("/payments/platega/callback", async (req, res) => {
         transaction.update(orderRef, update);
       });
       if (shouldSubmit) {
+        if (order.customerEmail) { try { await sendPaymentConfirmationEmail({ to: order.customerEmail, orderId: order.id, product: "Discord Boosts", amount: order.amount }); } catch (mailError) { console.error("[PAYMENT-EMAIL] Discord Boost confirmation failed:", mailError?.message || "unknown error"); } }
         try {
           const provider = await createDiscordBoostOrder({
             apiKey: HOLDBOOST_API_KEY, guildInvite: order.guildInvite, amount: order.boostAmount,
@@ -4081,6 +4082,7 @@ app.post("/payments/platega/callback", async (req, res) => {
     });
 
     if (paymentLogAction) {
+      if (status === "CONFIRMED" && order.customerEmail) { try { await sendPaymentConfirmationEmail({ to: order.customerEmail, orderId: order.id, product: "VIP Queue Pass", amount: order.amount }); } catch (mailError) { console.error("[PAYMENT-EMAIL] VIP confirmation failed:", mailError?.message || "unknown error"); } }
       try {
         await sendVipDiscordLog({
           action: paymentLogAction, steamId64: order.steamId64, displayName: order.displayName,

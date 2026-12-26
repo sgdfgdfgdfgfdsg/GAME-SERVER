@@ -786,13 +786,22 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
       {!vipEntitlement?.permanent && !vipConfig?.enabled && promo?.price !== 0 && <p className="account-disclaimer">{t("Оплата временно недоступна. Платёжная система ещё подключается. Деньги не списываются.", "Payment is temporarily unavailable while the payment system is being connected. No money will be charged.")}</p>}
       {orders.length > 0 && <div className="store-order-history"><small>{t("ПОСЛЕДНИЕ ЗАКАЗЫ", "RECENT ORDERS")}</small>{orders.slice(0,3).map((order) => <div className="account-order" key={order.id}><span>#{order.id.slice(0,10)}</span><b>{order.amount != null ? order.amount + " " + (order.currency || "RUB") : "—"}</b><em>{statusLabel(order.status,en)}</em></div>)}</div>}
     </> : <>
-      <p className="store-checkout-copy">{t("Войди через Steam, чтобы оформить VIP Queue Pass.", "Sign in through Steam to purchase the VIP Queue Pass.")}</p>
-      <PaymentMethodPicker methods={pay.methods} method={pay.method} onChange={pay.setMethod} en={language === "en"} />
-      <div className="store-promo"><input type="text" value={promoInput} onChange={(event) => { setPromoInput(sanitizeInputValue(event.target.value, 'code')); setPromo(null); }} placeholder={t("Промокод", "Promo code")} maxLength={32} aria-label={t("Промокод", "Promo code")} /><button className="btn btn-ghost" type="button" onClick={applyPromo}>{t("Применить", "Apply")}</button></div>
-      <label className="store-terms-acceptance"><input type="checkbox" checked={vipTermsAccepted} onChange={(event) => setVipTermsAccepted(event.target.checked)} /><span>{t("Принимаю", "I accept")} <a href="/terms#store" target="_blank" rel="noreferrer">{t("условия покупки VIP Queue Pass", "the VIP Queue Pass purchase terms")}</a>.</span></label>
-      <button className="btn btn-red store-buy-button" type="button" onClick={purchaseVip} disabled={!vipTermsAccepted}>{promo?.price === 0 ? t("ОФОРМИТЬ БЕСПЛАТНО · ", "REDEEM FOR FREE · ") : t("ПЕРЕЙТИ К ОПЛАТЕ · ", "PROCEED TO PAYMENT · ")}{promo?.price ?? vipConfig?.price ?? fallbackVipPrice} ₽</button>
-      {!vipConfig?.enabled && promo?.price !== 0 && <p className="account-disclaimer">{t("Оплата временно недоступна. Платёжная система ещё подключается. Деньги не списываются.", "Payment is temporarily unavailable while the payment system is being connected. No money will be charged.")}</p>}
-      <button className="btn btn-steam store-buy-button" type="button" onClick={loginWithSteam}>{t("ВОЙТИ ЧЕРЕЗ STEAM", "SIGN IN WITH STEAM")}</button>
+      <div className="store-guest-login">
+       <span className="store-guest-step">01 / АВТОРИЗАЦИЯ</span>
+       <strong>{t("Сначала войди через Steam", "First, sign in through Steam")}</strong>
+       <p>{t("Это нужно, чтобы привязать VIP Queue Pass к игровому аккаунту.", "This links the VIP Queue Pass to your game account.")}</p>
+       <button className="btn btn-steam store-guest-steam" type="button" onClick={loginWithSteam}>
+        <span aria-hidden="true">◉</span> {t("ПРОДОЛЖИТЬ ЧЕРЕЗ STEAM", "CONTINUE WITH STEAM")}
+       </button>
+      </div>
+      <div className="store-guest-payment">
+       <span className="store-guest-step">02 / ОПЛАТА</span>
+       <PaymentMethodPicker methods={pay.methods} method={pay.method} onChange={pay.setMethod} en={language === "en"} />
+       <div className="store-promo"><input type="text" value={promoInput} onChange={(event) => { setPromoInput(sanitizeInputValue(event.target.value, 'code')); setPromo(null); }} placeholder={t("Промокод", "Promo code")} maxLength={32} aria-label={t("Промокод", "Promo code")} /><button className="btn btn-ghost" type="button" onClick={applyPromo}>{t("Применить", "Apply")}</button></div>
+       <label className="store-terms-acceptance"><input type="checkbox" checked={vipTermsAccepted} onChange={(event) => setVipTermsAccepted(event.target.checked)} /><span>{t("Принимаю", "I accept")} <a href="/terms#store" target="_blank" rel="noreferrer">{t("условия покупки VIP Queue Pass", "the VIP Queue Pass purchase terms")}</a>.</span></label>
+       <button className="btn btn-red store-buy-button" type="button" onClick={purchaseVip} disabled={!vipTermsAccepted}>{promo?.price === 0 ? t("ОФОРМИТЬ БЕСПЛАТНО · ", "REDEEM FOR FREE · ") : t("ПЕРЕЙТИ К ОПЛАТЕ · ", "PROCEED TO PAYMENT · ")}{promo?.price ?? vipConfig?.price ?? fallbackVipPrice} ₽</button>
+       {!vipConfig?.enabled && promo?.price !== 0 && <p className="account-disclaimer">{t("Оплата временно недоступна. Платёжная система ещё подключается. Деньги не списываются.", "Payment is temporarily unavailable while the payment system is being connected. No money will be charged.")}</p>}
+      </div>
     </>}
     {error && <p className="form-message form-error" role="alert">{error}</p>}
     {message && <p className="account-message" role="status">{message}</p>}

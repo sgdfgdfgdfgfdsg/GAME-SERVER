@@ -8,7 +8,7 @@ import {
 export type BuilderItem = { title?: string; text?: string; image?: string; value?: string }
 export type BuilderSection = {
   id: string
-  type: 'hero' | 'text' | 'cards' | 'table' | 'gallery' | 'html'
+  type: 'hero' | 'text' | 'cards' | 'table' | 'gallery' | 'faq' | 'callout' | 'divider' | 'html'
   title: string
   visible: boolean
   order: number
@@ -42,6 +42,9 @@ const blockTypes: { type: BuilderSection['type']; label: string; description: st
   { type: 'cards', label: 'Карточки', description: 'Карточки услуг, серверов и преимуществ', icon: IconLayoutGrid },
   { type: 'table', label: 'Таблица', description: 'Строки с описаниями и значениями', icon: IconColumns },
   { type: 'gallery', label: 'Галерея', description: 'Изображения с подписями', icon: IconPhoto },
+  { type: 'faq', label: 'FAQ', description: 'Вопросы и ответы', icon: IconLayoutGrid },
+  { type: 'callout', label: 'Предупреждение', description: 'Важное сообщение или заметка', icon: IconBox },
+  { type: 'divider', label: 'Разделитель', description: 'Линия и отступ', icon: IconColumns },
   { type: 'html', label: 'HTML', description: 'Изолированный HTML-блок', icon: IconWorld },
 ]
 
@@ -57,7 +60,7 @@ const clone = (value: BuilderSection[]) => value.map(section => ({
 function newBlock(type: BuilderSection['type']): BuilderSection {
   const labels: Record<BuilderSection['type'], string> = {
     hero: 'Новая обложка', text: 'Новый текстовый блок', cards: 'Новые карточки',
-    table: 'Новая таблица', gallery: 'Новая галерея', html: 'HTML-блок',
+    table: 'Новая таблица', gallery: 'Новая галерея', faq: 'Вопросы и ответы', callout: 'Важное сообщение', divider: 'Разделитель', html: 'HTML-блок',
   }
   return {
     id: crypto.randomUUID(), type, title: labels[type], visible: true, order: 0,
@@ -97,6 +100,9 @@ function CanvasBlock({ section, selected, device, onSelect, onInlineTitleChange,
       {(content.items || []).length ? (content.items || []).map((item, index) => <div className="rl-builder-card" key={index}>{item.image && <img src={item.image} alt="" /> }<strong contentEditable={selected} suppressContentEditableWarning onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== (item.title || 'Название карточки')) onInlineItemChange(index, { title: value.slice(0, 160) }) }}>{item.title || 'Название карточки'}</strong><p contentEditable={selected} suppressContentEditableWarning onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== (item.text || 'Описание карточки')) onInlineItemChange(index, { text: value.slice(0, 2000) }) }}>{item.text || 'Описание карточки'}</p>{item.value && <small className="rl-builder-card-value">{item.value}</small>}</div>) : <div className="rl-builder-placeholder">Добавьте карточки в свойствах блока</div>}
     </div></div>}
     {section.type === 'table' && <div className="rl-builder-content"><h2 contentEditable suppressContentEditableWarning onFocus={onSelect} onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== section.title) onInlineTitleChange(value.slice(0, 160)) }}>{section.title}</h2><table><tbody>{(content.items || []).length ? (content.items || []).map((item, index) => <tr key={index}><td contentEditable suppressContentEditableWarning onFocus={onSelect} onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== (item.title || 'Позиция')) onInlineItemChange(index, { title: value.slice(0, 160) }) }}>{item.title || 'Позиция'}</td><td contentEditable suppressContentEditableWarning onFocus={onSelect} onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== (item.text || 'Описание')) onInlineItemChange(index, { text: value.slice(0, 2000) }) }}>{item.text || 'Описание'}</td><td contentEditable suppressContentEditableWarning onFocus={onSelect} onBlur={event => { const value = event.currentTarget.textContent || ''; if (value !== (item.value || 'Значение')) onInlineItemChange(index, { value: value.slice(0, 160) }) }}>{item.value || 'Значение'}</td></tr>) : <tr><td colSpan={3}>Добавьте строки таблицы в свойствах блока</td></tr>}</tbody></table></div>}
+    {section.type === 'faq' && <div className="rl-builder-content"><h2>{section.title}</h2>{(content.items || []).length ? (content.items || []).map((item,index)=><details className="rl-builder-faq-item" key={index}><summary>{item.title || 'Вопрос'}</summary><p>{item.text || 'Ответ на вопрос'}</p></details>) : <div className="rl-builder-placeholder">Добавьте вопросы и ответы в свойствах блока</div>}</div>}
+    {section.type === 'callout' && <div className="rl-builder-callout"><strong>{section.title}</strong><p>{content.text || 'Текст предупреждения или важной заметки'}</p></div>}
+    {section.type === 'divider' && <div className="rl-builder-divider"><hr /></div>}
     {section.type === 'html' && <div className="rl-builder-content"><h3>{section.title}</h3>{content.html ? <iframe title={section.title || 'HTML-блок'} sandbox="" srcDoc={'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px system-ui;margin:12px;color:#222}img{max-width:100%}</style></head><body>' + content.html + '</body></html>'} style={{ width: '100%', minHeight: 180, border: 0, background: '#fff' }} /> : <div className="rl-builder-placeholder">Добавьте HTML-код в свойствах блока</div>}</div>}
   </article>
 }
@@ -263,13 +269,13 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
             <label className="form-label">Текст кнопки</label><input className="form-control form-control-sm mb-2" value={selected.content.buttonText || ''} maxLength={80} onChange={event => updateSelected({ content: { buttonText: event.target.value } })} />
             <label className="form-label">Ссылка кнопки</label><input className="form-control form-control-sm mb-3" value={selected.content.buttonUrl || ''} maxLength={2048} onChange={event => updateSelected({ content: { buttonUrl: event.target.value } })} />
           </>}
-          {['cards', 'gallery', 'table'].includes(selected.type) && <div className="rl-builder-items">
+          {['cards', 'gallery', 'table', 'faq'].includes(selected.type) && <div className="rl-builder-items">
             <div className="d-flex align-items-center justify-content-between mb-2"><strong className="small">Элементы</strong><button type="button" className="btn btn-sm btn-outline-primary" disabled={(selected.content.items || []).length >= 30} onClick={() => updateSelected({ content: { items: [...(selected.content.items || []), { title: '', text: '', image: '', value: '' }] } })}><IconPlus size={14} /> Добавить</button></div>
             {(selected.content.items || []).map((item, index) => <div className="rl-builder-item-editor" key={index}>
               <div className="d-flex justify-content-between align-items-center mb-2"><strong className="small">Элемент {index + 1}</strong><button type="button" className="btn btn-sm btn-ghost-danger" onClick={() => updateSelected({ content: { items: (selected.content.items || []).filter((_, i) => i !== index) } })}><IconTrash size={14} /></button></div>
               <label className="form-label">Заголовок</label><input className="form-control form-control-sm mb-2" value={item.title || ''} maxLength={160} onChange={event => updateItem(index, { title: event.target.value })} />
               <label className="form-label">Описание</label><textarea className="form-control form-control-sm mb-2" rows={2} maxLength={2000} value={item.text || ''} onChange={event => updateItem(index, { text: event.target.value })} />
-              {selected.type !== 'table' && <><label className="form-label">Изображение</label><div className="input-group input-group-sm mb-2"><input className="form-control" value={item.image || ''} maxLength={2048} onChange={event => updateItem(index, { image: event.target.value })} /><button type="button" className="btn btn-outline-secondary" onClick={() => onPickImage(selected.id, index)}>Выбрать</button></div></>}
+              {selected.type !== 'table' && selected.type !== 'faq' && <><label className="form-label">Изображение</label><div className="input-group input-group-sm mb-2"><input className="form-control" value={item.image || ''} maxLength={2048} onChange={event => updateItem(index, { image: event.target.value })} /><button type="button" className="btn btn-outline-secondary" onClick={() => onPickImage(selected.id, index)}>Выбрать</button></div></>}
               {(selected.type === 'table' || selected.type === 'cards') && <><label className="form-label">{selected.type === 'cards' ? 'Цена / значение' : 'Значение'}</label><input className="form-control form-control-sm mb-2" value={item.value || ''} maxLength={160} onChange={event => updateItem(index, { value: event.target.value })} /></>}
             </div>)}
           </div>}

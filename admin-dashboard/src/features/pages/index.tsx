@@ -7,7 +7,7 @@ import { sanitizeInputValue } from '@/lib/input-validation'
 import { useSite } from '@/context/site-provider'
 import { useAdminAutoRefresh } from '@/hooks/use-admin-auto-refresh'
 
-type SectionType = 'hero' | 'text' | 'cards' | 'table' | 'gallery' | 'html'
+type SectionType = 'hero' | 'text' | 'cards' | 'table' | 'gallery' | 'faq' | 'callout' | 'divider' | 'html'
 type SectionItem = { title?: string; text?: string; image?: string; value?: string }
 type Section = {
   id: string

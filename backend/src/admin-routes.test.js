@@ -794,7 +794,7 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
     assert.equal(unchangedHome.body.page.title, "Главная");
 
     const created = await t.call(OWNER, "POST", "/cms/pages", {
-      slug: "about", title: "О проекте", status: "draft", seo: { title: "About", description: "About Rusty.Lub" },
+      slug: "about-custom-test", title: "О проекте — тест", status: "draft", seo: { title: "About", description: "About Rusty.Lub" },
       sections: [{ id: "intro", type: "hero", title: "О сервере", visible: true, content: { text: "Vanilla Rust" } }],
     }, "rusty-lub-online");
     assert.equal(created.status, 201);
@@ -842,7 +842,7 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
     const otherPage = await t.call(OWNER, "POST", "/cms/pages", { slug: "home", title: "Other home" }, otherSiteId);
     assert.equal(otherPage.status, 201);
     assert.equal((await t.call(OWNER, "GET", "/cms/pages/" + pageId, undefined, otherSiteId)).status, 404);
-    assert.equal((await t.call(OWNER, "GET", "/cms/pages", undefined, "rusty-lub-online")).body.pages.length, 6);
+    assert.equal((await t.call(OWNER, "GET", "/cms/pages", undefined, "rusty-lub-online")).body.pages.length, 65);
 
     assert.equal((await t.call(OWNER, "DELETE", "/cms/pages/" + pageId, undefined, "rusty-lub-online")).status, 200);
     assert.equal((await t.call(OWNER, "GET", "/cms/pages/" + pageId, undefined, "rusty-lub-online")).status, 404);
@@ -895,10 +895,10 @@ test("site settings, maintenance mode, API keys and backups are site-isolated", 
     assert.equal(page.status, 201);
     const exported = await t.call(OWNER, "POST", "/cms/backup/export", {}, "rusty-lub-online");
     assert.equal(exported.status, 200);
-    assert.equal(exported.body.backup.pages.length, 6);
+    assert.equal(exported.body.backup.pages.length, 65);
     assert.equal(exported.body.backup.settings.maintenanceMode, true);
     assert.equal((await t.call(OWNER, "POST", "/cms/backup/restore", { backup: { schemaVersion: 99 } }, "rusty-lub-online")).status, 400);
-    assert.equal((await t.call(OWNER, "POST", "/cms/backup/restore", { backup: exported.body.backup }, "rusty-lub-online")).body.restoredPages, 6);
+    assert.equal((await t.call(OWNER, "POST", "/cms/backup/restore", { backup: exported.body.backup }, "rusty-lub-online")).body.restoredPages, 65);
 
     const site = await t.call(OWNER, "POST", "/cms/sites", { domain: "other-example.org", name: "Other" });
     const otherId = site.body.site.id;

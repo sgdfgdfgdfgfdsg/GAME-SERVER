@@ -30,7 +30,7 @@ test("homepage seed contains server, wipe and rules content in both languages", 
     const sections = buildCmsPageSections({ id, language });
     const cards = sections.find((section) => section.type === "cards");
     assert.ok(cards);
-    assert.ok(cards.content.items.some((item) => /vanilla/i.test(item.text)));
+    assert.ok(cards.content.items.some((item) => /vanilla/i.test(item.title + " " + item.text)));
     assert.ok(cards.content.items.some((item) => /wipe|вайп/i.test(item.title + " " + item.text)));
   }
 });

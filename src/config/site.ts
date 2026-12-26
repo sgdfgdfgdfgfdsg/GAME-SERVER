@@ -1,5 +1,5 @@
 const servers = [
-  { id: "eu-medium", slug: "eu-medium", name: "Rusty.Lub EU Medium", host: "202.36.95.206", port: 29646, address: "202.36.95.206:29646", maxPlayers: 200, region: "Europe", map: "Procedural", rates: "Vanilla x1", teamLimit: 12, wipe: "Twice a month", statusAvailable: true, battlemetricsId: "54724752" },
+  { id: "eu-medium", slug: "eu-medium", name: "Rusty.Lub EU Medium", host: "157.85.85.206", port: 24528, address: "157.85.85.206:24528", maxPlayers: 200, region: "Europe", map: "Procedural", rates: "Vanilla x1", teamLimit: 12, wipe: "Twice a month", statusAvailable: true, battlemetricsId: "54724752" },
 ] as const;
 
 export const NOINDEX_ROUTES = [

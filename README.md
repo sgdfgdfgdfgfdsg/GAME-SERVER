@@ -14,8 +14,12 @@ Bilingual public website for the Rusty.Lub Rust server network. The server catal
 | Setting | Value |
 | --- | --- |
 | Server | Rusty.Lub EU Medium |
-| Address | 157.85.85.184:27252 |
-| Console command | client.connect 157.85.85.184:27252 |
+| Address | 157.85.85.146:27430 |
+| Main port | 27430 |
+| Rust+ port | 27497 |
+| RCON port | 27432 |
+| Steam Query port | 27431 |
+| Console command | client.connect 157.85.85.146:27430 |
 | Region | Europe |
 | Mode | Classic Vanilla x1 |
 | Map | Procedural |

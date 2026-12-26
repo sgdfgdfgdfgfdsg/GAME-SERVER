@@ -687,3 +687,6 @@ html body main .lb.lb.lb .lb-summary div { padding: 0 !important; background: no
 @media(max-width:760px){.rl-cms-layout>section{float:none!important;width:100%!important;max-width:100%!important}}
 
 @media(max-width:760px){.rl-cms-layout .page-columns{grid-template-columns:1fr!important}}
+
+/* CMS visual blocks */
+.cms-markdown p{white-space:pre-wrap;margin:0 0 8px}.cms-markdown h3,.cms-markdown h4,.cms-markdown h5{margin:12px 0 7px}.cms-markdown .cms-markdown-list{padding-left:12px}.cms-markdown-spacer{height:8px}.cms-faq-item{padding:12px 0;border-bottom:1px solid rgba(127,127,127,.25)}.cms-faq-item summary{cursor:pointer;font-weight:700}.cms-callout{border-left:4px solid #e3a22d;padding-left:18px}

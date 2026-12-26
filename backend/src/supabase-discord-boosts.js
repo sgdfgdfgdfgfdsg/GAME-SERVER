@@ -16,6 +16,7 @@ export function createSupabaseDiscordBoostsAdapter({ projectUrl, secretKey, fetc
  }
  async function finalizeOrder({userId,orderId,providerTransactionId,providerStatus,redirectUrl,paymentMethod}) { return rpc("finalize_discord_boost_order",{p_user_id:userId,p_order_id:orderId,p_provider_transaction_id:providerTransactionId,p_provider_status:providerStatus||"PENDING",p_redirect_url:redirectUrl,p_payment_method:String(paymentMethod),p_now:now().toISOString()}); }
  async function failOrder({userId,orderId}) { return rpc("fail_discord_boost_order",{p_user_id:userId,p_order_id:orderId,p_now:now().toISOString()}); }
+ async function setCustomerEmail(orderId,customerEmail) { const rows=await request("orders?"+new URLSearchParams({select:"payload",id:"eq."+String(orderId),limit:"1"}).toString()); const payload=rows?.[0]?.payload&&typeof rows[0].payload==="object"?rows[0].payload:{}; await request("orders?id=eq."+encodeURIComponent(orderId),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({payload:{...payload,customerEmail}})}); return true; }
  async function getOrder(orderId) {
   const rows=await request("orders?"+new URLSearchParams({select:"id,user_id,status,product_type,amount,currency,provider,provider_transaction_id,provider_status,redirect_url,payment_method,expires_at,created_at,payload",id:"eq."+String(orderId),product_type:"eq.discord_boosts_month1",limit:"1"}).toString());
   const row=rows?.[0]; if(!row)return null; const payload=row.payload&&typeof row.payload==="object"?row.payload:{};
@@ -28,5 +29,5 @@ export function createSupabaseDiscordBoostsAdapter({ projectUrl, secretKey, fetc
  }
  async function applyPaymentEvent({orderId,providerTransactionId,providerStatus,eventKey,refundId=null,refundedAmount=0,fullyRefunded=false}) { return rpc("apply_discord_boost_payment_event",{p_order_id:orderId,p_provider_transaction_id:providerTransactionId,p_provider_status:providerStatus,p_event_key:eventKey,p_refund_id:refundId,p_refunded_amount:refundedAmount,p_fully_refunded:fullyRefunded,p_now:now().toISOString()}); }
  async function updateDelivery({orderId,holdBoostOrderId=null,status,progress=null,failureCode=null}) { return rpc("update_discord_boost_delivery",{p_order_id:orderId,p_holdboost_order_id:holdBoostOrderId,p_status:status,p_progress:progress,p_failure_code:failureCode,p_now:now().toISOString()}); }
- return {reserveOrder,finalizeOrder,failOrder,getOrder,getDelivery,applyPaymentEvent,updateDelivery};
+ return {reserveOrder,finalizeOrder,failOrder,setCustomerEmail,getOrder,getDelivery,applyPaymentEvent,updateDelivery};
 }

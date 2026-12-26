@@ -925,6 +925,23 @@ test("public CMS only returns published pages and visible sections, with safe HT
       ],
     }, "rusty-lub-online");
     assert.equal(created.status, 201);
+    const dynamicPage = await t.call(OWNER, "POST", "/cms/pages", {
+      slug: "promo/new-year", title: "New Year promo", language: "en", category: "promo", status: "published",
+      sections: [
+        { id: "faq", type: "faq", title: "Questions", visible: true, content: { items: [{ title: "When?", text: "Now" }] } },
+        { id: "callout", type: "callout", title: "Notice", visible: true, content: { text: "Limited offer" } },
+        { id: "divider", type: "divider", title: "Divider", visible: true, content: {} },
+      ],
+    }, "rusty-lub-online");
+    assert.equal(dynamicPage.status, 201);
+    assert.equal(dynamicPage.body.page.slug, "en/promo/new-year");
+    assert.equal(dynamicPage.body.page.language, "en");
+    assert.equal(dynamicPage.body.page.category, "promo");
+    const dynamicResponse = await fetch(t.base + "/public/pages/en/promo/new-year?siteId=rusty-lub-online");
+    assert.equal(dynamicResponse.status, 200);
+    const dynamicBody = await dynamicResponse.json();
+    assert.deepEqual(dynamicBody.page.sections.map((section) => section.type), ["faq", "callout", "divider"]);
+    assert.equal(dynamicResponse.headers.get("cache-control"), "no-store, no-cache, must-revalidate");
     const localizedUpdate = await t.call(OWNER, "PATCH", "/cms/pages/en-wiki-guides", {
       status: "published",
       sections: [{ id: "localized-hero", type: "hero", title: "Wiki / Guides", visible: true, content: { text: "English CMS content" } }],

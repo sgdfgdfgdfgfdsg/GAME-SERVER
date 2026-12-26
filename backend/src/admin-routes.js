@@ -1911,7 +1911,8 @@ export function registerAdminRoutes({
     return context.siteId;
   };
   async function ensurePrimaryPages(siteId, isSupabase = Boolean(supabaseCommerceRead)) {
-    if (siteId !== DEFAULT_SITE.id || primaryPagesSeeded.has(siteId)) return;
+    const seedKey = siteId + ":" + (isSupabase ? "supabase" : "legacy");
+    if (siteId !== DEFAULT_SITE.id || primaryPagesSeeded.has(seedKey)) return;
     const collection = pageCollection(siteId, isSupabase);
     const primarySections = {
       home: [
@@ -2006,6 +2007,13 @@ export function registerAdminRoutes({
         if (current.createdBy === "system" && current.updatedBy === "system" && (!Array.isArray(current.sections) || current.sections.length === 0 || onlySystemActivitySection) && item.sections?.length) {
           await ref.set({ slug: item.slug, status: item.status, sections: [...item.sections, ...(onlySystemActivitySection ? current.sections : [])], updatedAt: FieldValue.serverTimestamp(), updatedBy: "system" }, { merge: true });
         }
+        const missingSystemMetadata = {};
+        if (!current.category && item.category) missingSystemMetadata.category = item.category;
+        if (!current.language && item.language) missingSystemMetadata.language = item.language;
+        if (!current.titleEn && item.titleEn) missingSystemMetadata.titleEn = item.titleEn;
+        if (Object.keys(missingSystemMetadata).length) {
+          await ref.set({ ...missingSystemMetadata, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+        }
         if (item.id === "rules") {
           const currentSections = Array.isArray(current.sections) && current.sections.length ? current.sections : (item.sections || []);
           if (!currentSections.some((section) => section?.id === "activity-points")) {
@@ -2022,7 +2030,7 @@ export function registerAdminRoutes({
         if (error?.code !== 6 && !/already exists/i.test(error?.message || "")) throw error;
       });
     }));
-    primaryPagesSeeded.add(siteId);
+    primaryPagesSeeded.add(seedKey);
   }
   const loadPage = async (siteId, pageId, isSupabase = Boolean(supabaseCommerceRead)) => {
     const ref = pageCollection(siteId, isSupabase).doc(cleanText(pageId, 128));

@@ -8,6 +8,7 @@ import { getActiveBan } from "./user-registry.js";
 import { createAdminStateStore } from "./admin-state.js";
 import { normalizeCreatorCode, sanitizeCreatorAuthorName } from "./supabase-creator-codes.js";
 import { normalizeCmsSlug } from "./cms-routing.js";
+import { buildCmsPageSections } from "./cms-page-seeds.js";
 import { escapeRconArgument, isValidBanDuration, isValidSteamId64, normalizeModerationReason, normalizeRustBanList, normalizeRustPlayerList, normalizeRustServerInfo, renderMuteCommand } from "./rust-rcon.js";
 
 const STEAM_UID = /^steam_\d{17}$/;
@@ -2003,9 +2004,11 @@ export function registerAdminRoutes({
       const existing = await ref.get();
       if (existing.exists) {
         const current = existing.data() || {};
+        const seedSections = buildCmsPageSections(item);
         const onlySystemActivitySection = Array.isArray(current.sections) && current.sections.length > 0 && current.sections.every((section) => section?.id === "activity-points");
-        if (current.createdBy === "system" && current.updatedBy === "system" && (!Array.isArray(current.sections) || current.sections.length === 0 || onlySystemActivitySection) && item.sections?.length) {
-          await ref.set({ slug: item.slug, status: item.status, sections: [...item.sections, ...(onlySystemActivitySection ? current.sections : [])], updatedAt: FieldValue.serverTimestamp(), updatedBy: "system" }, { merge: true });
+        const currentSectionsEmpty = !Array.isArray(current.sections) || current.sections.length === 0 || onlySystemActivitySection;
+        if (current.createdBy === "system" && current.updatedBy === "system" && currentSectionsEmpty && seedSections.length) {
+          await ref.set({ slug: item.slug, status: item.status, sections: [...seedSections, ...(onlySystemActivitySection ? current.sections : [])], updatedAt: FieldValue.serverTimestamp(), updatedBy: "system" }, { merge: true });
         }
         const missingSystemMetadata = {};
         if (!current.category && item.category) missingSystemMetadata.category = item.category;
@@ -2022,12 +2025,28 @@ export function registerAdminRoutes({
         }
         return;
       }
+      const seedSections = buildCmsPageSections(item);
       await ref.create({
         ...item, status: item.status || "draft", seo: { title: item.title, description: "", image: "" },
-        sections: item.id === "rules" ? [...(item.sections || []), { id: "activity-points", type: "text", title: "Внутриигровые баллы (Поинты активности)", visible: true, content: { text: "Поинты начисляются исключительно в развлекательных и рейтинговых целях за игровое время на серверах проекта. Они не являются денежными средствами, электронной валютой или ценными бумагами и не имеют денежного эквивалента. Поинты не продаются за реальные деньги, не подлежат выводу, возврату, передаче третьим лицам или обмену на платные товары и услуги. Администрация вправе изменять формулу начисления, корректировать баланс при ошибках синхронизации или АФК-накрутке, а также проводить сезонное обнуление (вайп) поинтов." } }] : (item.sections || []), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+        sections: item.id === "rules" ? [...seedSections, { id: "activity-points", type: "text", title: "Внутриигровые баллы (Поинты активности)", visible: true, content: { text: "Поинты начисляются исключительно в развлекательных и рейтинговых целях за игровое время на серверах проекта. Они не являются денежными средствами, электронной валютой или ценными бумагами и не имеют денежного эквивалента. Поинты не продаются за реальные деньги, не подлежат выводу, возврату, передаче третьим лицам или обмену на платные товары и услуги. Администрация вправе изменять формулу начисления, корректировать баланс при ошибках синхронизации или АФК-накрутке, а также проводить сезонное обнуление (вайп) поинтов." } }] : seedSections, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
         createdBy: "system", updatedBy: "system",
       }).catch((error) => {
         if (error?.code !== 6 && !/already exists/i.test(error?.message || "")) throw error;
+      });
+    }));
+    // Keep a first editable snapshot for every seeded system page, including pages
+    // that already existed before the CMS content templates were introduced.
+    await Promise.all(initial.map(async (item) => {
+      const versionCollection = collection.doc(item.id).collection("versions");
+      const existingVersions = await versionCollection.limit(1).get();
+      if (!existingVersions.empty) return;
+      const snapshot = await collection.doc(item.id).get();
+      if (!snapshot.exists) return;
+      const page = snapshot.data() || {};
+      await versionCollection.add({
+        label: "Начальный шаблон CMS",
+        page: { slug: page.slug || item.slug, title: page.title || item.title, titleEn: page.titleEn || item.titleEn || "", category: page.category || item.category || "main", language: page.language || item.language || "ru", status: page.status || "draft", seo: page.seo || {}, sections: page.sections || [], order: page.order || item.order || 0 },
+        createdAt: FieldValue.serverTimestamp(), createdBy: "system", actorRole: "system",
       });
     }));
     primaryPagesSeeded.add(seedKey);

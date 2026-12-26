@@ -2014,18 +2014,16 @@ export function registerAdminRoutes({
         if (!current.category && item.category) missingSystemMetadata.category = item.category;
         if (!current.language && item.language) missingSystemMetadata.language = item.language;
         if (!current.titleEn && item.titleEn) missingSystemMetadata.titleEn = item.titleEn;
-        if (current.createdBy === "system" && current.updatedBy === "system") {
-          const seedSections = buildCmsPageSections(item);
-          const seedDescription = seedSections[0]?.content?.text || "";
-          const currentSeo = current.seo && typeof current.seo === "object" ? current.seo : {};
-          if (!currentSeo.title || !currentSeo.description) {
-            missingSystemMetadata.seo = {
-              ...currentSeo,
-              title: currentSeo.title || item.title,
-              description: currentSeo.description || seedDescription.slice(0, 320),
-              image: currentSeo.image || "",
-            };
-          }
+        const seedSections = item.sections?.length ? item.sections : buildCmsPageSections(item);
+        const seedDescription = seedSections[0]?.content?.text || "";
+        const currentSeo = current.seo && typeof current.seo === "object" ? current.seo : {};
+        if (!currentSeo.title || !currentSeo.description) {
+          missingSystemMetadata.seo = {
+            ...currentSeo,
+            title: currentSeo.title || item.title,
+            description: currentSeo.description || seedDescription.slice(0, 320),
+            image: currentSeo.image || "",
+          };
         }
         if (Object.keys(missingSystemMetadata).length) {
           await ref.set({ ...missingSystemMetadata, updatedAt: FieldValue.serverTimestamp(), updatedBy: current.updatedBy || "system" }, { merge: true });

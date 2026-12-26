@@ -755,7 +755,7 @@ function verifyTelegramAdminAssertion(req) {
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
     const now = Math.floor(Date.now() / 1000);
-    if (!/^\\d{5,20}$/.test(String(data.telegramId || "")) || !["owner", "admin"].includes(data.role) ||
+    if (!/^\d{5,20}$/.test(String(data.telegramId || "")) || !["owner", "admin"].includes(data.role) ||
         !Number.isInteger(data.iat) || Math.abs(now - data.iat) > 60) return null;
     return data;
   } catch { return null; }

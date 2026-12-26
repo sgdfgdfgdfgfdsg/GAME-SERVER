@@ -179,7 +179,7 @@ export function registerAdminRoutes({
       return res.status(error?.message === "forbidden" ? 403 : 401).json({ error: error?.message === "forbidden" ? "forbidden" : "unauthorized" });
     }
     if (context.role === "admin" && ADMIN_RESTRICTED_AREAS.some((entry) => entry.test.test(req.path))) { closeRejectedMediaUpload(); return res.status(403).json({ error: "owner_only", restricted: true }); }
-    if (context.telegram && context.role === "admin" && ["PATCH", "PUT", "DELETE"].includes(req.method)) {
+    if (context.role === "admin" && ["PATCH", "PUT", "DELETE"].includes(req.method)) {
       closeRejectedMediaUpload();
       return res.status(403).json({ error: "telegram_admin_read_only", message: "Telegram administrator can create and view, but cannot edit or delete." });
     }

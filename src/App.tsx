@@ -109,7 +109,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const cmsPageSlug = routePath === "/" ? "/" : routePath.replace(/^\/+/, "");
   const cmsPageExists = ((publicConfig?.pages || []) as { slug?: string }[]).some((page) => page.slug === cmsPageSlug);
   const publicConfigLoaded = publicConfig !== null;
-  const isKnownPublicPath = isCmsCatalogPath(routePath) || /^\\/servers\\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || Boolean(playerStatsKey) || cmsPageExists;
+  const isKnownPublicPath = isCmsCatalogPath(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || Boolean(playerStatsKey) || cmsPageExists;
   const visitStatusReady = isKnownPublicPath || publicConfigLoaded;
   const nav = isEnglish ? enNav : ruNav;
   const localize = (route: string) => isEnglish

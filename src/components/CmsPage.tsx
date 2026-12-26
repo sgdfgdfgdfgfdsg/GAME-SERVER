@@ -6,13 +6,26 @@ type Section={id:string;type:'hero'|'text'|'cards'|'table'|'gallery'|'faq'|'call
 type CmsSettings={maintenanceMode?:boolean;maintenanceMessage?:string;seo?:{title?:string;description?:string;keywords?:string;ogTitle?:string;ogDescription?:string;ogImage?:string;favicon?:string}}
 type CmsResult={page:{title:string;slug?:string;seo:{title?:string;description?:string;image?:string;ogTitle?:string;ogDescription?:string;ogImage?:string;canonical?:string;robots?:string};sections:Section[]};settings:CmsSettings}
 type CmsPageRecord=CmsResult['page'] & {slug:string}
+function MarkdownContent({value}:{value:string}){
+ const lines=(value||'').split(/\n/)
+ return <div className="cms-markdown">{lines.map((line,index)=>{
+  const heading=/^(#{1,3})\s+(.+)$/.exec(line)
+  const content=heading?heading[2]:line.replace(/^-\s+/,'')
+  const parts=content.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)
+  const rendered=parts.map((part,i)=>part.startsWith('**')?<strong key={i}>{part.slice(2,-2)}</strong>:part.startsWith('*')?<em key={i}>{part.slice(1,-1)}</em>:part)
+  if(!line.trim())return <div key={index} className="cms-markdown-spacer"/>
+  if(heading){const level=heading[1].length;return level===1?<h3 key={index}>{rendered}</h3>:level===2?<h4 key={index}>{rendered}</h4>:<h5 key={index}>{rendered}</h5>}
+  if(line.startsWith('- '))return <p key={index} className="cms-markdown-list">• {rendered}</p>
+  return <p key={index}>{rendered}</p>
+ })}</div>
+}
 function SectionView({section,isHomepage=false}:{section:Section;isHomepage?:boolean}){
  const c=section.content||{}
  const d=section.design||{}
  const designStyle:CSSProperties={backgroundColor:d.background||undefined,color:d.color||undefined,borderRadius:d.borderRadius?d.borderRadius+'px':undefined,paddingTop:d.paddingTop?d.paddingTop+'px':undefined,paddingBottom:d.paddingBottom?d.paddingBottom+'px':undefined,maxWidth:d.maxWidth?d.maxWidth+'px':undefined,width:!isHomepage&&d.widthPercent&&d.widthPercent<100?d.widthPercent+'%':undefined,float:!isHomepage&&(d.float==='left'||d.float==='right')?d.float:undefined,minHeight:!isHomepage&&d.minHeight?d.minHeight+'px':undefined,clear:!isHomepage&&d.float!=='left'&&d.float!=='right'?'both':undefined,textAlign:d.textAlign||undefined,marginLeft:!isHomepage&&(d.float==='left'||d.float==='right')?undefined:'auto',marginRight:!isHomepage&&(d.float==='left'||d.float==='right')?undefined:'auto'}
  if(section.type==='hero')return <section className="content-section page-section" style={designStyle}><div className="server-card" style={c.image?{backgroundImage:'linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.25)),url("'+c.image.replace(/["'()]/g,'')+'")',backgroundSize:'cover',backgroundPosition:'center'}:{}}><p className="eyebrow">{c.eyebrow}</p><h1>{section.title}</h1><p>{c.text}</p>{c.buttonText&&<a className="steam-button" href={c.buttonUrl||'#'}>{c.buttonText}</a>}</div></section>
- if(section.type==='text')return <section className="content-section page-section" style={designStyle}><div className="server-card"><h2>{section.title}</h2><p style={{whiteSpace:'pre-wrap'}}>{c.text}</p></div></section>
- if(section.type==='faq')return <section className="content-section page-section" style={designStyle}><div className="server-card"><h2>{section.title}</h2>{(c.items||[]).map((item,i)=><details key={i} className="cms-faq-item"><summary>{item.title}</summary><p style={{whiteSpace:'pre-wrap'}}>{item.text}</p></details>)}</div></section>
+ if(section.type==='text')return <section className="content-section page-section" style={designStyle}><div className="server-card"><h2>{section.title}</h2><MarkdownContent value={c.text||""}/></div></section>
+ if(section.type==='faq')return <section className="content-section page-section" style={designStyle}><div className="server-card"><h2>{section.title}</h2>{(c.items||[]).map((item,i)=><details key={i} className="cms-faq-item"><summary>{item.title}</summary><MarkdownContent value={item.text||""}/></details>)}</div></section>
  if(section.type==='callout')return <section className="content-section page-section" style={designStyle}><div className="server-card cms-callout"><strong>{section.title}</strong><p style={{whiteSpace:'pre-wrap'}}>{c.text}</p></div></section>
  if(section.type==='divider')return <div className="content-section page-section" style={{...designStyle,paddingTop:0,paddingBottom:0}}><hr style={{borderColor:d.color||'currentColor',opacity:.35}}/></div>
  if(section.type==='html')return <section className="content-section page-section" style={designStyle}><div className="server-card"><iframe title={section.title||'HTML section'} sandbox="" srcDoc={'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;margin:16px;color:#222}img{max-width:100%}</style></head><body>'+(c.html||'')+'</body></html>'} style={{width:'100%',minHeight:220,border:0,background:'#fff'}}/></div></section>

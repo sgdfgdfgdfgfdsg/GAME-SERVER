@@ -3345,7 +3345,7 @@ export function registerAdminRoutes({
   });
 
   // Public, read-only CMS delivery. Domain is resolved from the request Host.
-  app.get(/^\\/public\\/pages\\/(.+)\\/?$/, async (req, res) => {
+  app.get(/^\/public\/pages\/(.+)\/?$/, async (req, res) => {
     res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     const siteId = await resolvePublicSiteId(req);
     if (!siteId) return res.status(404).json({ error: "site_not_found" });

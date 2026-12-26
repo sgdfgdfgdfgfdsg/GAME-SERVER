@@ -265,28 +265,44 @@ export function StorePage() {
 export function StoreVipPage() {
  const vipSaleActive = Date.now() < Date.parse(VIP_SALE_END_AT);
  const vipDurationDays = vipSaleActive ? 14 : 10;
- return <section className="content-section page-section page-store-detail">
-  <PageTitle title={"Оформление VIP Queue Pass"} subtitle="Приоритетный вход в очередь сервера Rusty.Lub." />
-  <div className="store-detail-layout">
+ return <section className="content-section page-section page-store-detail page-store-vip-redesign">
+  <PageTitle title={"VIP Queue Pass"} subtitle="Приоритетный вход на Rusty.Lub EU Medium." />
+  <div className="store-detail-layout store-vip-layout">
    <a className="text-link store-back-link" href="/store">← Назад в магазин</a>
-   <div className="server-card store-product-card store-detail-card store-vip-product">
-    <div className="store-product-heading">
-     <div className="store-product-title-group">
-      <span className="store-product-icon store-vip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 8l4.2 3.2L12 4l4.8 7.2L21 8l-2 11H5L3 8z" /><path d="M5 21h14" /></svg></span>
-      <div><span className="store-product-eyebrow">RUSTY.LUB · SERVER ACCESS</span><h2>VIP Queue Pass</h2></div>
+   <div className="store-vip-shell">
+    <div className="store-vip-hero">
+     <div className="store-vip-hero-copy">
+      <span className="store-vip-kicker">RUSTY.LUB / ДОСТУП НА СЕРВЕР</span>
+      <h2>Играй без ожидания.</h2>
+      <p>VIP Queue Pass даёт приоритет при входе на сервер, когда очередь заполнена.</p>
+      <div className="store-vip-tags"><span>ПРИОРИТЕТНАЯ ОЧЕРЕДЬ</span><span>{vipDurationDays} ДНЕЙ</span><span>БЕЗ АВТОПРОДЛЕНИЯ</span></div>
      </div>
-     <span className="store-product-period">{vipDurationDays} дней</span>
+     <div className="store-vip-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><path d="M14 37 37 53 60 17l23 36 23-16-11 65H25L14 37Z" stroke="currentColor" strokeWidth="4" strokeLinejoin="round"/><path d="M31 86h58" stroke="currentColor" strokeWidth="4" strokeLinecap="round"/></svg></div>
     </div>
-    <div className="store-price-row"><span className="store-price-current">{vipSaleActive ? VIP_SALE_PRICE_RUB : VIP_PRICE_RUB}<small>₽</small></span>{vipSaleActive && <span className="store-price-old"><s>{VIP_PRICE_RUB}<small>₽</small></s><em>СКИДКА ДО 14 ЯНВАРЯ</em></span>}</div>
-    <p className="store-product-description">Приоритетный вход в очередь Rusty.Lub, когда сервер заполнен. Пропуск действует {vipDurationDays} дней и помогает быстрее попасть на сервер в часы высокой нагрузки.</p>
-    <ul>
-     <li>{vipDurationDays} дней доступа без автопродления.</li>
-     <li><strong className="store-vip-chat-highlight">Жёлтый ник</strong> в игровом чате — тебя легко отличить от других игроков.</li>
-     <li>Не даёт игровых преимуществ.</li>
-     <li>Свободное место на сервере не гарантируется.</li>
-    </ul>
-    <p className="store-terms-link"><a className="text-link" href="/terms">Условия покупки и возврата</a></p>
-    <Suspense fallback={<div className="page-panel" role="status">Загрузка…</div>}><AccountPanel storeMode /></Suspense>
+    <div className="store-vip-content">
+     <div className="store-vip-details">
+      <div className="store-vip-price-block">
+       <span className="store-vip-section-label">СТОИМОСТЬ ПРОПУСКА</span>
+       <div className="store-price-row"><span className="store-price-current">{vipSaleActive ? VIP_SALE_PRICE_RUB : VIP_PRICE_RUB}<small>₽</small></span>{vipSaleActive && <span className="store-price-old"><s>{VIP_PRICE_RUB}<small>₽</small></s><em>СКИДКА ДО 14 ЯНВАРЯ</em></span>}</div>
+       <p>Полный срок действия — {vipDurationDays} дней. После окончания пропуск не продлевается автоматически.</p>
+      </div>
+      <div className="store-vip-benefits">
+       <span className="store-vip-section-label">ЧТО ВХОДИТ</span>
+       <ul>
+        <li><span className="store-vip-check">✓</span><span><strong>Приоритетный вход</strong><small>Быстрее проходи очередь, когда сервер заполнен.</small></span></li>
+        <li><span className="store-vip-check">✓</span><span><strong>Жёлтый ник в чате</strong><small>Твой статус будет заметен другим игрокам.</small></span></li>
+        <li><span className="store-vip-check">✓</span><span><strong>{vipDurationDays} дней действия</strong><small>Без автоматического списания и продления.</small></span></li>
+       </ul>
+       <p className="store-vip-fair-play">VIP не даёт игровых преимуществ. Свободное место на сервере не гарантируется.</p>
+      </div>
+      <a className="store-vip-terms" href="/terms">Условия покупки и возврата <span>↗</span></a>
+     </div>
+     <aside className="store-vip-checkout-panel">
+      <div className="store-vip-checkout-heading"><span className="store-vip-section-label">ОФОРМЛЕНИЕ</span><strong>Получи доступ к серверу</strong><p>Войди через Steam и выбери удобный способ оплаты.</p></div>
+      <Suspense fallback={<div className="page-panel" role="status">Загрузка…</div>}><AccountPanel storeMode /></Suspense>
+      <div className="store-vip-safe-note"><span>⌑</span> Без автопродления · Оплата через платёжного провайдера</div>
+     </aside>
+    </div>
    </div>
   </div>
  </section>;

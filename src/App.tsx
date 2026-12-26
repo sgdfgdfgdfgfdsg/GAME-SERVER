@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { auth, onAuthStateChanged } from "./lib/auth";
 import { usePublicSiteConfig } from "./lib/publicSiteConfig";
 import { SITE_CONFIG, isNoindexRoute } from "./config/site";
-import { isCmsCatalogPath } from "./config/routes";
+import { CMS_ROUTE_DEFINITIONS, isCmsCatalogPath } from "./config/routes";
 import { WipeBanner } from "./components/Server";
 import { SiteBanner } from "./components/SiteNews";
 import { CmsPageFallback } from "./components/CmsPage";
@@ -320,6 +320,8 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const dynamicServerPage = configuredServer
     ? isEnglish ? <ServerDetailsPageEn slug={configuredServer.slug} /> : <ServerDetailsPage slug={configuredServer.slug} />
     : null;
+  const cmsRoute = CMS_ROUTE_DEFINITIONS.find((route) => route.cms && route.path === routePath);
+  const cmsRouteFallback = cmsRoute ? <section className="content-section page-section"><div className="server-card"><p className="eyebrow">RUSTY.LUB</p><h1>{isEnglish ? cmsRoute.titleEn : cmsRoute.title}</h1><p>{isEnglish ? "This page is being prepared. Its published content will appear here." : "Страница готовится. Опубликованный материал появится здесь."}</p></div></section> : null;
   const activePage = (routePath === "/leaderboards" || Boolean(playerStatsKey)) && !isStatsOwner
     ? <section className="content-section page-section"><div className="server-card"><h1>{isEnglish ? "Statistics temporarily hidden" : "Статистика временно скрыта"}</h1><p>{isEnglish ? "Technical work is in progress. The completion date is currently unknown." : "Идут технические работы. Срок завершения пока неизвестен."}</p></div></section>
     : currentPages[routePath] ?? (playerStatsKey ? <PlayerPage playerKey={playerStatsKey} lang={isEnglish ? "en" : "ru"} /> : null) ?? (publicProfileId ? <PublicPlayerProfile publicId={publicProfileId} language={isEnglish ? "en" : "ru"} /> : null) ?? dynamicServerPage;
@@ -359,7 +361,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
       </div>
       <button className="mobile-menu" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? (isEnglish ? "Close menu" : "Закрыть меню") : (isEnglish ? "Open menu" : "Открыть меню")} aria-expanded={menuOpen} aria-controls="primary-navigation">{menuOpen ? "✕" : "☰"}</button>
     </header>
-    <main id="main-content"><CmsPageFallback path={routePath} existingPage={activePage || (isEnglish ? <NotFoundPageEn /> : <NotFoundPage />)} isEnglish={isEnglish} /></main>
+    <main id="main-content"><CmsPageFallback path={routePath} existingPage={activePage || cmsRouteFallback || (isEnglish ? <NotFoundPageEn /> : <NotFoundPage />)} isEnglish={isEnglish} /></main>
     <footer className="footer site-footer">
       <div className="site-footer-grid">
         <div className="site-footer-brand">

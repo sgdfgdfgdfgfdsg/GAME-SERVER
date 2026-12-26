@@ -65,6 +65,10 @@ export function registerAdminRoutes({
   };
 
   async function contextFor(req) {
+    if (req.telegramAdminIdentity) {
+      const identity = req.telegramAdminIdentity;
+      return { uid: "telegram_" + identity.telegramId, steamId: null, role: identity.role, isSupabase: true, telegram: true };
+    }
     const uid = await authenticatedSteamUid(req);
     const steamId = normalizeSteamId64(uid.startsWith("steam_") ? uid.slice("steam_".length) : "");
     if (!steamId) throw new Error("unauthorized");
@@ -165,7 +169,7 @@ export function registerAdminRoutes({
     const closeRejectedMediaUpload = () => {
       if (req.method === "POST" && req.path === "/cms/media") res.setHeader("Connection", "close");
     };
-    if (!requestFrontendOrigin(req)) { closeRejectedMediaUpload(); return res.sendStatus(403); }
+    if (!req.telegramAdminIdentity && !requestFrontendOrigin(req)) { closeRejectedMediaUpload(); return res.sendStatus(403); }
     res.setHeader("Cache-Control", "no-store");
     let context;
     try { context = await contextFor(req); }
@@ -175,6 +179,10 @@ export function registerAdminRoutes({
       return res.status(error?.message === "forbidden" ? 403 : 401).json({ error: error?.message === "forbidden" ? "forbidden" : "unauthorized" });
     }
     if (context.role === "admin" && ADMIN_RESTRICTED_AREAS.some((entry) => entry.test.test(req.path))) { closeRejectedMediaUpload(); return res.status(403).json({ error: "owner_only", restricted: true }); }
+    if (context.telegram && context.role === "admin" && ["PATCH", "PUT", "DELETE"].includes(req.method)) {
+      closeRejectedMediaUpload();
+      return res.status(403).json({ error: "telegram_admin_read_only", message: "Telegram administrator can create and view, but cannot edit or delete." });
+    }
     if (minimum === "owner" && context.role !== "owner") { closeRejectedMediaUpload(); return res.status(403).json({ error: "owner_only" }); }
     if (minimum === "admin" && !["owner", "admin"].includes(context.role)) return res.status(403).json({ error: "admin_only" });
     if (minimum === "moderator" && !["owner", "admin", "moderator"].includes(context.role)) return res.status(403).json({ error: "moderator_only" });
@@ -322,7 +330,7 @@ export function registerAdminRoutes({
         details: { method: req.method, reason }, at: FieldValue.serverTimestamp(),
       }).catch(() => {});
     };
-    if (!requestFrontendOrigin(req)) {
+    if (!req.telegramAdminIdentity && !requestFrontendOrigin(req)) {
       await denied(null, "guest", "origin_rejected");
       return res.sendStatus(403);
     }
@@ -385,7 +393,7 @@ export function registerAdminRoutes({
 
 
   app.get("/cms/me", guard("moderator", async (_req, res, context) => {
-    const publicId = context.role === "owner" ? null : await ensurePublicId(context.uid).catch(() => null);
+    const publicId = context.role === "owner" || context.telegram ? null : await ensurePublicId(context.uid).catch(() => null);
     return res.json({ role: context.role, steamId64: context.steamId, publicId, restrictedAreas: restrictedAreasFor(context.role) });
   }));
 

@@ -1895,6 +1895,7 @@ export function registerAdminRoutes({
     };
   };
   const isProtectedHomePage = (page) => page?.data?.slug === "/";
+  const primaryPagesSeeded = new Set();
   const requirePageSite = (context, res) => {
     if (!context.siteId) {
       res.status(400).json({ error: "site_context_required", message: "Pass X-Site-Id with an active site ID." });
@@ -1903,7 +1904,7 @@ export function registerAdminRoutes({
     return context.siteId;
   };
   async function ensurePrimaryPages(siteId, isSupabase = Boolean(supabaseCommerceRead)) {
-    if (siteId !== DEFAULT_SITE.id) return;
+    if (siteId !== DEFAULT_SITE.id || primaryPagesSeeded.has(siteId)) return;
     const collection = pageCollection(siteId, isSupabase);
     const primarySections = {
       home: [
@@ -2014,6 +2015,7 @@ export function registerAdminRoutes({
         if (error?.code !== 6 && !/already exists/i.test(error?.message || "")) throw error;
       });
     }));
+    primaryPagesSeeded.add(siteId);
   }
   const loadPage = async (siteId, pageId, isSupabase = Boolean(supabaseCommerceRead)) => {
     const ref = pageCollection(siteId, isSupabase).doc(cleanText(pageId, 128));

@@ -75,7 +75,7 @@ function notFoundHtml(_pathname, english) {
     .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, '<meta name="twitter:title" content="' + title + '" />')
     .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, '<meta name="twitter:description" content="' + description + '" />')
     .replace(/<meta name="twitter:image" content="[^"]*"\s*\/>/, '<meta name="twitter:image" content="' + image + '" />')
-    .replace('<div id="root"></div>', '<div id="root"></div>');
+    .replace('<div id="root"></div>', '<div id="root"></div><noscript><p>Страница не найдена · <a href="/">На главную</a></p></noscript>');
 }
 
 await fs.writeFile(path.join(dist, "404.html"), notFoundHtml("/__not_found__", false), "utf8");

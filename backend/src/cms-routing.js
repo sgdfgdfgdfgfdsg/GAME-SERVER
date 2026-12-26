@@ -1,6 +1,6 @@
 export function normalizeCmsSlug(value) {
   if (value === "/") return "/";
-  const raw = String(value ?? "").trim().toLowerCase().replace(/^\\/+|\\/+$/g, "");
+  const raw = String(value ?? "").trim().toLowerCase().replace(/^\/+|\/+$/g, "");
   if (!raw || raw.length > 96) return "";
   const segments = raw.split("/");
   if (segments.some((segment) => !segment)) return "";

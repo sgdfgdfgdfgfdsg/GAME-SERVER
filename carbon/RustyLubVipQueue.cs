@@ -386,6 +386,14 @@ namespace Oxide.Plugins
             var hasCommands = false;
             foreach (var steamId64 in new List<string>(_records.Keys))
             {
+                VipRecord localRecord;
+                if (_records.TryGetValue(steamId64, out localRecord) && localRecord != null &&
+                    !string.IsNullOrEmpty(localRecord.orderId) &&
+                    localRecord.orderId.StartsWith("manual-", StringComparison.Ordinal))
+                {
+                    keep.Add(steamId64);
+                    continue;
+                }
                 if (keep.Contains(steamId64)) continue;
                 server.Command("global.removeskipqueue", steamId64);
                 _records.Remove(steamId64);
@@ -417,6 +425,75 @@ namespace Oxide.Plugins
 
             if (hasCommands) server.Command("server.writecfg");
             if (changed && !SaveRecords()) PrintError("Active VIP reconciliation could not be saved to Carbon data storage.");
+        }
+
+        [ConsoleCommand("vip.give")]
+        private void CmdVipGive(ConsoleSystem.Arg arg)
+        {
+            if (arg.Connection != null)
+            {
+                arg.ReplyWith("Эту команду можно выполнить только из серверной консоли или RCON.");
+                return;
+            }
+
+            var args = arg.Args;
+            if (args == null || args.Length != 2 || !IsValidSteamId64(args[0]) ||
+                !string.Equals(args[1], "permanent", StringComparison.OrdinalIgnoreCase))
+            {
+                arg.ReplyWith("Использование: vip.give <SteamID64> permanent");
+                return;
+            }
+
+            var steamId64 = args[0];
+            var orderId = "manual-" + steamId64;
+            server.Command("global.skipqueueid", steamId64, "Rusty.Lub VIP", "VIP Queue Pass");
+            server.Command("server.writecfg");
+            _records[steamId64] = new VipRecord
+            {
+                steamId64 = steamId64,
+                orderId = orderId,
+                expiresAtUnixMs = long.MaxValue,
+                permanent = true
+            };
+
+            if (!SaveRecords())
+            {
+                arg.ReplyWith("Ошибка сохранения VIP в локальное хранилище Carbon. Проверь лог плагина.");
+                return;
+            }
+
+            Puts("Permanent VIP Queue Pass granted manually to " + steamId64 + ".");
+            arg.ReplyWith("Навсегда выдан VIP Queue Pass игроку " + steamId64 + ".");
+        }
+
+        [ConsoleCommand("vip.remove")]
+        private void CmdVipRemove(ConsoleSystem.Arg arg)
+        {
+            if (arg.Connection != null)
+            {
+                arg.ReplyWith("Эту команду можно выполнить только из серверной консоли или RCON.");
+                return;
+            }
+
+            var args = arg.Args;
+            if (args == null || args.Length != 1 || !IsValidSteamId64(args[0]))
+            {
+                arg.ReplyWith("Использование: vip.remove <SteamID64>");
+                return;
+            }
+
+            var steamId64 = args[0];
+            server.Command("global.removeskipqueue", steamId64);
+            server.Command("server.writecfg");
+            _records.Remove(steamId64);
+            if (!SaveRecords())
+            {
+                arg.ReplyWith("VIP снят в игре, но локальное хранилище не удалось сохранить. Проверь лог плагина.");
+                return;
+            }
+
+            Puts("VIP Queue Pass manually removed from " + steamId64 + ".");
+            arg.ReplyWith("VIP снят у игрока " + steamId64 + ".");
         }
 
         private bool IsActiveVip(string steamId64)

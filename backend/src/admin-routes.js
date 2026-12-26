@@ -184,7 +184,7 @@ export function registerAdminRoutes({
       return res.status(403).json({ error: "admin_read_only", message: "Administrator can create and view, but cannot edit or delete." });
     }
     if (context.role === "admin" && req.method === "POST" &&
-        /^\\/cms\\/users\\/[^/]+\\/(?:role|ban|unban)$|^\\/cms\\/activity-points\\/season-reset$/.test(req.path)) {
+        /^\/cms\/users\/[^/]+\/(?:role|ban|unban)$|^\/cms\/activity-points\/season-reset$/.test(req.path)) {
       return res.status(403).json({ error: "admin_action_restricted", message: "This action is available only to the owner." });
     }
     if (minimum === "owner" && context.role !== "owner") { closeRejectedMediaUpload(); return res.status(403).json({ error: "owner_only" }); }

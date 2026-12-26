@@ -318,6 +318,32 @@ test("first overview request provisions the default site pages and counts them i
   } finally { await t.close(); }
 });
 
+test("published Russian and English homepage routes are served from the CMS database", async () => {
+  const t = await setup();
+  try {
+    const pages = await t.call(OWNER, "GET", "/cms/pages", undefined, "rusty-lub-online");
+    assert.equal(pages.status, 200);
+    assert.equal(pages.body.pages.find((page) => page.id === "home").slug, "/");
+    assert.equal(pages.body.pages.find((page) => page.id === "en-home").slug, "en/home");
+
+    const draftHome = await t.call(null, "GET", "/public/pages/home?siteId=rusty-lub-online");
+    assert.equal(draftHome.status, 404);
+
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/pages/home", { status: "published" }, "rusty-lub-online")).status, 200);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/pages/en-home", { status: "published" }, "rusty-lub-online")).status, 200);
+
+    const ruHome = await t.call(null, "GET", "/public/pages/home?siteId=rusty-lub-online");
+    assert.equal(ruHome.status, 200);
+    assert.equal(ruHome.body.page.slug, "/");
+    assert.ok(ruHome.body.page.sections.some((section) => section.type === "hero" && section.content.text));
+
+    const enHome = await t.call(null, "GET", "/public/pages/en/home?siteId=rusty-lub-online");
+    assert.equal(enHome.status, 200);
+    assert.equal(enHome.body.page.slug, "en/home");
+    assert.ok(enHome.body.page.sections.some((section) => section.type === "hero" && section.content.text));
+  } finally { await t.close(); }
+});
+
 test("Firebase admin overview stays on Firestore when the Supabase commerce adapter exists", async () => {
   let supabaseCalls = 0;
   const supabaseCommerceRead = new Proxy({}, {

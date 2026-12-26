@@ -98,7 +98,8 @@ for (const [file, language, image] of [
   assert.ok(html.includes('<html lang="' + language + '">'));
   assert.ok(html.includes(SITE_ORIGIN + "/" + image));
   assert.ok(html.includes(SITE_ORIGIN + "/" + (language === "en" ? "en/404.html" : "404.html")));
-  assert.equal((html.match(/<h1/g) || []).length, 1);
+  assert.equal((html.match(/<h1/g) || []).length, 0, file + " must keep the dynamic fallback root empty");
+  assert.ok(html.includes('<div id="root"></div>'), file + " must serve the client-side app shell");
 }
 
 for (const image of ["og-ru.png", "og-en.png"]) {

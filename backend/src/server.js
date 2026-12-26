@@ -130,6 +130,16 @@ const getVipPriceRub = () => Number.isInteger(VIP_PRICE_RUB) && VIP_PRICE_RUB > 
 const DISCORD_BOOST_PRICE_RUB = 36;
 const HOLDBOOST_API_KEY = process.env.HOLDBOOST_API_KEY?.trim() || "";
 const PLATEGA_PAYMENT_METHOD = Number(process.env.PLATEGA_PAYMENT_METHOD || 2);
+// Methods the buyer may pick (2 = SBP, 13 = crypto, 11 = cards, 12 = international cards, 14 = SberPay).
+const PLATEGA_ALLOWED_METHODS = [...new Set(
+  String(process.env.PLATEGA_PAYMENT_METHODS || PLATEGA_PAYMENT_METHOD).split(",").map((v) => Number(v.trim()))
+    .filter((v) => [2, 3, 11, 12, 13, 14].includes(v)),
+)];
+if (!PLATEGA_ALLOWED_METHODS.includes(PLATEGA_PAYMENT_METHOD)) PLATEGA_ALLOWED_METHODS.unshift(PLATEGA_PAYMENT_METHOD);
+function pickPlategaMethod(req) {
+  const wanted = Number(req?.body?.paymentMethod);
+  return PLATEGA_ALLOWED_METHODS.includes(wanted) ? wanted : PLATEGA_PAYMENT_METHOD;
+}
 const VIP_SCHEDULER_SERVICE_ACCOUNT = process.env.VIP_SCHEDULER_SERVICE_ACCOUNT?.trim() || "";
 const CARBON_SYNC_SECRET = process.env.CARBON_SYNC_SECRET || "";
 const CREATOR_CODES_WEBHOOK_URL = process.env.CREATOR_CODES_WEBHOOK_URL?.trim() || "";
@@ -3001,13 +3011,13 @@ app.post("/discord-boosts/orders", async (req, res) => {
       }
       try {
         const createRequest = buildPlategaCreateRequest({
-          amount: total, orderId, steamId64, displayName, paymentMethod: PLATEGA_PAYMENT_METHOD, frontendOrigin,
+          amount: total, orderId, steamId64, displayName, paymentMethod: pickPlategaMethod(req), frontendOrigin,
           description: "Rusty.Lub — Discord Boosts (" + amount + " × 1 month)",
         });
         const providerResponse = await plategaRequest(PLATEGA_API_BASE.replace(/\/$/, "") + "/transaction/process", { method: "POST", body: JSON.stringify(createRequest) });
         if (!isSafePlategaRedirect(providerResponse.redirect) || typeof providerResponse.transactionId !== "string" || !/^[0-9a-f-]{36}$/i.test(providerResponse.transactionId)) throw new Error("Invalid Platega checkout response");
         const redirectUrl = new URL(providerResponse.redirect).toString();
-        const finalized = await supabaseDiscordBoosts.finalizeOrder({ userId, orderId, providerTransactionId: providerResponse.transactionId, providerStatus: providerResponse.status || "PENDING", redirectUrl, paymentMethod: PLATEGA_PAYMENT_METHOD });
+        const finalized = await supabaseDiscordBoosts.finalizeOrder({ userId, orderId, providerTransactionId: providerResponse.transactionId, providerStatus: providerResponse.status || "PENDING", redirectUrl, paymentMethod: pickPlategaMethod(req) });
         if (finalized !== true) throw new Error("Supabase Discord Boost order reservation expired before finalization");
         return res.status(201).json({ orderId, redirectUrl, amount: total, currency: "RUB" });
       } catch (error) {
@@ -3053,7 +3063,7 @@ app.post("/discord-boosts/orders", async (req, res) => {
     try {
       const createRequest = buildPlategaCreateRequest({
         amount: total, orderId, steamId64, displayName,
-        paymentMethod: PLATEGA_PAYMENT_METHOD, frontendOrigin,
+        paymentMethod: pickPlategaMethod(req), frontendOrigin,
         description: "Rusty.Lub — Discord Boosts (" + amount + " × 1 month)",
       });
       const providerResponse = await plategaRequest(PLATEGA_API_BASE.replace(/\/$/, "") + "/transaction/process", {
@@ -3066,7 +3076,7 @@ app.post("/discord-boosts/orders", async (req, res) => {
       await persistCreatedVipOrder({
         db, orderRef, orderLockRef, idempotencyRef, orderId,
         providerTransactionId: providerResponse.transactionId, providerStatus: providerResponse.status || "PENDING",
-        redirectUrl: new URL(providerResponse.redirect).toString(), paymentMethod: PLATEGA_PAYMENT_METHOD, FieldValue,
+        redirectUrl: new URL(providerResponse.redirect).toString(), paymentMethod: pickPlategaMethod(req), FieldValue,
       });
       return res.status(201).json({ orderId, redirectUrl: providerResponse.redirect, amount: total, currency: "RUB" });
     } catch (error) {
@@ -3524,6 +3534,8 @@ app.post("/internal/carbon/ack", async (req, res) => {
   }
 });
 
+app.get("/payments/methods", (_req, res) => res.json({ methods: PLATEGA_ALLOWED_METHODS, default: PLATEGA_PAYMENT_METHOD }));
+
 app.post("/payments/orders", async (req, res) => {
   const frontendOrigin = requestFrontendOrigin(req);
   if (!frontendOrigin) return res.sendStatus(403);
@@ -3591,7 +3603,7 @@ app.post("/payments/orders", async (req, res) => {
       try {
         const createRequest = buildPlategaCreateRequest({
           amount: reservation.amount, orderId: reservation.orderId, steamId64, displayName,
-          paymentMethod: PLATEGA_PAYMENT_METHOD, frontendOrigin,
+          paymentMethod: pickPlategaMethod(req), frontendOrigin,
           description: `Rusty.Lub VIP Queue Pass — ${getVipDurationDays()} days`,
         });
         const providerResponse = await plategaRequest(PLATEGA_API_BASE.replace(/\/$/, "") + "/transaction/process", {
@@ -3604,7 +3616,7 @@ app.post("/payments/orders", async (req, res) => {
         const redirectUrl = new URL(providerResponse.redirect).toString();
         const finalized = await supabasePayments.finalizeVipOrder({
           userId, orderId: reservation.orderId, providerTransactionId: providerResponse.transactionId,
-          providerStatus: providerResponse.status || "PENDING", redirectUrl, paymentMethod: PLATEGA_PAYMENT_METHOD,
+          providerStatus: providerResponse.status || "PENDING", redirectUrl, paymentMethod: pickPlategaMethod(req),
         });
         if (finalized !== true) throw new Error("Supabase VIP order reservation expired before finalization");
         return res.status(201).json({ orderId: reservation.orderId, redirectUrl, amount: reservation.amount, currency: "RUB" });
@@ -3706,7 +3718,7 @@ app.post("/payments/orders", async (req, res) => {
 
     const createRequest = buildPlategaCreateRequest({
       amount: reservation.amount, orderId, steamId64, displayName,
-      paymentMethod: PLATEGA_PAYMENT_METHOD, frontendOrigin,
+      paymentMethod: pickPlategaMethod(req), frontendOrigin,
       description: `Rusty.Lub VIP Queue Pass — ${getVipDurationDays()} days`,
     });
     try {
@@ -3723,7 +3735,7 @@ app.post("/payments/orders", async (req, res) => {
         providerTransactionId: providerResponse.transactionId,
         providerStatus: providerResponse.status || "PENDING",
         redirectUrl: redirectUrl.toString(),
-        paymentMethod: PLATEGA_PAYMENT_METHOD,
+        paymentMethod: pickPlategaMethod(req),
         FieldValue,
       });
       return res.status(201).json({ orderId, redirectUrl: redirectUrl.toString(), amount: reservation.amount, currency: "RUB" });

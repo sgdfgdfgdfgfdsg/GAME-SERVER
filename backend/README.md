@@ -65,7 +65,7 @@ Keep `LEGAL_DETAILS_COMPLETE` unset or false until the seller's identity and sta
 - RCON_PASSWORD (Secret Manager mapping; optional for public server status; not used for VIP delivery)
 - CARBON_SYNC_SECRET (random secret of at least 32 characters, shared only between Render and the Carbon plugin)
 - VIP_DEMO_SECRET (optional random secret of at least 32 characters; enables the private demo-grant endpoint, never expose it to the frontend)
-- PLATEGA_API_BASE, PLATEGA_MERCHANT_ID, PLATEGA_PAYMENT_METHOD, VIP_PRICE_RUB
+- PLATEGA_API_BASE, PLATEGA_MERCHANT_ID, PLATEGA_PAYMENT_METHOD (default method), PLATEGA_PAYMENT_METHODS (comma list the buyer can choose from, e.g. `2,13` = SBP + crypto), VIP_PRICE_RUB, LEGAL_DETAILS_COMPLETE=true
 - PLATEGA_SECRET (Secret Manager mapping)
 - HOLDBOOST_API_KEY (server-only HoldBoost API key for Discord Boosts)
 - VIP_SCHEDULER_SERVICE_ACCOUNT (optional Google service account email for legacy abandoned-order cleanup)

@@ -34,6 +34,8 @@ type Props = {
   dirty: boolean
   saving: boolean
   published: boolean
+  language?: 'ru' | 'en'
+  onLanguageChange?: (language: 'ru' | 'en') => void
 }
 
 const blockTypes: { type: BuilderSection['type']; label: string; description: string; icon: typeof IconLayout }[] = [
@@ -107,7 +109,7 @@ function CanvasBlock({ section, selected, device, onSelect, onInlineTitleChange,
   </article>
 }
 
-export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, onSave, onPublish, onUnpublish, dirty, saving, published }: Props) {
+export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, onSave, onPublish, onUnpublish, dirty, saving, published, language = 'ru', onLanguageChange }: Props) {
   const ordered = useMemo(() => [...sections].sort((a, b) => a.order - b.order), [sections])
   const [selectedId, setSelectedId] = useState(ordered[0]?.id || '')
   const [device, setDevice] = useState<Device>('desktop')
@@ -115,6 +117,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
   const [historyIndex, setHistoryIndex] = useState(0)
   const [dragId, setDragId] = useState('')
   const lastEmitted = useRef('')
+  const textEditorRef = useRef<HTMLTextAreaElement | null>(null)
   const selected = ordered.find(section => section.id === selectedId) || null
 
   useEffect(() => {
@@ -156,6 +159,18 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
     if (!selected) return
     const items = (selected.content.items || []).map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item)
     updateSelected({ content: { items } })
+  }
+
+  function formatText(prefix: string, suffix = prefix) {
+    if (!selected) return
+    const input = textEditorRef.current
+    if (!input) return
+    const value = selected.content.text || ''
+    const start = input.selectionStart
+    const end = input.selectionEnd
+    const next = value.slice(0, start) + prefix + value.slice(start, end) + suffix + value.slice(end)
+    updateSelected({ content: { text: next } })
+    window.setTimeout(() => { input.focus(); input.setSelectionRange(start + prefix.length, end + prefix.length) }, 0)
   }
 
   function addBlock(type: BuilderSection['type']) {
@@ -218,6 +233,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
         <div className="btn-group btn-group-sm">
           {(['desktop', 'tablet', 'mobile'] as Device[]).map(value => <button type="button" key={value} className={'btn ' + (device === value ? 'btn-primary' : 'btn-outline-secondary')} onClick={() => setDevice(value)}>{value === 'desktop' ? 'ПК' : value === 'tablet' ? 'Планшет' : 'Телефон'}</button>)}
         </div>
+        {onLanguageChange && <div className="btn-group btn-group-sm" aria-label="Язык предпросмотра"><button type="button" className={'btn ' + (language === 'ru' ? 'btn-primary' : 'btn-outline-secondary')} onClick={() => onLanguageChange('ru')}>RU</button><button type="button" className={'btn ' + (language === 'en' ? 'btn-primary' : 'btn-outline-secondary')} onClick={() => onLanguageChange('en')}>EN</button></div>}
         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onSave} disabled={saving}><IconDeviceFloppy size={16} /> Сохранить</button>
         <button type="button" className={'btn btn-sm ' + (published ? 'btn-outline-warning' : 'btn-primary')} onClick={published ? onUnpublish : onPublish} disabled={saving}>{published ? 'Снять с публикации' : 'Опубликовать'}</button>
       </div>
@@ -261,7 +277,7 @@ export function VisualPageBuilder({ pageKey, sections, onChange, onPickImage, on
           {selected.type !== 'html' && <>
             {selected.type === 'hero' && <><label className="form-label">Надзаголовок</label><input className="form-control form-control-sm mb-3" value={selected.content.eyebrow || ''} maxLength={160} onChange={event => updateSelected({ content: { eyebrow: event.target.value } })} /></>}
             <label className="form-label">{selected.type === 'hero' ? 'Описание' : 'Текст'}</label>
-            <textarea className="form-control form-control-sm mb-3" rows={4} maxLength={12000} value={selected.content.text || ''} onChange={event => updateSelected({ content: { text: event.target.value } })} />
+            <div className="rl-builder-markdown-toolbar mb-2"><button type="button" onClick={() => formatText('**')} title="Жирный">B</button><button type="button" onClick={() => formatText('*')} title="Курсив">I</button><button type="button" onClick={() => formatText('## ', '')} title="Заголовок">H2</button><button type="button" onClick={() => formatText('- ', '')} title="Список">• Список</button><button type="button" onClick={() => formatText('[', '](https://)')} title="Ссылка">Ссылка</button></div><textarea ref={textEditorRef} className="form-control form-control-sm mb-3" rows={4} maxLength={12000} value={selected.content.text || ''} onChange={event => updateSelected({ content: { text: event.target.value } })} />
           </>}
           {selected.type === 'html' && <><label className="form-label">HTML-код</label><textarea className="form-control form-control-sm mb-3 font-monospace" rows={8} maxLength={30000} value={selected.content.html || ''} onChange={event => updateSelected({ content: { html: event.target.value } })} /></>}
           {selected.type === 'hero' && <>

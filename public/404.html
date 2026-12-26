@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loading page…</title></head>
+<body><p>Loading page…</p><script>
+(function () {
+  var target = location.pathname + location.search + location.hash;
+  try { sessionStorage.setItem('rl-cms-redirect-path', target); } catch (_) {}
+  location.replace('/');
+})();
+</script></body></html>

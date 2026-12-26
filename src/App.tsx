@@ -93,7 +93,17 @@ const enNav: readonly NavEntry[] = [
   { label: "More", items: [["/clans", "Clans"], ["/wipes", "Wipe schedule"], ["/rules", "Rules"], ["/link", "Link Accounts"], ["/community", "Official platforms"]] },
 ];
 function App({ initialPath }: { initialPath?: string } = {}) {
-  const getPath = () => initialPath ?? (typeof window !== "undefined" ? window.location.pathname.replace(/\/$/, "") || "/" : "/");
+  const getPath = () => {
+    if (initialPath) return initialPath;
+    if (typeof window === "undefined") return "/";
+    const redirectedPath = window.sessionStorage.getItem("rl-cms-redirect-path");
+    if (redirectedPath) {
+      window.sessionStorage.removeItem("rl-cms-redirect-path");
+      window.history.replaceState(null, "", redirectedPath);
+      return window.location.pathname.replace(/\/$/, "") || "/";
+    }
+    return window.location.pathname.replace(/\/$/, "") || "/";
+  };
   const [path, setPath] = useState(getPath);
   const [menuOpen, setMenuOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);

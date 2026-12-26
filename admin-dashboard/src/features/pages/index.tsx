@@ -356,6 +356,15 @@ export function PagesPage() {
           dirty={dirty}
           saving={saving}
           published={draft.status === 'published'}
+          language={draft.language || 'ru'}
+          onLanguageChange={language => {
+            const baseSlug = draft.slug.replace(/^en\//, '')
+            const targetSlug = language === 'en' ? 'en/' + baseSlug : baseSlug
+            const counterpart = pages.find(page => page.slug === targetSlug && (page.language || 'ru') === language)
+            if (!counterpart) { setError(language === 'en' ? 'Английская версия страницы ещё не создана.' : 'Русская версия страницы ещё не создана.'); return }
+            if (dirty && !window.confirm('Есть несохранённые изменения. Переключить язык и потерять их?')) return
+            setDirty(false); setSelectedId(counterpart.id)
+          }}
         />
         <div className="card"><div className="card-header"><h3 className="card-title">История версий</h3><button className="btn btn-sm btn-outline-secondary" onClick={() => { void loadVersions(); setHistoryModal(true) }}>Открыть историю</button></div><div className="card-body text-secondary small">Снимки хранятся в Firestore отдельно для каждой страницы и выбранного сайта.</div></div>
       </div> : <div className="card"><div className="empty"><p className="empty-title">Выберите страницу</p><p className="empty-subtitle text-secondary">Или создайте новую страницу для текущего сайта.</p></div></div>}</div>

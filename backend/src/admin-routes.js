@@ -181,7 +181,11 @@ export function registerAdminRoutes({
     if (context.role === "admin" && ADMIN_RESTRICTED_AREAS.some((entry) => entry.test.test(req.path))) { closeRejectedMediaUpload(); return res.status(403).json({ error: "owner_only", restricted: true }); }
     if (context.role === "admin" && ["PATCH", "PUT", "DELETE"].includes(req.method)) {
       closeRejectedMediaUpload();
-      return res.status(403).json({ error: "telegram_admin_read_only", message: "Telegram administrator can create and view, but cannot edit or delete." });
+      return res.status(403).json({ error: "admin_read_only", message: "Administrator can create and view, but cannot edit or delete." });
+    }
+    if (context.role === "admin" && req.method === "POST" &&
+        /^\\/cms\\/users\\/[^/]+\\/(?:role|ban|unban)$|^\\/cms\\/activity-points\\/season-reset$/.test(req.path)) {
+      return res.status(403).json({ error: "admin_action_restricted", message: "This action is available only to the owner." });
     }
     if (minimum === "owner" && context.role !== "owner") { closeRejectedMediaUpload(); return res.status(403).json({ error: "owner_only" }); }
     if (minimum === "admin" && !["owner", "admin"].includes(context.role)) return res.status(403).json({ error: "admin_only" });

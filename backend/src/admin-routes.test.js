@@ -464,8 +464,8 @@ test("IP history keeps distinct addresses and ignores repeats", async () => {
 test("ban and unban: record, Firebase account, tokens and game server", async () => {
   const t = await setup();
   try {
-    assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + PLAYER + "/ban", { reason: "x" })).body.error, "reason_required");
-    const ban = await t.call(ADMIN, "POST", "/cms/users/steam_" + PLAYER + "/ban", { reason: "Cheats", days: 7, gameBan: true });
+    assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + PLAYER + "/ban", { reason: "Cheats" })).body.error, "admin_action_restricted");
+    const ban = await t.call(OWNER, "POST", "/cms/users/steam_" + PLAYER + "/ban", { reason: "Cheats", days: 7, gameBan: true });
     assert.equal(ban.status, 200);
     assert.equal(ban.body.game, "done");
     assert.ok(await getActiveBan(t.db, "steam_" + PLAYER));
@@ -477,7 +477,7 @@ test("ban and unban: record, Firebase account, tokens and game server", async ()
     assert.equal((await t.call(OWNER, "GET", "/cms/users?status=banned")).body.users.length, 1);
     assert.equal((await t.call(OWNER, "GET", "/cms/users?status=active")).body.users.length, 4);
     assert.equal((await t.call(OWNER, "GET", "/cms/overview")).body.counts.banned, 1);
-    const unban = await t.call(ADMIN, "POST", "/cms/users/steam_" + PLAYER + "/unban", { gameBan: true });
+    const unban = await t.call(OWNER, "POST", "/cms/users/steam_" + PLAYER + "/unban", { gameBan: true });
     assert.equal(unban.status, 200);
     assert.equal(await getActiveBan(t.db, "steam_" + PLAYER), null);
     assert.deepEqual(t.calls.updateUser.at(-1), ["steam_" + PLAYER, { disabled: false }]);
@@ -498,7 +498,7 @@ test("protected targets: owner untouchable, admin only by owner, unknown user 40
   try {
     const ban = { reason: "Test reason" };
     assert.equal((await t.call(OWNER, "POST", "/cms/users/steam_" + OWNER + "/ban", ban)).body.error, "cannot_touch_owner");
-    assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + OTHER_ADMIN + "/ban", ban)).body.error, "owner_only");
+    assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + OTHER_ADMIN + "/ban", ban)).body.error, "admin_action_restricted");
     assert.equal((await t.call(OWNER, "POST", "/cms/users/steam_" + OTHER_ADMIN + "/ban", ban)).status, 200);
     assert.equal((await t.call(OWNER, "POST", "/cms/users/steam_76561198099999999/ban", ban)).status, 404);
     assert.equal((await t.call(OWNER, "POST", "/cms/users/bad/ban", ban)).status, 400);
@@ -508,7 +508,7 @@ test("protected targets: owner untouchable, admin only by owner, unknown user 40
 test("only the owner changes roles", async () => {
   const t = await setup();
   try {
-    assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + PLAYER + "/role", { role: "admin" })).body.error, "owner_only");
+    assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + PLAYER + "/role", { role: "admin" })).body.error, "admin_action_restricted");
     assert.equal((await t.call(OWNER, "POST", "/cms/users/steam_" + PLAYER + "/role", { role: "admin" })).body.role, "admin");
     assert.equal((await t.call(PLAYER, "GET", "/cms/me")).body.role, "admin");
     assert.equal((await t.call(OWNER, "POST", "/cms/users/steam_" + PLAYER + "/role", { role: "user" })).body.role, "user");
@@ -528,8 +528,9 @@ test("promo codes: create, duplicate, toggle, delete rules", async () => {
     const random = await t.call(ADMIN, "POST", "/cms/promos", { type: "percent", value: 20, maxUses: 3 });
     assert.match(random.body.promo.code, /^[A-Z2-9]{8}$/);
     assert.equal((await t.call(ADMIN, "GET", "/cms/promos")).body.promos.length, 2);
-    assert.equal((await t.call(ADMIN, "PATCH", "/cms/promos/winter", { active: false })).body.promo.active, false);
-    const edited = await t.call(ADMIN, "PATCH", "/cms/promos/WINTER", {
+    assert.equal((await t.call(ADMIN, "PATCH", "/cms/promos/winter", { active: false })).status, 403);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/promos/winter", { active: false })).body.promo.active, false);
+    const edited = await t.call(OWNER, "PATCH", "/cms/promos/WINTER", {
       code: "WINTER25", type: "percent", value: 25, maxUses: 10,
       expiresAt: new Date(Date.now() + 86400000).toISOString(), note: "updated promo", active: true,
     });
@@ -540,14 +541,14 @@ test("promo codes: create, duplicate, toggle, delete rules", async () => {
     assert.equal(edited.body.promo.note, "updated promo");
     assert.equal(edited.body.promo.active, true);
     assert.ok(edited.body.promo.expiresAt);
-    const invalidEdit = await t.call(ADMIN, "PATCH", "/cms/promos/WINTER25", { maxUses: 0 });
+    const invalidEdit = await t.call(OWNER, "PATCH", "/cms/promos/WINTER25", { maxUses: 0 });
     assert.equal(invalidEdit.status, 400);
     assert.equal(invalidEdit.body.error, "invalid_max_uses");
-    assert.equal((await t.call(ADMIN, "PATCH", "/cms/promos/WINTER", { active: false })).status, 404);
-    assert.equal((await t.call(ADMIN, "PATCH", "/cms/promos/nope", { active: false })).status, 404);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/promos/WINTER", { active: false })).status, 404);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/promos/nope", { active: false })).status, 404);
     await t.db.collection("promoCodes").doc("WINTER25").update({ usedCount: 1 });
-    assert.equal((await t.call(ADMIN, "DELETE", "/cms/promos/WINTER25")).body.error, "promo_was_used");
-    assert.equal((await t.call(ADMIN, "DELETE", "/cms/promos/" + random.body.promo.code)).status, 200);
+    assert.equal((await t.call(OWNER, "DELETE", "/cms/promos/WINTER25")).body.error, "promo_was_used");
+    assert.equal((await t.call(OWNER, "DELETE", "/cms/promos/" + random.body.promo.code)).status, 200);
     assert.equal((await t.call(PLAYER, "POST", "/cms/promos", { type: "percent", value: 5, maxUses: 1 })).status, 403);
   } finally { await t.close(); }
 });
@@ -706,7 +707,7 @@ test("promo codes use the shared PostgreSQL store for both Supabase and legacy a
     const listed = await t.call(ADMIN, "GET", "/cms/promos", undefined, "rusty-lub-online", "admin");
     assert.deepEqual(listed.body.promos.map((row) => row.code), ["LEGACY1", "PG10"]);
 
-    const updated = await t.call(ADMIN, "PATCH", "/cms/promos/PG10", {
+    const updated = await t.call(OWNER, "PATCH", "/cms/promos/PG10", {
       code: "PG15", value: 15,
     }, "rusty-lub-online", "admin");
     assert.equal(updated.status, 200);
@@ -715,20 +716,20 @@ test("promo codes use the shared PostgreSQL store for both Supabase and legacy a
     assert.equal(adapter.promoCodes.has("PG15"), true);
 
     adapter.promoCodes.set("PG15", { ...adapter.promoCodes.get("PG15"), usedCount: 1 });
-    const usedRename = await t.call(ADMIN, "PATCH", "/cms/promos/PG15", {
+    const usedRename = await t.call(OWNER, "PATCH", "/cms/promos/PG15", {
       code: "PG20",
     }, "rusty-lub-online", "admin");
     assert.equal(usedRename.status, 409);
     assert.equal(adapter.promoCodes.has("PG15"), true);
-    const usagePreserved = await t.call(ADMIN, "PATCH", "/cms/promos/PG15", {
+    const usagePreserved = await t.call(OWNER, "PATCH", "/cms/promos/PG15", {
       value: 20,
     }, "rusty-lub-online", "admin");
     assert.equal(usagePreserved.status, 200);
     assert.equal(usagePreserved.body.promo.usedCount, 1);
-    const usedDelete = await t.call(ADMIN, "DELETE", "/cms/promos/PG15", undefined, "rusty-lub-online", "admin");
+    const usedDelete = await t.call(OWNER, "DELETE", "/cms/promos/PG15", undefined, "rusty-lub-online");
     assert.equal(usedDelete.status, 409);
     adapter.promoCodes.set("PG15", { ...adapter.promoCodes.get("PG15"), usedCount: 0 });
-    const deleted = await t.call(ADMIN, "DELETE", "/cms/promos/PG15", undefined, "rusty-lub-online", "admin");
+    const deleted = await t.call(OWNER, "DELETE", "/cms/promos/PG15", undefined, "rusty-lub-online");
     assert.equal(deleted.status, 200);
     assert.equal(adapter.promoCodes.has("PG15"), false);
     assert.ok(adapter.audits.some((entry) => entry.action === "promo_create" && entry.target === "PG10"));
@@ -758,7 +759,7 @@ test("site content is sanitized, saved and read back", async () => {
 test("every change is written to the audit log", async () => {
   const t = await setup();
   try {
-    await t.call(ADMIN, "POST", "/cms/users/steam_" + PLAYER + "/ban", { reason: "Cheats" });
+    await t.call(OWNER, "POST", "/cms/users/steam_" + PLAYER + "/ban", { reason: "Cheats" });
     await t.call(ADMIN, "POST", "/cms/promos", { code: "AUD", type: "percent", value: 10, maxUses: 1 });
     await t.call(OWNER, "PUT", "/cms/content", {});
     const audit = await t.call(OWNER, "GET", "/cms/audit");
@@ -938,7 +939,7 @@ test("role changes reject self-demotion and protect owner privileges", async () 
   const t = await setup();
   try {
     assert.equal((await t.call(OWNER, "POST", "/cms/users/steam_" + OWNER + "/role", { role: "user" })).status, 409);
-    assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + ADMIN + "/role", { role: "user" }, "rusty-lub-online")).status, 409);
+    assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + ADMIN + "/role", { role: "user" }, "rusty-lub-online")).status, 403);
     assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + PLAYER + "/role", { role: "admin" }, "rusty-lub-online")).status, 403);
     assert.equal((await t.call(ADMIN, "POST", "/cms/users/steam_" + OTHER_ADMIN + "/role", { role: "moderator" }, "rusty-lub-online")).status, 403);
     assert.equal((await t.call(OWNER, "POST", "/cms/users/steam_" + PLAYER + "/role", { role: "moderator" }, "rusty-lub-online")).body.role, "moderator");
@@ -995,18 +996,21 @@ test("order detail, public reply and internal note are role-protected and audite
     assert.equal(detail.body.order.promoCode, "WINTER");
     assert.equal(detail.body.technicalLogs.length, 2);
     assert.equal((await t.call(PLAYER, "GET", "/cms/orders/order-123")).status, 403);
-    const publicReply = await t.call(ADMIN, "POST", "/cms/orders/order-123/reply", { type: "public", message: "Ваш VIP скоро будет выдан." });
+    const deniedReply = await t.call(ADMIN, "POST", "/cms/orders/order-123/reply", { type: "public", message: "Ваш VIP скоро будет выдан." });
+    assert.equal(deniedReply.status, 403);
+    const publicReply = await t.call(OWNER, "POST", "/cms/orders/order-123/reply", { type: "public", message: "Ваш VIP скоро будет выдан." });
     assert.equal(publicReply.status, 201);
     const internal = await t.call(OWNER, "POST", "/cms/orders/order-123/reply", { type: "internal", message: "Проверить Carbon." });
     assert.equal(internal.status, 201);
     assert.equal((await t.call(MODERATOR, "POST", "/cms/orders/order-123/reply", { type: "internal", message: "No" })).status, 403);
-    const updated = await t.call(ADMIN, "PATCH", "/cms/orders/order-123", { fulfillmentStatus: "issued_manual" });
+    assert.equal((await t.call(ADMIN, "PATCH", "/cms/orders/order-123", { fulfillmentStatus: "issued_manual" })).status, 403);
+    const updated = await t.call(OWNER, "PATCH", "/cms/orders/order-123", { fulfillmentStatus: "issued_manual" });
     assert.equal(updated.status, 200);
     assert.equal(updated.body.order.fulfillmentStatus, "issued_manual");
-    assert.equal((await t.call(ADMIN, "PATCH", "/cms/orders/order-123", { status: "refunded" })).status, 200);
-    assert.equal((await t.call(ADMIN, "PATCH", "/cms/orders/order-123", { status: "unknown" })).status, 400);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/orders/order-123", { status: "refunded" })).status, 200);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/orders/order-123", { status: "unknown" })).status, 400);
     await t.db.collection("orders").doc("pending-order").set({ status: "pending", createdAt: Timestamp.fromMillis(Date.now()) });
-    assert.equal((await t.call(ADMIN, "PATCH", "/cms/orders/pending-order", { status: "refunded" })).status, 409);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/orders/pending-order", { status: "refunded" })).status, 409);
     assert.equal((await t.call(MODERATOR, "PATCH", "/cms/orders/order-123", { status: "refunded" })).status, 403);
     const refreshed = await t.call(ADMIN, "GET", "/cms/orders/order-123");
     assert.equal(refreshed.body.messages.length, 2);
@@ -1026,15 +1030,16 @@ test("order retry only requeues paid pending VIP grants and is admin-only", asyn
       userId: "steam_" + PLAYER, status: "grant_pending", processingToken: "lease", deliveryAttempts: 1,
     });
     assert.equal((await t.call(MODERATOR, "PATCH", "/cms/orders/retry-1", { retryDelivery: true })).status, 403);
-    const result = await t.call(ADMIN, "PATCH", "/cms/orders/retry-1", { retryDelivery: true });
+    assert.equal((await t.call(ADMIN, "PATCH", "/cms/orders/retry-1", { retryDelivery: true })).status, 403);
+    const result = await t.call(OWNER, "PATCH", "/cms/orders/retry-1", { retryDelivery: true });
     assert.equal(result.status, 200);
     assert.equal(result.body.retryQueued, true);
     const entitlement = (await t.db.collection("entitlements").doc("vip-retry").get()).data();
     assert.equal(entitlement.processingToken, null);
     assert.equal(entitlement.actionType, "grant");
-    assert.equal((await t.call(ADMIN, "PATCH", "/cms/orders/retry-1", { retryDelivery: true })).status, 200);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/orders/retry-1", { retryDelivery: true })).status, 200);
     await t.db.collection("orders").doc("not-paid").set({ userId: "steam_" + PLAYER, status: "pending" });
-    assert.equal((await t.call(ADMIN, "PATCH", "/cms/orders/not-paid", { retryDelivery: true })).status, 409);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/orders/not-paid", { retryDelivery: true })).status, 409);
   } finally { await t.close(); }
 });
 
@@ -1176,7 +1181,7 @@ test("site registry supports domain editing, duplicate protection and disabling 
     assert.equal(created.status, 201);
     const siteId = created.body.site.id;
 
-    const renamed = await t.call(ADMIN, "PATCH", "/cms/sites/" + siteId, {
+    const renamed = await t.call(OWNER, "PATCH", "/cms/sites/" + siteId, {
       domain: "renamed-example.org", name: "Renamed",
     });
     assert.equal(renamed.status, 200);
@@ -1185,7 +1190,7 @@ test("site registry supports domain editing, duplicate protection and disabling 
 
     const second = await t.call(OWNER, "POST", "/cms/sites", { domain: "another-example.org", name: "Another" });
     assert.equal(second.status, 201);
-    const duplicate = await t.call(ADMIN, "PATCH", "/cms/sites/" + second.body.site.id, { domain: "renamed-example.org" });
+    const duplicate = await t.call(OWNER, "PATCH", "/cms/sites/" + second.body.site.id, { domain: "renamed-example.org" });
     assert.equal(duplicate.status, 409);
     assert.equal(duplicate.body.error, "site_domain_exists");
 
@@ -1819,7 +1824,9 @@ test("creator codes are admin-managed, searchable, and preserve activation histo
     assert.equal(calls[0][0], "create");
     assert.equal(calls[0][1].createdBy, "steam_" + OWNER);
 
-    const updated = await t.call(ADMIN, "PATCH", "/cms/creator-codes/" + codeId, { active: false });
+    const deniedUpdate = await t.call(ADMIN, "PATCH", "/cms/creator-codes/" + codeId, { active: false });
+    assert.equal(deniedUpdate.status, 403);
+    const updated = await t.call(OWNER, "PATCH", "/cms/creator-codes/" + codeId, { active: false });
     assert.equal(updated.status, 200);
     assert.deepEqual(calls[1], ["update", codeId, { active: false }]);
 

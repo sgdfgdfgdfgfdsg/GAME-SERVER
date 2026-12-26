@@ -736,7 +736,30 @@ async function hasActiveBan(uid) {
   }
 }
 
+function verifyTelegramAdminAssertion(req) {
+  const token = String(req.headers["x-rustylub-telegram-auth"] || "");
+  const secret = String(process.env.SUPABASE_SECRET_KEY || "");
+  if (!token || !secret) return null;
+  const [payload, signature, extra] = token.split(".");
+  if (!payload || !signature || extra) return null;
+  const expected = crypto.createHmac("sha256", secret).update(payload).digest("base64url");
+  const a = Buffer.from(signature), b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    const now = Math.floor(Date.now() / 1000);
+    if (!/^\\d{5,20}$/.test(String(data.telegramId || "")) || !["owner", "admin"].includes(data.role) ||
+        !Number.isInteger(data.iat) || Math.abs(now - data.iat) > 60) return null;
+    return data;
+  } catch { return null; }
+}
+
 async function authenticatedSteamUid(req, allowFormToken = false) {
+  const telegramAdmin = verifyTelegramAdminAssertion(req);
+  if (telegramAdmin) {
+    req.telegramAdminIdentity = telegramAdmin;
+    return "telegram_" + telegramAdmin.telegramId;
+  }
   try {
     const authorization = req.headers.authorization || "";
     const match = /^Bearer\s+(.+)$/i.exec(authorization);

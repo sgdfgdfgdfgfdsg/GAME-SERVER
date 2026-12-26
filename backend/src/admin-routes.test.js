@@ -781,7 +781,6 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
       assert.ok(seededSlugs.has(slug), "missing seeded CMS route: " + slug);
     }
     assert.ok(seeded.body.pages.every((page) => page.status === "draft"));
-    assert.ok(seeded.body.pages.every((page) => page.status === "draft"));
 
     // The homepage is intentionally outside the visual CMS editor scope.
     assert.equal((await t.call(OWNER, "PATCH", "/cms/pages/home", { title: "Must not change" }, "rusty-lub-online")).status, 403);

@@ -3575,14 +3575,14 @@ app.post("/payments/orders", async (req, res) => {
   if (!await carbonVipBridge.isOnline()) return res.status(503).json({ error: "carbon_bridge_offline" });
   try {
     const uid = await authenticatedSteamUid(req);
+    const customerEmail = String(req.body?.customerEmail || "").trim().toLowerCase();
+    if (customerEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) return res.status(400).json({ error: "invalid_customer_email" });
     if (supabasePayments) {
       const steamId64 = req.supabaseIdentity?.steamId64 || uid.slice("steam_".length);
       const supabaseUser = req.supabaseIdentity || await supabasePayments.getAppUserBySteamId64(steamId64);
       if (!supabaseUser) return res.status(409).json({ error: "supabase_account_required" });
       const userId = supabaseUser.id;
       const displayName = String(supabaseUser.displayName || req.supabaseAppUser?.display_name || "Rusty.Lub Player").slice(0, 64);
-      const customerEmail = String(req.body?.customerEmail || "").trim().toLowerCase();
-      if (customerEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) return res.status(400).json({ error: "invalid_customer_email" });
       const rawPromo = typeof req.body?.promoCode === "string" ? req.body.promoCode.trim() : "";
       const promoCode = rawPromo ? normalizePromoCode(rawPromo) : "";
       if (rawPromo && !promoCode) return res.status(400).json({ error: "promo_not_found" });

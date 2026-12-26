@@ -2137,6 +2137,7 @@ export function registerAdminRoutes({
     const isHomePage = isProtectedHomePage(page);
     const body = req.body || {};
     const nextLanguage = body.language === undefined ? pageLanguage(page.data.language) : pageLanguage(body.language);
+    if (isHomePage && nextLanguage !== pageLanguage(page.data.language)) return res.status(403).json({ error: "home_page_locked" });
     const update = { updatedAt: FieldValue.serverTimestamp(), updatedBy: context.uid };
     if (body.language !== undefined) update.language = nextLanguage;
     if (body.category !== undefined) {

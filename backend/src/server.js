@@ -79,6 +79,13 @@ const FIREBASE_PROJECT_ID = requiredEnv("FIREBASE_PROJECT_ID");
 const STEAM_API_KEY = process.env.STEAM_API_KEY?.trim() || "";
 const OWNER_STEAM_ID64 = "76561199180387602";
 const isOwnerUid = (uid) => uid === "steam_" + OWNER_STEAM_ID64;
+async function canManageVip(req, uid) {
+  if (isOwnerUid(uid) || req.telegramAdminIdentity?.role === "admin" || req.supabaseAppUser?.role === "admin") return true;
+  try {
+    const user = await auth.getUser(uid);
+    return user.customClaims?.role === "admin";
+  } catch { return false; }
+}
 // The new Supabase database has one owner: the primary Steam account only.
 const CMS_OWNER_IDS = new Set([OWNER_STEAM_ID64]);
 const userActivityLog = createUserActivityLog();
@@ -1682,7 +1689,7 @@ app.get("/admin/users/:steamId64/vip-status", async (req, res) => {
   } catch {
     return res.status(401).json({ error: "unauthorized" });
   }
-  if (!isOwnerUid(adminUid) && req.telegramAdminIdentity?.role !== "admin") return res.sendStatus(403);
+  if (!await canManageVip(req, adminUid)) return res.sendStatus(403);
 
   const steamId64 = String(req.params.steamId64 || "");
   if (!/^\d{17}$/.test(steamId64) ||

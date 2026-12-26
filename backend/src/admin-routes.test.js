@@ -1194,7 +1194,7 @@ test("site registry supports domain editing, duplicate protection and disabling 
     assert.equal(duplicate.status, 409);
     assert.equal(duplicate.body.error, "site_domain_exists");
 
-    const disabled = await t.call(ADMIN, "PATCH", "/cms/sites/" + siteId, { status: "inactive" });
+    const disabled = await t.call(OWNER, "PATCH", "/cms/sites/" + siteId, { status: "inactive" });
     assert.equal(disabled.status, 200);
     assert.equal(disabled.body.site.status, "inactive");
     assert.equal((await t.call(OWNER, "GET", "/cms/pages", undefined, siteId)).status, 404);

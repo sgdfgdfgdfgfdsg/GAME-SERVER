@@ -298,9 +298,13 @@ export function StoreVipPage() {
       <a className="store-vip-terms" href="/terms">Условия покупки и возврата <span>↗</span></a>
      </div>
      <aside className="store-vip-checkout-panel">
-      <div className="store-vip-checkout-heading"><span className="store-vip-section-label">ОФОРМЛЕНИЕ</span><strong>Получи доступ к серверу</strong><p>Войди через Steam и выбери удобный способ оплаты.</p></div>
+      <div className="store-vip-checkout-heading">
+       <span className="store-vip-step"><span>02</span> ПОКУПКА ПРОПУСКА</span>
+       <strong>Остался один шаг</strong>
+       <p>Авторизуйся через Steam, укажи email для чека и выбери оплату.</p>
+      </div>
       <Suspense fallback={<div className="page-panel" role="status">Загрузка…</div>}><AccountPanel storeMode /></Suspense>
-      <div className="store-vip-safe-note"><span>⌑</span> Без автопродления · Оплата через платёжного провайдера</div>
+      <div className="store-vip-safe-note"><span>✓</span> Разовая оплата · Без автоматического продления</div>
      </aside>
     </div>
    </div>

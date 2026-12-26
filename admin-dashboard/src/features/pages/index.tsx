@@ -189,11 +189,12 @@ export function PagesPage() {
     try {
       const result = await apiFetch<{ pages: Page[] }>('/cms/pages')
       const editablePages = result.pages.filter(page => page.slug !== '/')
+      const localizedPages = editablePages.filter(page => (page.language || 'ru') === languageFilter)
       setPages(editablePages)
-      setSelectedId(current => editablePages.some(page => page.id === current) ? current : editablePages[0]?.id || '')
+      setSelectedId(current => localizedPages.some(page => page.id === current) ? current : localizedPages[0]?.id || '')
     } catch (e) { setError(errorMessage(e)) }
     finally { setLoading(false) }
-  }, [activeSiteId])
+  }, [activeSiteId, languageFilter])
 
   const loadSelected = useCallback(async () => {
     if (!selectedId) { setDraft(null); return }
@@ -211,7 +212,7 @@ export function PagesPage() {
   }, [selectedId, activeSiteId])
 
   useEffect(() => { setPages([]); setSelectedId(''); setDraft(null); void loadPages() }, [loadPages, activeSiteId])
-  useEffect(() => { const visible = pages.filter(page => (page.language || 'ru') === languageFilter); setSelectedId(current => visible.some(page => page.id === current) ? current : visible[0]?.id || '') }, [pages, languageFilter])
+
   useAdminAutoRefresh(loadPages, true, 30_000, ['pages'])
   useAdminAutoRefresh(loadVersions,historyModal)
   useEffect(() => { void loadSelected(); void loadVersions() }, [loadSelected, loadVersions])

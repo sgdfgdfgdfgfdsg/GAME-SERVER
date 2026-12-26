@@ -35,7 +35,7 @@ export const navGroups: NavGroup[] = [
   ] },
   { title: 'Магазин', items: [
     { label: 'Заказы', to: '/orders', icon: IconShoppingCart, min: 'moderator', badge: 'ordersPending', keywords: 'оплата платежи' },
-    { label: 'VIP', to: '/vip', icon: IconCrown, min: 'owner' },
+    { label: 'VIP', to: '/vip', icon: IconCrown, min: 'admin' },
     { label: 'Промокоды', to: '/promos', icon: IconTicket, min: 'admin' },
   ] },
   { title: 'Сайт', items: [

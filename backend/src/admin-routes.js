@@ -3281,7 +3281,7 @@ export function registerAdminRoutes({
   }
 
   app.get("/public/site-config", async (req, res) => {
-    res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     const host = String(req.hostname || "").toLowerCase().replace(/^www\./, "");
     let siteId = "";
     try { siteId = await resolvePublicSiteId(req); } catch {}

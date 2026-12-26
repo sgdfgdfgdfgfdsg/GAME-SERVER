@@ -1,0 +1,265 @@
+/* Site-wide mobile layout guardrails. Loaded last so every public page shares
+   the same viewport, spacing, wrapping and touch-target rules. */
+:root {
+  --mobile-gutter: clamp(12px, 4vw, 22px);
+}
+html, body, #root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 320px;
+}
+html { overflow-x: clip; }
+body { overflow-x: clip; }
+#root, main, main > *, .page-section, .content-section,
+.account-band, .page-columns, .page-heading, .page-panel,
+.server-card, .account-panel, .clan-panel, .store-layout,
+.store-product-card, .store-detail-card, .store-checkout,
+.giveaway-feature, .stats-table-wrap, .rustoria-profile-shell {
+  min-width: 0;
+  max-width: 100%;
+}
+main img, main video, main iframe, main canvas {
+  max-width: 100%;
+}
+main pre, main code, main a, main p, main li, main dd,
+main dt, main strong, main span, .site-toast-message {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+main input, main select, main textarea, main button {
+  max-width: 100%;
+}
+main input, main select, main textarea {
+  min-width: 0;
+}
+main table { max-width: 100%; }
+main :is(.table-responsive, .stats-table-wrap, .account-table-wrap, .lb-table-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+main :is(.table-responsive, .stats-table-wrap, .account-table-wrap, .lb-table-wrap) table {
+  width: 100%;
+}
+main :is(.shop-grid, .store-layout, .store-detail-layout, .page-columns,
+  .page-account, .account-band, .split, .rules-grid, .facts,
+  .server-overview-details, .showcase, .showcase-premium,
+  .hero-premium, .showcase-aside, .clan-columns, .clans-page,
+  .lb-podium, .lb-groups, .gh-news-list) > * {
+  min-width: 0;
+}
+main :is(.btn, .steam-button, .hero-actions a, .server-list-actions a) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.site-toast-viewport {
+  width: min(440px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+}
+.site-toast { min-width: 0; max-width: 100%; }
+.site-toast-message { min-width: 0; }
+
+@media (max-width: 760px) {
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    padding: 6px var(--mobile-gutter);
+  }
+  .header .logo { flex: 0 1 auto; min-width: 0; }
+  .header .logo img { flex: 0 0 auto; }
+  .header-actions { flex: 0 0 auto; min-width: 0; gap: 7px; }
+  .header-actions > * { min-width: 0; }
+  .main-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100vw;
+    max-height: calc(100dvh - 64px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px var(--mobile-gutter) 18px;
+    background: #171411;
+    border-bottom: 1px solid var(--line, #35312d);
+    box-shadow: 0 16px 30px rgb(0 0 0 / 28%);
+  }
+  .main-nav > a, .main-nav .nav-group summary {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    width: 100%;
+    white-space: normal;
+  }
+  .main-nav .nav-group > div {
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .header .steam-button { white-space: nowrap; }
+  .content-section, .account-band, .content-section.page-section,
+  html body main .page-section {
+    padding-left: var(--mobile-gutter) !important;
+    padding-right: var(--mobile-gutter) !important;
+  }
+  html body main .page-section > :is(.page-heading, .giveaways-heading) {
+    margin-left: calc(var(--mobile-gutter) * -1) !important;
+    margin-right: calc(var(--mobile-gutter) * -1) !important;
+    padding-left: var(--mobile-gutter) !important;
+    padding-right: var(--mobile-gutter) !important;
+  }
+  main :is(.split, .account-band, .page-columns, .page-community .page-columns,
+    .page-wipes > .page-columns, .page-store .store-layout,
+    .page-store-detail .store-detail-layout, .store-detail-layout,
+    .server-overview-details, .showcase, .showcase-premium,
+    .hero-premium, .showcase-aside, .clan-columns) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px;
+  }
+  main :is(.showcase, .showcase-premium, .hero-premium) {
+    width: 100%;
+    padding-left: var(--mobile-gutter);
+    padding-right: var(--mobile-gutter);
+  }
+  main :is(.showcase-map, .home-map) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  main :is(.showcase-map img, .home-map img) {
+    width: 100%;
+    height: auto;
+  }
+  main :is(.server-card, .page-panel, .account-panel, .clan-panel,
+    .store-product-card, .store-detail-card, .store-checkout,
+    .store-vip-checkout-panel, .giveaway-feature) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  main :is(.server-list li, .server-card, .wipe-panel, .account-panel) {
+    overflow-wrap: anywhere;
+  }
+  main :is(.connect-line, .store-promo, .store-product-heading,
+    .store-product-link-action, .server-list-actions, .contact-details,
+    .rustoria-stats-toolbar, .clan-member, .clan-request-row) {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  main .connect-line code {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  main .connect-line button {
+    flex: 1 1 100%;
+    min-height: 44px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  main :is(.hero-actions, .server-list-actions) {
+    width: 100%;
+  }
+  main :is(.hero-actions, .server-list-actions) > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  main :is(.facts > div, .wipe-panel-top, .wipe-panel-bottom,
+    .server-overview-toolbar, .server-overview-details > div,
+    .store-buy, .shop-buy) {
+    min-width: 0;
+  }
+  main .facts > div { gap: 10px; }
+  main .facts dt, main .facts dd { min-width: 0; overflow-wrap: anywhere; }
+  main .facts dd { text-align: right; }
+  main :is(.countdown, .wipe-days) { min-width: 0; }
+  main .countdown > * { min-width: 0; flex: 1 1 72px; }
+  main .lb.lb .lb-summary { flex-wrap: wrap !important; gap: 12px 20px !important; }
+  main .lb.lb .lb-groups { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  main .lb.lb .lb-podium { grid-template-columns: minmax(0, 1fr) !important; }
+  main .gh .gh-news-list { grid-template-columns: minmax(0, 1fr); }
+  main .page-store .shop-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main .page-store a.shop-card { grid-template-columns: minmax(0, 1fr); }
+  main .page-store .shop-buy {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  main .page-store .shop-buy > * { min-width: 0; }
+  main .footer, .site-footer {
+    width: 100%;
+    max-width: 100%;
+    padding-left: var(--mobile-gutter) !important;
+    padding-right: var(--mobile-gutter) !important;
+  }
+}
+
+@media (max-width: 560px) {
+  :root { --mobile-gutter: 14px; }
+  body { font-size: 15px; }
+  h1 { font-size: clamp(29px, 9vw, 40px); }
+  h2 { font-size: clamp(25px, 7vw, 32px); }
+  h3 { font-size: 21px; }
+  .header { gap: 6px; }
+  .header .logo { font-size: 21px; }
+  .header .logo img { width: 42px; height: 42px; }
+  .header-actions { gap: 5px; }
+  .header-actions .steam-button {
+    max-width: 118px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+  }
+  .language-switch { flex: 0 0 34px; min-width: 34px; }
+  .mobile-menu { flex: 0 0 38px; width: 38px; min-height: 38px; }
+  main .page-heading .page-lead, main .page-lead { font-size: 14px; }
+  main :is(.server-card, .page-panel, .account-panel, .clan-panel,
+    .store-product-card, .store-detail-card, .store-checkout) {
+    padding: 16px !important;
+  }
+  main .store-vip-content { padding: 16px !important; }
+  main .store-vip-checkout-panel { padding: 0 !important; }
+  main .store-vip-checkout-panel .store-checkout { padding-left: 16px !important; padding-right: 16px !important; }
+  main .store-vip-checkout-heading { padding-left: 16px !important; padding-right: 16px !important; }
+  main .store-vip-safe-note { padding-left: 16px !important; padding-right: 16px !important; }
+  main .page-store .shop-buy .btn { flex: 1 1 100%; width: 100%; }
+  main .page-store .shop-perks { padding-left: 16px !important; padding-right: 16px !important; }
+  main .page-store .shop-card h2, main .page-store .shop-desc { padding-left: 16px; padding-right: 16px; }
+  main .page-store .shop-card-top { padding-left: 16px !important; padding-right: 16px !important; }
+  main .page-store .shop-trust li { padding: 10px; min-width: 0; }
+  main .clans-page .clan-hero { grid-template-columns: minmax(0, 1fr) !important; }
+  main .clans-page .clan-created-invite input { flex: 1 1 100%; min-width: 0; }
+  main .rustoria-stat-grid, main .rustoria-status-strip, main .rustoria-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main .upcoming-wipes ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main .gh .gh-news-hero { min-height: 260px; }
+  main .gh .gh-news-body { padding: 16px; }
+  main .gh .gh-news-body h3 { font-size: clamp(24px, 8vw, 34px); }
+  main input, main select, main textarea { font-size: 16px; }
+  .site-toast-viewport { right: 12px; left: 12px; bottom: 12px; width: auto; }
+}
+
+@media (max-width: 380px) {
+  :root { --mobile-gutter: 11px; }
+  .header .logo img { width: 36px; height: 36px; }
+  .header .logo { font-size: 18px; }
+  .header-actions .steam-button { max-width: 92px; padding-inline: 6px; }
+  .mobile-menu { flex-basis: 34px; width: 34px; }
+  main .page-store .shop-trust { grid-template-columns: minmax(0, 1fr); }
+  main .page-store .shop-trust li {
+    border-left: 0 !important;
+    border-top: 1px solid var(--gh-line);
+  }
+  main .page-store .shop-trust li:first-child { border-top: 0; }
+  main .lb.lb .lb-groups { grid-template-columns: minmax(0, 1fr) !important; }
+  main .rustoria-stat-grid { grid-template-columns: minmax(0, 1fr); }
+}

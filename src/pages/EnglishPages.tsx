@@ -192,6 +192,7 @@ export function StorePageEn() {
  const vipDurationDays = vipSaleActive ? 14 : 10;
  return <section className="content-section page-section page-store">
   {title("Store","Services for Rusty.Lub and its community.")}
+  <ul className="shop-trust"><li><b>No pay-to-win</b><span>Queue priority and community only</span></li><li><b>SBP and crypto</b><span>Payments via Platega</span></li><li><b>Instant delivery</b><span>Right after payment</span></li><li><b>No subscriptions</b><span>One-time payment</span></li></ul>
   <div className="shop-grid">
    <a className="shop-card shop-vip" href="/en/store/vip">
     <div className="shop-card-top"><span className="shop-eyebrow">VIP · SERVER ACCESS</span><span className="shop-period">{vipDurationDays} days</span></div>

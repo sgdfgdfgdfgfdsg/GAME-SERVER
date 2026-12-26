@@ -681,3 +681,43 @@ html body main .giveaways-page .giveaway-connect button { padding: 7px 14px !imp
 .pay-method-row { display: flex; flex-wrap: wrap; gap: 8px; }
 html body main .pay-method-chip { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--gh-line); background: var(--gh-surface-2); color: var(--gh-text); font: 600 13px inherit; cursor: pointer; }
 html body main .pay-method-chip.is-active { border-color: var(--gh-accent); background: rgb(227 65 37 / 14%); }
+
+/* ===== Магазин: редизайн ===== */
+html body main .page-store .shop-trust { list-style: none; margin: 0 0 18px !important; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--gh-line); border-radius: 12px; background: var(--gh-surface); overflow: hidden; }
+html body main .page-store .shop-trust li { padding: 12px 16px; display: grid; gap: 2px; border-left: 1px solid var(--gh-line); }
+html body main .page-store .shop-trust li:first-child { border-left: 0; }
+html body main .page-store .shop-trust b { font-size: 14px; color: var(--gh-text); font-weight: 600; }
+html body main .page-store .shop-trust span { font-size: 12.5px; color: var(--gh-muted); }
+html body main .page-store .shop-grid { display: grid !important; grid-template-columns: 1fr !important; gap: 12px !important; }
+html body main .page-store a.shop-card { display: grid !important; grid-template-columns: minmax(0, 1fr) 230px; grid-template-areas: "top buy" "title buy" "desc buy" "perks buy"; column-gap: 0; padding: 0 !important; min-height: 0 !important; border-radius: 14px !important; overflow: hidden; text-decoration: none; background: linear-gradient(100deg, rgb(227 65 37 / 7%), transparent 46%), var(--gh-surface) !important; transition: border-color .2s, transform .2s; }
+html body main .page-store a.shop-discord { background: linear-gradient(100deg, rgb(88 101 242 / 9%), transparent 46%), var(--gh-surface) !important; }
+html body main .page-store a.shop-card:hover { border-color: rgb(227 65 37 / 55%) !important; transform: translateY(-2px); }
+html body main .page-store .shop-card-top { grid-area: top; padding: 18px 24px 0 !important; display: flex; align-items: center; gap: 10px; margin: 0 !important; }
+html body main .page-store .shop-card h2 { grid-area: title; margin: 4px 0 0 !important; padding: 0 24px; font-size: 1.7rem !important; color: var(--gh-text) !important; }
+html body main .page-store .shop-desc { grid-area: desc; margin: 4px 0 0 !important; padding: 0 24px; font-size: 14px; max-width: 60ch; color: var(--gh-muted) !important; }
+html body main .page-store .shop-perks { grid-area: perks; list-style: none; margin: 14px 0 0 !important; padding: 0 24px 20px !important; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+html body main .page-store .shop-perks li { padding: 5px 11px !important; font-size: 12.5px; border-radius: 999px; border: 1px solid var(--gh-line); background: var(--gh-surface-2); color: var(--gh-muted); margin: 0 !important; }
+html body main .page-store .shop-perks li::before { display: none !important; }
+html body main .page-store .shop-buy { grid-area: buy; display: flex !important; flex-direction: column; justify-content: center; align-items: stretch; gap: 14px; padding: 20px 24px !important; margin: 0 !important; border-left: 1px solid var(--gh-line); background: rgb(0 0 0 / 22%); text-align: center; }
+html body main .page-store .shop-price { display: flex; justify-content: center; align-items: baseline; gap: 8px; }
+html body main .page-store .shop-price b { font-size: 2.2rem; line-height: 1; color: var(--gh-text); font-weight: 400; }
+html body main .page-store .shop-price b small { font-size: 1rem; color: var(--gh-muted); }
+html body main .page-store .shop-price-old, html body main .page-store .shop-from { font-size: 13px; color: var(--gh-muted); }
+html body main .page-store .shop-buy .btn { width: 100%; justify-content: center; }
+html body main .page-store .shop-info { margin-top: 18px !important; padding: 14px 20px !important; border-radius: 12px !important; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+html body main .page-store .shop-info h3 { margin: 0; font-size: 1.05rem; }
+html body main .page-store .shop-steps { display: flex; flex-wrap: wrap; gap: 8px 28px; flex: 1; }
+html body main .page-store .shop-step { display: flex; align-items: center; gap: 10px; }
+html body main .page-store .shop-step p { display: none; }
+html body main .page-store .shop-step strong { font-size: 14px; font-weight: 600; }
+html body main .page-store .shop-step > span { width: 24px; height: 24px; font-size: 12px; flex: none; }
+@media (max-width: 800px) {
+  html body main .page-store .shop-trust { grid-template-columns: 1fr 1fr; }
+  html body main .page-store .shop-trust li:nth-child(3) { border-left: 0; }
+  html body main .page-store .shop-trust li:nth-child(n+3) { border-top: 1px solid var(--gh-line); }
+  html body main .page-store a.shop-card { grid-template-columns: 1fr; grid-template-areas: "top" "title" "desc" "perks" "buy"; }
+  html body main .page-store .shop-buy { flex-direction: row; justify-content: space-between; align-items: center; border-left: 0; border-top: 1px solid var(--gh-line); padding: 14px 20px !important; }
+  html body main .page-store .shop-buy .btn { width: auto; }
+}
+html body main .page-store .shop-perks { border: 0 !important; border-top: 0 !important; }
+html body main .page-store .shop-info .text-link { padding: 6px 12px !important; font-size: 13px !important; border-radius: 8px; margin-left: auto; }

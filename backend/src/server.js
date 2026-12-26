@@ -3671,11 +3671,6 @@ app.post("/payments/orders", async (req, res) => {
     if (typeof requestId !== "string" || !/^[0-9a-f-]{36}$/i.test(requestId)) return res.status(400).json({ error: "invalid_request_id" });
 
     const entitlements = await db.collection("entitlements").where("userId", "==", uid).limit(20).get();
-    const active = entitlements.docs.some((doc) => {
-      const item = doc.data();
-      return item.status === "suspended" || (item.status === "revoke_pending" && ["suspended", "revoked"].includes(item.revokeToStatus));
-    });
-    if (active) return res.status(409).json({ error: "vip_suspended" });
     if (entitlements.docs.some((doc) => doc.data()?.status === "grant_pending")) {
       return res.status(409).json({ error: "vip_delivery_pending" });
     }
@@ -3705,11 +3700,6 @@ app.post("/payments/orders", async (req, res) => {
         promoRef ? transaction.get(promoRef) : Promise.resolve(null),
       ]);
       if (existing.exists) return { existing: true, ...existing.data() };
-      const hasActiveEntitlement = currentEntitlements.docs.some((doc) => {
-        const item = doc.data();
-        return item.status === "suspended" || (item.status === "revoke_pending" && ["suspended", "revoked"].includes(item.revokeToStatus));
-      });
-      if (hasActiveEntitlement) return { suspended: true };
       if (currentEntitlements.docs.some((doc) => doc.data()?.status === "grant_pending")) return { deliveryPending: true };
       if (currentEntitlements.docs.some((doc) => doc.data()?.permanent === true && ["active", "grant_pending"].includes(doc.data()?.status))) {
         return { permanent: true };
@@ -3742,7 +3732,6 @@ app.post("/payments/orders", async (req, res) => {
       return { existing: false, orderId, status: "creating", amount };
     });
     if (reservation.promoError) return res.status(400).json({ error: reservation.promoError });
-    if (reservation.suspended) return res.status(409).json({ error: "vip_suspended" });
     if (reservation.deliveryPending) return res.status(409).json({ error: "vip_delivery_pending" });
     if (reservation.permanent) return res.status(409).json({ error: "vip_permanent" });
     if (reservation.locked) return res.status(409).json({ error: "payment_already_pending" });

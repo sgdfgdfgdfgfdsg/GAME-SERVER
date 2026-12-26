@@ -2015,7 +2015,8 @@ export function registerAdminRoutes({
         if (!current.language && item.language) missingSystemMetadata.language = item.language;
         if (!current.titleEn && item.titleEn) missingSystemMetadata.titleEn = item.titleEn;
         const seedSections = item.sections?.length ? item.sections : buildCmsPageSections(item);
-        const seedDescription = seedSections[0]?.content?.text || "";
+        const fallbackSeedSections = buildCmsPageSections(item);
+        const seedDescription = seedSections[0]?.content?.text || fallbackSeedSections[0]?.content?.text || "";
         const currentSeo = current.seo && typeof current.seo === "object" ? current.seo : {};
         if (!currentSeo.title || !currentSeo.description) {
           missingSystemMetadata.seo = {

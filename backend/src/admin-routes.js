@@ -2004,7 +2004,7 @@ export function registerAdminRoutes({
       const existing = await ref.get();
       if (existing.exists) {
         const current = existing.data() || {};
-        const seedSections = buildCmsPageSections(item);
+        const seedSections = item.sections?.length ? item.sections : buildCmsPageSections(item);
         const onlySystemActivitySection = Array.isArray(current.sections) && current.sections.length > 0 && current.sections.every((section) => section?.id === "activity-points");
         const currentSectionsEmpty = !Array.isArray(current.sections) || current.sections.length === 0 || onlySystemActivitySection;
         if (current.createdBy === "system" && current.updatedBy === "system" && currentSectionsEmpty && seedSections.length) {
@@ -2038,7 +2038,7 @@ export function registerAdminRoutes({
         }
         return;
       }
-      const seedSections = buildCmsPageSections(item);
+      const seedSections = item.sections?.length ? item.sections : buildCmsPageSections(item);
       await ref.create({
         ...item, status: item.status || "draft", seo: { title: item.title, description: "", image: "" },
         sections: item.id === "rules" ? [...seedSections, { id: "activity-points", type: "text", title: "Внутриигровые баллы (Поинты активности)", visible: true, content: { text: "Поинты начисляются исключительно в развлекательных и рейтинговых целях за игровое время на серверах проекта. Они не являются денежными средствами, электронной валютой или ценными бумагами и не имеют денежного эквивалента. Поинты не продаются за реальные деньги, не подлежат выводу, возврату, передаче третьим лицам или обмену на платные товары и услуги. Администрация вправе изменять формулу начисления, корректировать баланс при ошибках синхронизации или АФК-накрутке, а также проводить сезонное обнуление (вайп) поинтов." } }] : seedSections, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
@@ -2049,6 +2049,10 @@ export function registerAdminRoutes({
     }));
     // Keep a first editable snapshot for every seeded system page, including pages
     // that already existed before the CMS content templates were introduced.
+    if (isSupabase && (typeof cmsRead.listCmsPageVersions !== "function" || typeof cmsRead.createCmsPageVersion !== "function")) {
+      primaryPagesSeeded.add(seedKey);
+      return;
+    }
     await Promise.all(initial.map(async (item) => {
       const versionCollection = collection.doc(item.id).collection("versions");
       const existingVersions = await versionCollection.limit(1).get();

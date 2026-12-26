@@ -826,12 +826,20 @@ test("site-isolated page builder: seed, CRUD, sections, versions and rollback", 
     }
     assert.ok(seeded.body.pages.every((page) => page.status === "draft"));
 
-    // The homepage is intentionally outside the visual CMS editor scope.
-    assert.equal((await t.call(OWNER, "PATCH", "/cms/pages/home", { title: "Must not change" }, "rusty-lub-online")).status, 403);
+    // The homepage is editable and versioned, but its root slug and deletion are protected.
+    const homeEdit = await t.call(OWNER, "PATCH", "/cms/pages/home", {
+      title: "Главная", slug: "/", category: "main", language: "ru",
+      sections: seeded.body.pages.find((page) => page.id === "home").sections,
+    }, "rusty-lub-online");
+    assert.equal(homeEdit.status, 200);
+    assert.equal(homeEdit.body.page.slug, "/");
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/pages/home", { slug: "not-home" }, "rusty-lub-online")).status, 403);
+    assert.equal((await t.call(OWNER, "PATCH", "/cms/pages/home", { language: "en" }, "rusty-lub-online")).status, 403);
     assert.equal((await t.call(OWNER, "DELETE", "/cms/pages/home", undefined, "rusty-lub-online")).status, 403);
-    assert.equal((await t.call(OWNER, "GET", "/cms/pages/home/versions", undefined, "rusty-lub-online")).status, 403);
-    assert.equal((await t.call(OWNER, "POST", "/cms/pages/home/versions", { label: "Must not create" }, "rusty-lub-online")).status, 403);
-    assert.equal((await t.call(OWNER, "POST", "/cms/pages/home/rollback/not-a-version", {}, "rusty-lub-online")).status, 403);
+    assert.equal((await t.call(OWNER, "GET", "/cms/pages/home/versions", undefined, "rusty-lub-online")).status, 200);
+    const homeVersion = await t.call(OWNER, "POST", "/cms/pages/home/versions", { label: "Homepage snapshot" }, "rusty-lub-online");
+    assert.equal(homeVersion.status, 201);
+    assert.equal((await t.call(OWNER, "POST", "/cms/pages/home/rollback/not-a-version", {}, "rusty-lub-online")).status, 404);
     assert.equal((await t.call(OWNER, "POST", "/cms/pages", { title: "Fake home", slug: "/" }, "rusty-lub-online")).status, 403);
     const unchangedHome = await t.call(OWNER, "GET", "/cms/pages/home", undefined, "rusty-lub-online");
     assert.equal(unchangedHome.body.page.slug, "/");

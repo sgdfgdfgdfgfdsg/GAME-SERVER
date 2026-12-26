@@ -140,11 +140,11 @@ describe('Pages UI', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Новая страница/ }))
     await user.type(within(screen.getByRole('dialog')).getByLabelText('Название'), 'Rules')
-    await user.type(within(screen.getByRole('dialog')).getByLabelText('Slug'), 'rules')
+    await user.type(within(screen.getByRole('dialog')).getByLabelText('URL / Slug'), 'rules')
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Создать' }))
     await waitFor(() => expect(api).toHaveBeenCalledWith('/cms/pages', expect.objectContaining({
       method: 'POST',
-      body: expect.objectContaining({ title: 'Rules', slug: 'rules', status: 'draft' }),
+      body: expect.objectContaining({ title: 'Rules', slug: 'rules', category: 'main', language: 'ru', status: 'draft' }),
     })))
     expect(await screen.findByText('Rules')).toBeInTheDocument()
   })

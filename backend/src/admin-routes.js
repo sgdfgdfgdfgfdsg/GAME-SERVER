@@ -161,7 +161,7 @@ export function registerAdminRoutes({
   const ADMIN_RESTRICTED_AREAS = [
     { area: "pages", test: /^\/cms\/(pages|content|media)(\/|$)/ },
     { area: "seo", test: /^\/cms\/(?:settings|backup)(\/|$)/ },
-    { area: "server", test: /^\/cms\/rust\/(console|players)(\/|$)/ },
+    { area: "server", test: /^\/cms\/rust(?:\/|$)/ },
   ];
   const restrictedAreasFor = (role) => (role === "admin" ? ADMIN_RESTRICTED_AREAS.map((entry) => entry.area) : []);
 

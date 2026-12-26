@@ -48,15 +48,16 @@ for (const route of routes) {
     .replace(/<meta name="twitter:title" content="[^"]*"\s*\/>/, '<meta name="twitter:title" content="' + escapeHtml(result.meta.title) + '" />')
     .replace(/<meta name="twitter:description" content="[^"]*"\s*\/>/, '<meta name="twitter:description" content="' + escapeHtml(result.meta.description) + '" />')
     .replace(/<meta name="twitter:image" content="[^"]*"\s*\/>/, '<meta name="twitter:image" content="' + image + '" />')
-    .replace('<div id="root"></div>', '<div id="root">' + result.html + '</div>');
+    .replace('<div id="root"></div>', '<div id="root"></div>');
   const output = route === "/" ? path.join(dist, "index.html") : path.join(dist, route.slice(1), "index.html");
   await fs.mkdir(path.dirname(output), { recursive: true });
   await fs.writeFile(output, html, "utf8");
   console.log("Prerendered " + route + " -> " + path.relative(dist, output));
 }
 
-function notFoundHtml(pathname, english) {
-  const result = render(pathname);
+function notFoundHtml(_pathname, english) {
+  // GitHub Pages has no rewrite rules. Serve the application shell at the requested
+  // URL so the client-side CMS catch-all can resolve pages created after the build.
   const canonical = SITE_ORIGIN + (english ? "/en/404.html" : "/404.html");
   const image = SITE_ORIGIN + "/" + (english ? "og-en.png" : "og-ru.png");
   const title = english ? "Page not found — Rusty.Lub" : "Страница не найдена — Rusty.Lub";

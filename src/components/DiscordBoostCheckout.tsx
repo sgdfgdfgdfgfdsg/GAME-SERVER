@@ -29,6 +29,7 @@ export default function DiscordBoostCheckout({ language = "ru" }: { language?: "
   const [config, setConfig] = useState<BoostConfig | null>(null);
   const [amount, setAmount] = useState(2);
   const [invite, setInvite] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
   const [inviteDetails, setInviteDetails] = useState<{ invite: string; guildName: string; memberCount: number | null; onlineCount: number | null } | null>(null);
   const [checkingInvite, setCheckingInvite] = useState(false);
   const [inviteConfirmed, setInviteConfirmed] = useState(false);
@@ -121,6 +122,7 @@ export default function DiscordBoostCheckout({ language = "ru" }: { language?: "
 
   async function purchase() {
     setError(""); setMessage("");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim())) { setError(t("Укажи корректный email для получения подтверждения оплаты.", "Enter a valid email to receive payment confirmation.")); return; }
     if (!inviteDetails || !inviteConfirmed || inviteDetails.invite !== invite.trim()) return;
     if (!termsAccepted) { setError(t("Перед оплатой нужно принять условия покупки.", "Please accept the purchase terms before paying.")); return; }
     if (config && !config.enabled) { setMessage(t("Оплата временно недоступна.", "Checkout is temporarily unavailable.")); return; }
@@ -132,7 +134,7 @@ export default function DiscordBoostCheckout({ language = "ru" }: { language?: "
         method: "POST", credentials: "include",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount, guildInvite: inviteDetails.invite, requestId: window.crypto.randomUUID(),
+          amount, guildInvite: inviteDetails.invite, customerEmail: customerEmail.trim(), requestId: window.crypto.randomUUID(),
           termsVersion: "store-terms-2026-12-16-v1", ...(pay.method ? { paymentMethod: pay.method } : {}),
         }),
       });
@@ -169,6 +171,7 @@ export default function DiscordBoostCheckout({ language = "ru" }: { language?: "
       <input type="url" value={invite} onChange={(event) => { setInvite(sanitizeInputValue(event.target.value, "url")); setInviteDetails(null); setInviteConfirmed(false); setError(""); setMessage(""); }} placeholder="https://discord.gg/..." maxLength={256} disabled={checkingInvite} />
       <button className="btn btn-ghost discord-invite-check" type="button" onClick={validateInvite} disabled={checkingInvite}>{checkingInvite ? t("ПРОВЕРЯЕМ…", "CHECKING…") : t("ПРОВЕРИТЬ СЕРВЕР", "VERIFY SERVER")}</button>
     </label>
+    <label className="discord-boost-field"><span>{t("Email для подтверждения оплаты", "Email for payment confirmation")}</span><input type="email" autoComplete="email" value={customerEmail} onChange={(event) => setCustomerEmail(event.target.value)} placeholder="name@example.com" maxLength={254} required /></label>
     <PaymentMethodPicker methods={pay.methods} method={pay.method} onChange={pay.setMethod} en={en} />
     <div className="discord-boost-total"><span>{t("К оплате", "Total")}</span><strong>{total} ₽</strong></div>
     <p className="store-checkout-copy">{t("Сейчас доступны заказы от 2 до 12 бустов, только чётное количество. Цена за один буст — 36 ₽.", "Currently available: even quantities from 2 to 12. Duration: 1 month. Fixed price: 36 RUB per boost.")}</p>

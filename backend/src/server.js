@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import dgram from "node:dgram";
+import tls from "node:tls";
 import { appendFileSync, readFileSync } from "node:fs";
 import express from "express";
 import { OAuth2Client } from "google-auth-library";
@@ -243,6 +244,34 @@ const supabaseClans = SUPABASE_URL && SUPABASE_SECRET_KEY
 const supabaseCreatorCodes = SUPABASE_URL && SUPABASE_SECRET_KEY
   ? createSupabaseCreatorCodesAdapter({ projectUrl: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY })
   : null;
+async function sendPaymentConfirmationEmail({ to, orderId, product, amount, currency = "RUB" }) {
+  const user = String(process.env.GMAIL_USER || "").trim();
+  const password = String(process.env.GMAIL_APP_PASSWORD || "").replace(/\s/g, "");
+  if (!user || !password || !to) throw new Error("gmail_smtp_not_configured");
+  const socket = tls.connect({ host: "smtp.gmail.com", port: 465, servername: "smtp.gmail.com" });
+  socket.setTimeout(15000, () => socket.destroy(new Error("smtp_timeout")));
+  let buffer = "";
+  const read = () => new Promise((resolve, reject) => {
+    const onData = chunk => { buffer += chunk.toString("utf8"); const lines = buffer.split("\r\n"); const last = lines[lines.length - 2] || ""; if (/^\d{3} /.test(last)) { const value = buffer; buffer = ""; cleanup(); resolve(value); } };
+    const onError = error => { cleanup(); reject(error); };
+    const cleanup = () => { socket.off("data", onData); socket.off("error", onError); };
+    socket.on("data", onData); socket.once("error", onError);
+  });
+  const command = async (line, expected) => { socket.write(line + "\r\n"); const response = await read(); if (!response.split("\r\n").some(row => row.startsWith(String(expected) + " "))) throw new Error("smtp_rejected_" + expected); };
+  try {
+    await new Promise((resolve, reject) => { socket.once("secureConnect", resolve); socket.once("error", reject); });
+    const greeting = await read(); if (!greeting.startsWith("220 ")) throw new Error("smtp_greeting_failed");
+    await command("EHLO rusty-lub.online", 250); await command("AUTH LOGIN", 334);
+    await command(Buffer.from(user).toString("base64"), 334); await command(Buffer.from(password).toString("base64"), 235);
+    await command("MAIL FROM:<" + user + ">", 250); await command("RCPT TO:<" + to + ">", 250); await command("DATA", 354);
+    const subject = "=?UTF-8?B?" + Buffer.from("Оплата Rusty.Lub подтверждена").toString("base64") + "?=";
+    const body = ["Здравствуйте!", "", "Оплата заказа на сайте Rusty.Lub успешно подтверждена.", "Заказ: " + orderId, "Товар: " + product, "Сумма: " + amount + " " + currency, "", "Это подтверждение оплаты, не фискальный кассовый чек.", "Сайт: https://rusty-lub.online", "Контакт: contact.rustylub@gmail.com"].join("\r\n");
+    socket.write("From: Rusty.Lub <" + user + ">\r\nTo: <" + to + ">\r\nSubject: " + subject + "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n" + body.replace(/^\./gm, "..") + "\r\n.\r\n");
+    const accepted = await read(); if (!accepted.startsWith("250 ")) throw new Error("smtp_message_rejected");
+    await command("QUIT", 221);
+  } finally { socket.end(); }
+}
+
 const app = express();
 const privateAccess = createPrivateAccessTools({ db, FieldValue, Timestamp, secret: RATE_LIMIT_HASH_SECRET, authenticatedSteamUid, supabaseCommerceRead: supabaseAdminData, supabaseAuth });
 const STEAM_OPENID_ENDPOINT = "https://steamcommunity.com/openid/login";
@@ -2980,6 +3009,8 @@ app.post("/discord-boosts/orders", async (req, res) => {
   if (!isPlategaCheckoutEnabled()) return res.status(503).json({ error: "payment_not_configured" });
   try {
     const uid = await authenticatedSteamUid(req);
+    const customerEmail = String(req.body?.customerEmail || "").trim().toLowerCase();
+    if (customerEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) return res.status(400).json({ error: "invalid_customer_email" });
     const amount = validateDiscordBoostAmount(req.body?.amount);
     const guildInvite = normalizeDiscordInvite(req.body?.guildInvite);
     await getDiscordInviteDetails(guildInvite);
@@ -3009,9 +3040,10 @@ app.post("/discord-boosts/orders", async (req, res) => {
         if (reservation.redirectUrl) return res.status(200).json({ orderId: reservation.orderId, redirectUrl: reservation.redirectUrl });
         return res.status(409).json({ error: "order_creation_in_progress" });
       }
+      await supabaseDiscordBoosts.setCustomerEmail(orderId, customerEmail);
       try {
         const createRequest = buildPlategaCreateRequest({
-          amount: total, orderId, steamId64, displayName, paymentMethod: pickPlategaMethod(req), frontendOrigin,
+          amount: total, orderId, steamId64, displayName, paymentMethod: pickPlategaMethod(req),
           description: "Rusty.Lub — Discord Boosts (" + amount + " × 1 month)",
         });
         const providerResponse = await plategaRequest(PLATEGA_API_BASE.replace(/\/$/, "") + "/transaction/process", { method: "POST", body: JSON.stringify(createRequest) });
@@ -3047,7 +3079,7 @@ app.post("/discord-boosts/orders", async (req, res) => {
       const expiresAt = Timestamp.fromMillis(Date.now() + 60 * 60 * 1000);
       transaction.create(idempotencyRef, { userId: uid, orderId, status: "creating", createdAt: FieldValue.serverTimestamp() });
       transaction.create(orderRef, {
-        userId: uid, steamId64, displayName, product: "discord_boosts_month1",
+        userId: uid, steamId64, displayName, customerEmail, product: "discord_boosts_month1",
         amount: total, currency: "RUB", boostAmount: amount, boostMonths: 1, guildInvite,
         status: "creating", createdAt: FieldValue.serverTimestamp(), expiresAt,
       });
@@ -3549,6 +3581,8 @@ app.post("/payments/orders", async (req, res) => {
       if (!supabaseUser) return res.status(409).json({ error: "supabase_account_required" });
       const userId = supabaseUser.id;
       const displayName = String(supabaseUser.displayName || req.supabaseAppUser?.display_name || "Rusty.Lub Player").slice(0, 64);
+      const customerEmail = String(req.body?.customerEmail || "").trim().toLowerCase();
+      if (customerEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) return res.status(400).json({ error: "invalid_customer_email" });
       const rawPromo = typeof req.body?.promoCode === "string" ? req.body.promoCode.trim() : "";
       const promoCode = rawPromo ? normalizePromoCode(rawPromo) : "";
       if (rawPromo && !promoCode) return res.status(400).json({ error: "promo_not_found" });
@@ -3587,6 +3621,7 @@ app.post("/payments/orders", async (req, res) => {
         }
         return res.status(409).json({ error: "order_creation_in_progress" });
       }
+      await supabasePayments.setCustomerEmail(reservation.orderId || orderId, customerEmail);
       if (amount === 0) {
         try {
           const completed = await supabasePayments.completeFreeVipOrder({
@@ -3694,7 +3729,7 @@ app.post("/payments/orders", async (req, res) => {
       const expiresAt = Timestamp.fromMillis(Date.now() + 60 * 60 * 1000);
       transaction.create(idempotencyRef, { userId: uid, orderId, status: "creating", createdAt: FieldValue.serverTimestamp() });
       transaction.create(orderRef, {
-        userId: uid, steamId64, displayName, product: "vip_queue_pass_10d",
+        userId: uid, steamId64, displayName, customerEmail, product: "vip_queue_pass_10d",
         amount, currency: "RUB", status: "creating",
         termsAcceptance: { version: VIP_TERMS_VERSION, acceptedAt: FieldValue.serverTimestamp(), method: "vip_checkout_checkbox" },
         ...(promoCode ? { promoCode, listAmount: VIP_PRICE_RUB } : {}),
@@ -3791,6 +3826,7 @@ app.post("/payments/platega/callback", async (req, res) => {
         });
         if (!result?.ok) return res.status(result?.error === "order_not_found" ? 404 : 409).json({ error: result?.error || "payment_order_rejected" });
         if (result.shouldSubmit) {
+          if (supabaseOrder.customerEmail) { try { await sendPaymentConfirmationEmail({ to: supabaseOrder.customerEmail, orderId: supabaseOrder.id, product: "Discord Boosts", amount: supabaseOrder.amount }); } catch (mailError) { console.error("[PAYMENT-EMAIL] Discord Boost confirmation failed:", mailError?.message || "unknown error"); } }
           try {
             const provider = await createDiscordBoostOrder({ apiKey: HOLDBOOST_API_KEY, guildInvite: supabaseOrder.guildInvite, amount: supabaseOrder.boostAmount });
             const normalized = extractHoldBoostOrder(provider);
@@ -3822,6 +3858,7 @@ app.post("/payments/platega/callback", async (req, res) => {
       });
       if (!result?.ok) return res.status(result?.error === "order_not_found" ? 404 : 409).json({ error: result?.error || "payment_order_rejected" });
       if (result.duplicate !== true && verified.status === "CONFIRMED") {
+        if (supabaseOrder.customerEmail) { try { await sendPaymentConfirmationEmail({ to: supabaseOrder.customerEmail, orderId: supabaseOrder.id, product: "VIP Queue Pass", amount: supabaseOrder.amount }); } catch (mailError) { console.error("[PAYMENT-EMAIL] VIP confirmation failed:", mailError?.message || "unknown error"); } }
         if (supabaseNotifications) {
           try { await supabaseNotifications.notifyOrderPaid(supabaseOrder.id); }
           catch (notificationError) { console.warn("Payment notification failed:", notificationError?.message || "unknown error"); }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { auth, onAuthStateChanged } from "./lib/auth";
 import { usePublicSiteConfig } from "./lib/publicSiteConfig";
 import { SITE_CONFIG, isNoindexRoute } from "./config/site";
+import { isCmsCatalogPath } from "./config/routes";
 import { WipeBanner } from "./components/Server";
 import { SiteBanner } from "./components/SiteNews";
 import { CmsPageFallback } from "./components/CmsPage";
@@ -108,7 +109,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const cmsPageSlug = routePath === "/" ? "/" : routePath.replace(/^\/+/, "");
   const cmsPageExists = ((publicConfig?.pages || []) as { slug?: string }[]).some((page) => page.slug === cmsPageSlug);
   const publicConfigLoaded = publicConfig !== null;
-  const isKnownPublicPath = new Set(["/", "/servers", "/community", "/wipes", "/rules", "/support", "/privacy", "/cookies", "/terms", "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/vip/success", "/store/discord-boosts", "/clans", "/giveaways", "/news", "/news/giveaways", "/news/barge-spawn", "/tools", "/tools/raid", "/tools/craft", "/tools/recycler", "/tools/binds"]).has(routePath) || /^\/servers\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || Boolean(playerStatsKey) || cmsPageExists;
+  const isKnownPublicPath = isCmsCatalogPath(routePath) || /^\\/servers\\/[a-z0-9-]+$/.test(routePath) || Boolean(publicProfileId) || Boolean(playerStatsKey) || cmsPageExists;
   const visitStatusReady = isKnownPublicPath || publicConfigLoaded;
   const nav = isEnglish ? enNav : ruNav;
   const localize = (route: string) => isEnglish

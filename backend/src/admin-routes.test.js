@@ -923,6 +923,17 @@ test("public CMS only returns published pages and visible sections, with safe HT
       ],
     }, "rusty-lub-online");
     assert.equal(created.status, 201);
+    const localizedUpdate = await t.call(OWNER, "PATCH", "/cms/pages/en-wiki-guides", {
+      status: "published",
+      sections: [{ id: "localized-hero", type: "hero", title: "Wiki / Guides", visible: true, content: { text: "English CMS content" } }],
+    }, "rusty-lub-online");
+    assert.equal(localizedUpdate.status, 200);
+    const localizedResponse = await fetch(t.base + "/public/pages/en/wiki/guides?siteId=rusty-lub-online");
+    assert.equal(localizedResponse.status, 200);
+    const localizedBody = await localizedResponse.json();
+    assert.equal(localizedBody.page.title, "Wiki / Guides");
+    assert.equal(localizedBody.page.sections[0].content.text, "English CMS content");
+    assert.equal((await fetch(t.base + "/public/pages/en/about?siteId=rusty-lub-online")).status, 404);
     await t.call(OWNER, "PATCH", "/cms/settings", { maintenanceMode: true, maintenanceMessage: "Обновляем сайт" }, "rusty-lub-online");
     const response = await fetch(t.base + "/public/pages/public-test?siteId=rusty-lub-online");
     assert.equal(response.status, 200);

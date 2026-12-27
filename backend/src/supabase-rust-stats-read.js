@@ -334,6 +334,7 @@ export function createSupabaseRustStatsReadAdapter({ projectUrl, secretKey, fetc
         deaths: categories.has("deaths") ? deaths : null,
         kd: categories.has("kd") ? (deaths > 0 ? Number((kills / deaths).toFixed(2)) : kills) : null,
         playtimeSeconds: categories.has("playtimeSeconds") ? num(data.playtimeSeconds) : null,
+        afkSeconds: categories.has("playtimeSeconds") ? num(data.afkSeconds) : null,
         resourcesGathered: categories.has("resourcesGathered") ? num(data.resourcesGathered) : null,
         pvpKills: categories.has("pvpKills") ? num(data.pvpKills) : null,
       };

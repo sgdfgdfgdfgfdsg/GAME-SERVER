@@ -406,7 +406,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
           <button type="button" className="footer-cookie-settings" onClick={() => setCookieSettingsOpen(true)}>{isEnglish ? "Cookie settings" : "Настройки cookies"}</button>
         </nav>
       </div>
-      <p className="site-footer-note">© 2026 Rusty.Lub. {isEnglish ? "An unofficial project, not affiliated with Facepunch Studios." : "Неофициальный проект, не связан с Facepunch Studios."} <a href={"mailto:" + (publicConfig?.contacts?.email || "rusty.lub-slq@inbox.ru")}>{publicConfig?.contacts?.email || "rusty.lub-slq@inbox.ru"}</a></p>
+      <p className="site-footer-note">© 2026 Rusty.Lub. {isEnglish ? "An unofficial project, not affiliated with Facepunch Studios." : "Неофициальный проект, не связан с Facepunch Studios."} <a href={"mailto:" + (publicConfig?.contacts?.email || "contact.rustylub@gmail.com")}>{publicConfig?.contacts?.email || "contact.rustylub@gmail.com"}</a></p>
     </footer>
     <SupportChatWidget language={isEnglish ? "en" : "ru"} />
   </div>;

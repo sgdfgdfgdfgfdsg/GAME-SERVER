@@ -1,0 +1,36 @@
+/* Light cinema fixes for rules, wipes and tools pages (scoped). */
+.page-wipes .countdown strong,
+.page-wipes .countdown b,
+.page-wipes .countdown span,
+main .page-wipes .countdown > * strong {
+  color: #141416 !important;
+  -webkit-text-fill-color: #141416 !important;
+  background: none !important;
+}
+.page-wipes .countdown > * span,
+.page-wipes .countdown small { color: #6b6b72 !important; -webkit-text-fill-color: #6b6b72 !important; }
+.page-wipes .upcoming-wipes li,
+.page-wipes p strong + span,
+.page-wipes .wipe-next-date { color: #141416 !important; -webkit-text-fill-color: #141416 !important; }
+
+.page-rules aside a,
+.page-rules nav a,
+.page-rules .rules-toc a,
+.page-rules .rules-nav a {
+  color: #3d3d44 !important;
+  -webkit-text-fill-color: #3d3d44 !important;
+  opacity: 1 !important;
+}
+.page-rules aside a:hover,
+.page-rules nav a:hover { color: #c8281f !important; -webkit-text-fill-color: #c8281f !important; }
+.page-rules :is(aside, nav) :is(li, span, p) { color: #3d3d44 !important; opacity: 1 !important; }
+.page-rules .rules-toc *,
+.page-rules .rules-toc li,
+.page-rules .rules-toc button { color: #3d3d44 !important; -webkit-text-fill-color: #3d3d44 !important; opacity: 1 !important; }
+.page-rules .rules-toc a:hover,
+.page-rules .rules-toc button:hover { color: #c8281f !important; -webkit-text-fill-color: #c8281f !important; }
+.page-wipes p span, .page-wipes p b, .page-wipes p strong { color: #141416 !important; -webkit-text-fill-color: #141416 !important; opacity: 1 !important; }
+html body main .page-rules nav.rules-toc ol li a:not(.a):not(.b):not(.c):not(.d):not(.e):not(.f) { color: #4a4a52 !important; -webkit-text-fill-color: #4a4a52 !important; opacity: 1 !important; }
+html body main .page-rules nav.rules-toc ol li a:not(.a):not(.b):not(.c):not(.d):not(.e):not(.f):hover { color: #c8281f !important; -webkit-text-fill-color: #c8281f !important; border-left-color: #c8281f !important; }
+html body main .page-rules nav.rules-toc ol { border-left-color: #d9d5cc !important; }
+html body main .page-rules nav.rules-toc strong { color: #6b6b72 !important; }

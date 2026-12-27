@@ -298,6 +298,7 @@ html body main .v2 .v2-btn-line { color: #f2f2f3 !important; border-color: rgba(
    this block.
    =============================================================== */
 html {
+  --ink: #141416;
   --gh-bg: #f4f3ef;
   --gh-surface: #ffffff;
   --gh-surface-2: #eeece6;
@@ -473,4 +474,13 @@ html body main .section-heading h1 {
   color: #141416 !important;
   -webkit-text-fill-color: #141416 !important;
   background: none !important;
+}
+
+/* Light cinema: any page h1 in <main> (older gradient-clipped text rules made them invisible) */
+html body main h1 {
+  color: #141416 !important;
+  -webkit-text-fill-color: #141416 !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
 }

@@ -171,6 +171,18 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       {faq.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
     </section>
 
+    <section className="v2-section v2-feature" aria-labelledby="v2-feature-title">
+      <a className="v2-feature-card" href={prefix + "/news/barge-spawn"}>
+        <img src="/images/news/barge-spawn.webp" alt={en ? "Rust tugboat in a harbor" : "Буксир Rust в порту"} loading="lazy" decoding="async" />
+        <div className="v2-feature-body">
+          <span className="v2-feature-tag">{en ? "Gameplay update · 21 Dec 2026" : "Обновление игры · 21 декабря 2026"}</span>
+          <h2 id="v2-feature-title">{en ? "Barge spawns added to our server" : "Спавн барж добавлен на наш сервер"}</h2>
+          <p>{en ? "Barges now spawn at Small Harbor and Large Harbor: up to 6 on the map, a new one every 1.5 to 2 hours." : "Баржи появляются в Small Harbor и Large Harbor: до 6 на карте, новая каждые 1,5–2 часа."}</p>
+          <span className="v2-feature-more">{en ? "Read more →" : "Читать подробнее →"}</span>
+        </div>
+      </a>
+    </section>
+
     {extraNews.length > 0 && <section className="v2-section" aria-labelledby="v2-news">
       <header className="v2-head"><h2 id="v2-news">{en ? "News" : "Новости"}</h2><a href={prefix + "/news"}>{en ? "All" : "Все"}</a></header>
       <div className="v2-news">

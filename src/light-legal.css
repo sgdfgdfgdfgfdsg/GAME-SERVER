@@ -1,0 +1,50 @@
+/* Light theme for the legal pages (privacy, cookies, terms, offer, refunds).
+   Scoped to .lt-page.lt-legal. */
+.lt-page.lt-legal {
+  --lt-ink: #141416;
+  --lt-mute: #5f5f67;
+  --lt-line: rgba(20, 20, 22, 0.12);
+  --lt-card: #ffffff;
+  --lt-soft: #f6f5f1;
+  --lt-accent: #c8281f;
+  color: var(--lt-ink);
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.lt-page.lt-legal h1 {
+  color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; background: none !important;
+  font-size: clamp(2.2rem, 5vw, 3.4rem) !important; font-weight: 800 !important; letter-spacing: -0.03em !important;
+  text-transform: none !important; font-family: "Manrope", system-ui, sans-serif !important; line-height: 1.04 !important;
+  display: block !important; visibility: visible !important; opacity: 1 !important; height: auto !important; overflow: visible !important;
+}
+.lt-page.lt-legal .page-heading { border-bottom: 1px solid var(--lt-line) !important; background: none !important; height: auto !important; overflow: visible !important; padding-bottom: 28px !important; }
+.lt-page.lt-legal .page-lead { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; }
+
+/* The document: one light card, two columns on desktop */
+.lt-page.lt-legal .legal {
+  background: var(--lt-card) !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04) !important;
+  padding: clamp(24px, 4vw, 48px) !important;
+  color: var(--lt-ink) !important;
+}
+.lt-page.lt-legal .legal-toc {
+  position: sticky; top: 96px; align-self: start;
+  background: var(--lt-soft) !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 14px !important;
+  padding: 18px 18px 18px 36px !important;
+}
+.lt-page.lt-legal .legal-toc a, .lt-page.lt-legal .legal-toc li { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; font-size: 14px; line-height: 1.45; }
+.lt-page.lt-legal .legal-toc a { text-decoration: none !important; border-bottom: 0 !important; }
+.lt-page.lt-legal .legal-toc a:hover { color: var(--lt-accent) !important; -webkit-text-fill-color: var(--lt-accent) !important; }
+.lt-page.lt-legal .legal-date { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; font-size: 14px; margin-bottom: 16px; }
+.lt-page.lt-legal .legal-text, .lt-page.lt-legal .legal-text * { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; background: none !important; }
+.lt-page.lt-legal .legal-text p, .lt-page.lt-legal .legal-text li { color: #33333a !important; -webkit-text-fill-color: #33333a !important; font-size: 16px; line-height: 1.7; }
+.lt-page.lt-legal .legal-text h2, .lt-page.lt-legal .legal-text h3 { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; font-size: clamp(1.25rem, 2vw, 1.5rem) !important; font-weight: 800 !important; letter-spacing: -0.01em; font-family: "Manrope", system-ui, sans-serif !important; text-transform: none !important; margin-top: 8px; }
+.lt-page.lt-legal .legal-text a { color: var(--lt-accent) !important; -webkit-text-fill-color: var(--lt-accent) !important; }
+.lt-page.lt-legal .legal-text hr, .lt-page.lt-legal .legal-text section, .lt-page.lt-legal .legal-text > div { border-color: var(--lt-line) !important; }
+.lt-page.lt-legal .legal-text strong, .lt-page.lt-legal .legal-text b { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; }
+@media (max-width: 900px) {
+  .lt-page.lt-legal .legal-toc { position: static; }
+}

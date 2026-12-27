@@ -15,6 +15,7 @@ import "./v2.css";
 import "./light-servers.css";
 import "./light-store.css";
 import "./light-notice.css";
+import "./light-legal.css";
 import "./fx";
 
 const container = document.getElementById("root")!;

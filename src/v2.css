@@ -194,7 +194,7 @@ html body main .v2 .v2-hero h1 { font-family: var(--v2-font) !important; font-we
    One dark palette, one brand red accent, one typeface.
    One brand red (from the logo) is the only accent.
    --------------------------------------------------------------- */
-html {
+:root {
   --gh-bg: #070708;
   --gh-surface: #0f0f12;
   --gh-surface-2: #16161a;
@@ -297,7 +297,7 @@ html body main .v2 .v2-btn-line { color: #f2f2f3 !important; border-color: rgba(
    Dark theme is kept above and can be restored later by removing
    this block.
    =============================================================== */
-html {
+:root {
   --ink: #141416;
   --gh-bg: #f4f3ef;
   --gh-surface: #ffffff;
@@ -484,3 +484,25 @@ html body main h1 {
   -webkit-background-clip: border-box !important;
   background-clip: border-box !important;
 }
+
+/* Page headings: the typewriter and rise animations (pages.css) left headings invisible in captures and read as gimmicks.
+   Premium direction: no typewriter effect on titles. */
+html body main .page-section > :is(.page-heading, .giveaways-heading),
+html body main .page-section > :is(.page-heading, .giveaways-heading) > *,
+html body main .page-section > :is(.page-heading, .giveaways-heading) h1,
+html body main .page-section > .page-heading .page-lead { animation: none !important; opacity: 1 !important; }
+
+/* Cookie banner: a light card with dark text on the light theme */
+html body .cookie-consent {
+  background: #ffffff !important;
+  color: #141416 !important;
+  border: 1px solid rgba(20, 20, 22, 0.12) !important;
+  box-shadow: 0 18px 50px rgba(20, 20, 22, 0.14) !important;
+  border-radius: 18px !important;
+}
+html body .cookie-consent * { color: inherit; }
+html body .cookie-consent-copy, html body .cookie-consent p, html body .cookie-setting-row, html body .cookie-setting-status { color: #33333a !important; }
+html body .cookie-consent a { color: #141416 !important; }
+html body .cookie-button { background: transparent !important; color: #141416 !important; border: 1px solid rgba(20, 20, 22, 0.25) !important; border-radius: 999px !important; }
+html body .cookie-button-primary { background: #141416 !important; color: #ffffff !important; border-color: #141416 !important; }
+html body .cookie-button-quiet { border-color: transparent !important; color: #5f5f67 !important; background: transparent !important; }

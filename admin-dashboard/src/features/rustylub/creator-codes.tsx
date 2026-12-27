@@ -29,7 +29,7 @@ type Activation = {
   telegramSentAt: string | null
   firstSeenAt: string | null
   lastSeenAt: string | null
-  playtimeSeconds: number
+  activePlaytimeSeconds: number
 }
 
 const date = (value: string | null) => value ? new Date(value).toLocaleString('ru-RU') : '—'
@@ -314,13 +314,13 @@ export function CreatorCodesPage() {
         </div>
         <div className="table-responsive">
           <table className="table table-vcenter card-table">
-            <thead><tr><th>Активация</th><th>Игрок</th><th>Первый вход</th><th>Наиграно</th><th>Последний вход</th><th>Steam ID</th><th>Код</th><th>Автор</th><th>Telegram</th></tr></thead>
+            <thead><tr><th>Активация</th><th>Игрок</th><th>Первый вход</th><th>Активное время</th><th>Последний вход</th><th>Steam ID</th><th>Код</th><th>Автор</th><th>Telegram</th></tr></thead>
             <tbody>
               {activations.map((row) => <tr key={row.id}>
                 <td className="text-nowrap">{date(row.activatedAt)}</td>
                 <td>{row.playerName}</td>
                 <td className="text-nowrap">{date(row.firstSeenAt)}</td>
-                <td className="text-nowrap fw-semibold">{playtime(row.playtimeSeconds)}</td>
+                <td className="text-nowrap fw-semibold">{playtime(row.activePlaytimeSeconds)}</td>
                 <td className="text-nowrap">{date(row.lastSeenAt)}</td>
                 <td className="font-monospace">{row.steamId64}</td>
                 <td className="font-monospace">/{row.code}</td>

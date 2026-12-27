@@ -431,3 +431,46 @@ html body .page-heading .page-lead { color: #4a4a52 !important; }
 html body .language-switch { color: #141416 !important; border-color: rgba(20,20,22,.28) !important; background: transparent !important; }
 html body .header .btn-red,
 html body .header .btn-primary { color: #ffffff !important; }
+
+/* Light cinema: store cards use a gradient + radial overlay set with !important in ui.css / pages.css */
+html body main .page-store a.shop-card,
+html body main a.shop-card {
+  background: #ffffff !important;
+  color: #141416 !important;
+}
+html body main a.shop-card::before { background: none !important; }
+html body main a.shop-card:hover { box-shadow: 0 18px 40px rgba(20, 20, 22, 0.1) !important; }
+
+/* Header "Играть" button: its label was white on a light header */
+html body .header .play-button {
+  background: transparent !important;
+  color: #141416 !important;
+  -webkit-text-fill-color: #141416 !important;
+  border: 1px solid rgba(20, 20, 22, 0.28) !important;
+}
+
+/* Light cinema: store card text and the price panel */
+html body main a.shop-card h2,
+html body main a.shop-card h3,
+html body main a.shop-card .shop-desc,
+html body main a.shop-card .shop-eyebrow,
+html body main a.shop-card .shop-price b {
+  color: #141416 !important;
+  -webkit-text-fill-color: #141416 !important;
+  background: none !important;
+}
+html body main a.shop-card .shop-desc,
+html body main a.shop-card .shop-eyebrow { color: #5a5a62 !important; -webkit-text-fill-color: #5a5a62 !important; }
+html body main .page-store a.shop-card .shop-buy,
+html body main a.shop-card .shop-buy {
+  background: #f1efe9 !important;
+  border-left: 1px solid rgba(20, 20, 22, 0.08) !important;
+}
+
+/* Light cinema: page titles */
+html body main .page-heading h1,
+html body main .section-heading h1 {
+  color: #141416 !important;
+  -webkit-text-fill-color: #141416 !important;
+  background: none !important;
+}

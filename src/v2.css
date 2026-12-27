@@ -1,0 +1,190 @@
+/* Rusty.Lub 2027 redesign: minimal, dark, video-led home page.
+   Scoped under .v2 so the older stylesheets keep working on the other pages. */
+
+.v2 {
+  --v2-bg: #070708;
+  --v2-text: #f2f2f3;
+  --v2-muted: #8a8a92;
+  --v2-line: rgba(255, 255, 255, 0.12);
+  --v2-accent: #f2f2f3;
+  --v2-online: #7ee787;
+  --v2-font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--v2-text);
+  font-family: var(--v2-font);
+  background: var(--v2-bg);
+}
+
+.v2 h1, .v2 h2, .v2 h3, .v2-hero h1 { font-family: var(--v2-font) !important; margin: 0; }
+.v2 p { margin: 0; }
+.v2 a { color: inherit; text-decoration: none; }
+
+/* Hero: full-viewport video, centred content, three quiet stats at the bottom */
+.v2-hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  text-align: center;
+  padding: 120px 24px 96px;
+  isolation: isolate;
+}
+
+.v2-video { position: absolute; inset: 0; z-index: -2; background: #0b0b0c; }
+.v2-video video { width: 100%; height: 100%; object-fit: cover; opacity: 0.75; }
+.v2-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(7, 7, 8, 0.35) 0%, rgba(7, 7, 8, 0.55) 55%, var(--v2-bg) 100%);
+}
+
+.v2-hero-inner { display: grid; justify-items: center; gap: 22px; max-width: 760px; }
+
+.v2 .v2-hero h1 {
+  font-size: clamp(56px, 10vw, 128px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+}
+
+.v2-tagline {
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.55;
+  color: rgba(242, 242, 243, 0.78);
+  max-width: 46ch;
+}
+
+.v2-cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+
+.v2-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.v2-btn:active { transform: translateY(1px); }
+.v2-btn-solid { background: var(--v2-accent); color: #0a0a0b; }
+.v2-btn-solid:hover { background: #ffffff; }
+.v2-btn-line { border: 1px solid rgba(255, 255, 255, 0.3); color: var(--v2-text); }
+.v2-btn-line:hover { border-color: var(--v2-text); }
+
+.v2-stats {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 36px;
+  display: flex;
+  justify-content: center;
+  gap: clamp(28px, 6vw, 88px);
+  list-style: none;
+  margin: 0;
+  padding: 0 24px;
+}
+.v2-stats li { display: grid; gap: 4px; justify-items: center; }
+.v2-stat-value { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.v2-stat-value b { font-weight: 700; }
+.v2-stat-value.is-online::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--v2-online);
+  vertical-align: middle;
+}
+.v2-stats em { font-style: normal; font-size: 12px; color: var(--v2-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Sections: generous spacing, hairline dividers, one column */
+.v2-section {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 96px 24px 8px;
+}
+.v2-section + .v2-section { border-top: 1px solid var(--v2-line); margin-top: 88px; }
+
+.v2-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.v2-head h2 { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--v2-muted); }
+.v2-head a { font-size: 14px; color: var(--v2-muted); border-bottom: 1px solid transparent; transition: color 0.2s ease, border-color 0.2s ease; }
+.v2-head a:hover { color: var(--v2-text); border-color: var(--v2-text); }
+
+/* Wipe list */
+.v2-list { list-style: none; margin: 0; padding: 0; }
+.v2-list li {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-top: 1px solid var(--v2-line);
+}
+.v2-list li:last-child { border-bottom: 1px solid var(--v2-line); }
+.v2-list span { font-size: 15px; color: var(--v2-muted); font-variant-numeric: tabular-nums; }
+.v2-list strong { font-size: 17px; font-weight: 600; }
+.v2-list em { font-style: normal; font-size: 14px; color: var(--v2-muted); font-variant-numeric: tabular-nums; }
+.v2-list li.is-next strong { color: var(--v2-text); }
+.v2-list li.is-next span::after { content: "  ·  next"; color: var(--v2-online); }
+
+/* Steps */
+.v2-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+.v2-steps span { font-size: 13px; color: var(--v2-muted); font-variant-numeric: tabular-nums; }
+.v2-steps h3 { font-size: 18px; font-weight: 700; margin: 12px 0 8px; }
+.v2-steps p { font-size: 15px; line-height: 1.6; color: var(--v2-muted); }
+
+/* FAQ */
+.v2 .v2-section details { border-top: 1px solid var(--v2-line); padding: 18px 0; }
+.v2 .v2-section details:last-child { border-bottom: 1px solid var(--v2-line); }
+.v2 .v2-section summary { cursor: pointer; font-size: 17px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
+.v2 .v2-section summary::-webkit-details-marker { display: none; }
+.v2 .v2-section summary::after { content: "+"; color: var(--v2-muted); font-weight: 400; }
+.v2 .v2-section details[open] summary::after { content: "–"; }
+.v2 .v2-section details p { margin-top: 12px; font-size: 15px; line-height: 1.65; color: var(--v2-muted); max-width: 66ch; }
+
+/* News list */
+.v2-news { display: grid; gap: 0; }
+.v2-news a { display: grid; gap: 6px; padding: 18px 0; border-top: 1px solid var(--v2-line); transition: opacity 0.2s ease; }
+.v2-news a:last-child { border-bottom: 1px solid var(--v2-line); }
+.v2-news a:hover { opacity: 0.7; }
+.v2-news time { font-size: 13px; color: var(--v2-muted); }
+.v2-news h3 { font-size: 18px; font-weight: 600; }
+
+/* The server card inside the home page: quiet, no heavy artwork */
+.v2 .gh-server { background: transparent; border: 1px solid var(--v2-line); border-radius: 14px; }
+.v2 .gh-server-art { display: none; }
+
+@media (max-width: 760px) {
+  .v2-hero { padding: 96px 20px 150px; }
+  .v2-stats { gap: 22px; bottom: 28px; }
+  .v2-stat-value { font-size: 15px; }
+  .v2-stats em { font-size: 11px; }
+  .v2-steps { grid-template-columns: 1fr; gap: 28px; }
+  .v2-list li { grid-template-columns: 1fr; gap: 4px; }
+  .v2-section { padding-top: 72px; }
+  .v2-section + .v2-section { margin-top: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-video video { display: none; }
+  .v2-btn { transition: none; }
+}
+
+/* Older global rules force the display font on headings inside <main>; the home page overrides them here. */
+html body main .v2 h1,
+html body main .v2 h2,
+html body main .v2 h3 { font-family: var(--v2-font) !important; letter-spacing: inherit; }
+html body main .v2 .v2-hero h1 { font-family: var(--v2-font) !important; font-weight: 800 !important; letter-spacing: -0.05em !important; }

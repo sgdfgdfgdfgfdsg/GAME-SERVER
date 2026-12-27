@@ -101,7 +101,7 @@ export default function HomeHub({ lang }: { lang: Lang }) {
   const [wipes, setWipes] = useState<ReturnType<typeof getUpcomingWipes>>([]);
   useEffect(() => setWipes(getUpcomingWipes(3)), []);
 
-  const title = (en ? edited?.titleEn : edited?.titleRu) || (en ? "Rusty.Lub" : "Rusty.Lub");
+  const title = (en ? edited?.titleEn : edited?.titleRu) || "Rusty.Lub";
   const tagline = (en ? edited?.taglineEn : edited?.taglineRu)
     || (en ? "Classic vanilla Rust x1. No gameplay plugins, no pay-to-win, teams of up to 12." : "Классический Rust Vanilla x1. Без игровых плагинов и доната за преимущество, команды до 12 игроков.");
   const dateFormat = new Intl.DateTimeFormat(en ? "en-GB" : "ru-RU", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
@@ -114,75 +114,45 @@ export default function HomeHub({ lang }: { lang: Lang }) {
     ? [["How do I join?", "Press Play on the server card or paste the connect command into the F1 console in Rust."], ["When are the wipes?", "Global wipe on the first Thursday of the month, map wipe two weeks later. 22:00 Moscow time in winter, 21:00 in summer."], ["Are clans allowed?", "Yes. Alliances are allowed and one team holds up to 12 players."]]
     : [["Как подключиться?", "Нажми «Играть» на карточке сервера или вставь команду подключения в консоль F1 в Rust."], ["Когда вайпы?", "Global wipe — в первый четверг месяца, вайп карты — через две недели. Зимой в 22:00 МСК, летом в 21:00."], ["Можно играть кланом?", "Да. Альянсы разрешены, в одной команде — до 12 игроков."]];
 
-  const featured = en
-    ? { tag: "Gameplay update", date: "21 Dec 2026", title: "Barge spawns added to our server", text: "Barge spawning is now live on Rusty.Lub EU Medium. Open the news page for all the details." }
-    : { tag: "Изменения игры", date: "21 декабря 2026", title: "Спавн барж добавлен на наш сервер", text: "На Rusty.Lub EU Medium добавлен спавн барж. Подробности — на странице новостей." };
   const extraNews = [...(useSiteContent()?.news || [])].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  const stats = [
+    { value: live === null ? loadingMark : <b>{live.online ? live.players + " / " + live.maxPlayers : (en ? "Offline" : "Не в сети")}</b>, label: en ? "online" : "онлайн", dot: !!live?.online },
+    { value: wipes[0] ? <b suppressHydrationWarning>{dateFormat.format(wipes[0].date)}</b> : loadingMark, label: en ? "next wipe" : "следующий вайп" },
+    { value: rated === null ? loadingMark : <b>{rated.toLocaleString(en ? "en-GB" : "ru-RU")}</b>, label: en ? "players rated" : "игроков в рейтинге" },
+  ];
 
-  return <div className="gh">
-    <section className="gh-hero">
-      <div className="gh-hero-bg" aria-hidden="true">
+  return <div className="v2">
+    <section className="v2-hero">
+      <div className="v2-video" aria-hidden="true">
         <video autoPlay muted loop playsInline preload="auto" poster="/brand/hero-bg-poster.jpg">
           <source src="/brand/hero-bg.webm" type="video/webm" />
           <source src="/brand/hero-bg.mp4" type="video/mp4" />
         </video>
       </div>
-      <div className="gh-hero-inner">
-        <p className="gh-kicker">{en ? "Official Rust community" : "Официальное Rust-сообщество"}</p>
-        <h1>{title.includes(".") ? <>{title.slice(0, title.indexOf("."))}<span className="gh-accent">{title.slice(title.indexOf("."))}</span></> : title}</h1>
-        <p className="gh-lead gh-lead-desktop">{tagline}</p>
-        <details className="gh-mobile-description">
-          <summary>{en ? "About the server" : "О сервере"}</summary>
-          <p>{tagline}</p>
-        </details>
-        <div className="gh-cta">
-          <a className="gh-btn gh-btn-primary" href={"steam://connect/" + server.address}>{en ? "Play now" : "Играть"}</a>
-          <a className="gh-btn gh-btn-ghost" href={discord} target="_blank" rel="noreferrer">Discord</a>
-        </div>
-        <div className="gh-hero-extras">
-        <ul className="gh-live" aria-label={en ? "Live server data" : "Данные сервера"}>
-          <li><span className={"gh-live-dot" + (live?.online ? " is-online" : "")} aria-hidden="true" />{live === null ? loadingMark : <b>{live.online ? live.players + " / " + live.maxPlayers : (en ? "Offline" : "Не в сети")}</b>}<em>{en ? "online" : "онлайн"}</em></li>
-          <li>{wipes[0] ? <b suppressHydrationWarning>{dateFormat.format(wipes[0].date)}</b> : loadingMark}<em>{en ? "next wipe" : "следующий вайп"}</em></li>
-          <li>{rated === null ? loadingMark : <b>{rated.toLocaleString(en ? "en-GB" : "ru-RU")}</b>}<em>{en ? "players rated" : "игроков в рейтинге"}</em></li>
-        </ul>
-        <a className="gh-news-hero gh-news-mini" href={prefix + "/news/barge-spawn"}>
-          <span className="gh-news-badge">{en ? "New" : "Новое"}</span>
-          <div className="gh-news-body">
-            <p className="gh-news-meta">{featured.tag} · <time>{featured.date}</time></p>
-            <h3>{featured.title}</h3>
-            <p>{featured.text}</p>
-            <span className="gh-news-more">{en ? "Read more →" : "Подробнее →"}</span>
-          </div>
-        </a>
+      <div className="v2-hero-inner">
+        <h1>{title}</h1>
+        <p className="v2-tagline">{tagline}</p>
+        <div className="v2-cta">
+          <a className="v2-btn v2-btn-solid" href={"steam://connect/" + server.address}>{en ? "Play" : "Играть"}</a>
+          <a className="v2-btn v2-btn-line" href={discord} target="_blank" rel="noreferrer">Discord</a>
         </div>
       </div>
+      <ul className="v2-stats" aria-label={en ? "Live server data" : "Данные сервера"}>
+        {stats.map((stat, index) => <li key={index}>
+          <span className={"v2-stat-value" + (stat.dot ? " is-online" : "")}>{stat.value}</span>
+          <em>{stat.label}</em>
+        </li>)}
+      </ul>
     </section>
-    <div className="gh-hero-after">
-        <ul className="gh-live" aria-label={en ? "Live server data" : "Данные сервера"}>
-          <li><span className={"gh-live-dot" + (live?.online ? " is-online" : "")} aria-hidden="true" />{live === null ? loadingMark : <b>{live.online ? live.players + " / " + live.maxPlayers : (en ? "Offline" : "Не в сети")}</b>}<em>{en ? "online" : "онлайн"}</em></li>
-          <li>{wipes[0] ? <b suppressHydrationWarning>{dateFormat.format(wipes[0].date)}</b> : loadingMark}<em>{en ? "next wipe" : "следующий вайп"}</em></li>
-          <li>{rated === null ? loadingMark : <b>{rated.toLocaleString(en ? "en-GB" : "ru-RU")}</b>}<em>{en ? "players rated" : "игроков в рейтинге"}</em></li>
-        </ul>
-        <a className="gh-news-hero gh-news-mini" href={prefix + "/news/barge-spawn"}>
-          <span className="gh-news-badge">{en ? "New" : "Новое"}</span>
-          <div className="gh-news-body">
-            <p className="gh-news-meta">{featured.tag} · <time>{featured.date}</time></p>
-            <h3>{featured.title}</h3>
-            <p>{featured.text}</p>
-            <span className="gh-news-more">{en ? "Read more →" : "Подробнее →"}</span>
-          </div>
-        </a>
-    </div>
 
-
-    <section className="gh-section" id="servers">
-      <div className="gh-head"><h2>{en ? "Servers" : "Серверы"}</h2><a href={prefix + "/servers"}>{en ? "All details →" : "Подробнее →"}</a></div>
+    <section className="v2-section" id="servers">
+      <header className="v2-head"><h2>{en ? "Server" : "Сервер"}</h2><a href={prefix + "/servers"}>{en ? "Details" : "Подробнее"}</a></header>
       <ServerCard server={server} lang={lang} />
     </section>
 
-    <section className="gh-section gh-wipes" aria-labelledby="gh-wipes-title">
-      <div className="gh-head"><h2 id="gh-wipes-title">{en ? "Next wipes" : "Ближайшие вайпы"}</h2><a href={prefix + "/wipes"}>{en ? "Full schedule →" : "Всё расписание →"}</a></div>
-      <ul className="gh-wipe-list">
+    <section className="v2-section" aria-labelledby="v2-wipes">
+      <header className="v2-head"><h2 id="v2-wipes">{en ? "Wipes" : "Вайпы"}</h2><a href={prefix + "/wipes"}>{en ? "Schedule" : "Расписание"}</a></header>
+      <ul className="v2-list">
         {(wipes.length ? wipes : [null, null, null]).map((item, index) => <li key={item ? item.date.toISOString() : index} className={index === 0 ? "is-next" : undefined}>
           <span>{item ? dateFormat.format(item.date) : "—"}</span>
           <strong>{item ? wipeLabel(item.kind) : "—"}</strong>
@@ -191,26 +161,24 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       </ul>
     </section>
 
-    <section className="gh-section">
-      <div className="gh-head"><h2>{en ? "New here?" : "Впервые у нас?"}</h2></div>
-      <ol className="gh-steps">{steps.map(([head, text], index) => <li key={head}><span>{index + 1}</span><h3>{head}</h3><p>{text}</p></li>)}</ol>
+    <section className="v2-section">
+      <header className="v2-head"><h2>{en ? "Start" : "Начало"}</h2></header>
+      <ol className="v2-steps">{steps.map(([head, text], index) => <li key={head}><span>{String(index + 1).padStart(2, "0")}</span><h3>{head}</h3><p>{text}</p></li>)}</ol>
     </section>
 
-    <section className="gh-section gh-faq">
-      <div className="gh-head"><h2>FAQ</h2><a href={prefix + "/rules"}>{en ? "Server rules →" : "Правила сервера →"}</a></div>
+    <section className="v2-section">
+      <header className="v2-head"><h2>FAQ</h2><a href={prefix + "/rules"}>{en ? "Rules" : "Правила"}</a></header>
       {faq.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
     </section>
 
-    {extraNews.length > 0 && <section className="gh-section gh-news" aria-labelledby="gh-news-title">
-      <div className="gh-head"><h2 id="gh-news-title">{en ? "More news" : "Ещё новости"}</h2><a href={prefix + "/news"}>{en ? "All news →" : "Все новости →"}</a></div>
-      <div className="gh-news-list">
+    {extraNews.length > 0 && <section className="v2-section" aria-labelledby="v2-news">
+      <header className="v2-head"><h2 id="v2-news">{en ? "News" : "Новости"}</h2><a href={prefix + "/news"}>{en ? "All" : "Все"}</a></header>
+      <div className="v2-news">
         {extraNews.map((item) => <a key={item.id} href={prefix + "/news"}>
           <time dateTime={item.date}>{new Date(item.date + "T12:00:00Z").toLocaleDateString(en ? "en-GB" : "ru-RU", { day: "numeric", month: "long" })}</time>
           <h3>{en ? item.titleEn || item.titleRu : item.titleRu || item.titleEn}</h3>
-          <p>{en ? item.bodyEn || item.bodyRu : item.bodyRu || item.bodyEn}</p>
         </a>)}
       </div>
     </section>}
-
   </div>;
 }

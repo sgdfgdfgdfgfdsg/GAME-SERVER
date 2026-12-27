@@ -159,7 +159,7 @@ export function createSupabaseCreatorCodesAdapter({ projectUrl, secretKey, fetch
         telegramSentAt: row.telegram_sent_at || null,
         firstSeenAt: stats?.first_seen_at || null,
         lastSeenAt: stats?.last_seen_at || null,
-        playtimeSeconds: Math.max(0, Number(stats?.stats?.playtimeSeconds) || 0),
+        activePlaytimeSeconds: Math.max(0, Number(stats?.stats?.activePlaytimeSeconds) || 0),
       };
       }),
     };

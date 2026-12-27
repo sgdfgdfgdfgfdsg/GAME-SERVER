@@ -93,6 +93,9 @@ test("Telegram retry is delayed and keeps the activation pending", async () => {
 test("admin activation history uses immutable author and code snapshots", async () => {
   const adapter = makeAdapter(async (url) => {
     const target = String(url);
+    if (target.includes("rust_stats_lifetime")) {
+      return json([{ steam_id64: STEAM_ID, stats: { playtimeSeconds: 18000, afkSeconds: 7200, activePlaytimeSeconds: 10800 } }]);
+    }
     if (target.includes("creator_code_activations%28count%29")) {
       return json([{
         id: "11111111-1111-4111-8111-111111111111",
@@ -122,4 +125,6 @@ test("admin activation history uses immutable author and code snapshots", async 
   assert.equal(result.activations[0].code, "RUSTY");
   assert.equal(result.activations[0].authorName, "Original Author");
   assert.equal(result.activations[0].authorType, "creator");
+  assert.equal(result.activations[0].activePlaytimeSeconds, 10800);
+  assert.equal(result.activations[0].playtimeSeconds, undefined);
 });

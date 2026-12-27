@@ -240,7 +240,7 @@ export function LeaderboardsPage() {
 export function StorePage() {
  const vipSaleActive = Date.now() < Date.parse(VIP_SALE_END_AT);
  const vipDurationDays = vipSaleActive ? 14 : 10;
- return <section className="content-section page-section page-store">
+ return <section className="content-section page-section page-store lt-page">
   <PageTitle title={"Магазин"} subtitle="Услуги Rusty.Lub и сообщества." />
   <ul className="shop-trust"><li><b>Без pay-to-win</b><span>Только очередь и сообщество</span></li><li><b>СБП и криптовалюта</b><span>Оплата через Platega</span></li><li><b>Автоматическая выдача</b><span>Сразу после оплаты</span></li><li><b>Без подписок</b><span>Платишь один раз</span></li></ul>
   <div className="shop-grid">

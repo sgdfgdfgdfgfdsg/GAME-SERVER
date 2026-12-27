@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Oxide.Plugins
 {
-    [Info("RustyLubPlayerStats", "Rusty.Lub", "2.2.0")]
+    [Info("RustyLubPlayerStats", "Rusty.Lub", "2.3.0")]
     [Description("Collects Rust player statistics and reliably sends them to the Rusty.Lub website.")]
     public class RustyLubPlayerStats : RustPlugin
     {
@@ -55,6 +55,9 @@ namespace Oxide.Plugins
 
             [JsonProperty("Flush interval seconds")]
             public int FlushInterval = FlushSeconds;
+
+            [JsonProperty("AFK timeout seconds")]
+            public int AfkTimeoutSeconds = 300;
         }
 
         private class PlayerBuffer
@@ -87,6 +90,7 @@ namespace Oxide.Plugins
             if (_config == null) _config = new PluginConfig();
             if (string.IsNullOrWhiteSpace(_config.Endpoint)) _config.Endpoint = DefaultEndpoint;
             if (_config.RetryInterval < 5f || _config.RetryInterval > 120f) _config.RetryInterval = 15f;
+            if (_config.AfkTimeoutSeconds < 60 || _config.AfkTimeoutSeconds > 3600) _config.AfkTimeoutSeconds = 300;
             // Collect and submit accumulated statistics every 1 minute.
             _config.FlushInterval = FlushSeconds;
             SaveConfig();
@@ -121,7 +125,7 @@ namespace Oxide.Plugins
             _retryTimer = timer.Every(_config.RetryInterval, ProcessQueue);
             _flushTimer = timer.Every(FlushSeconds, FlushStats);
             _activityTimer = timer.Every(10f, TrackActivityTime);
-            PrintWarning("RustyLubPlayerStats 2.2.0 loaded. Statistics flush interval: " + FlushSeconds + " seconds. Pending events: " + _queue.Count + ".");
+            PrintWarning("RustyLubPlayerStats 2.3.0 loaded. Statistics flush interval: " + FlushSeconds + " seconds. AFK timeout: " + _config.AfkTimeoutSeconds + " seconds. Pending events: " + _queue.Count + ".");
             PrepareNextWipePeriod();
             ProcessQueue();
         }
@@ -269,7 +273,12 @@ namespace Oxide.Plugins
             }
 
             int seconds = (int)Math.Max(0, Math.Min(604800, (now - started).TotalSeconds));
-            if (seconds > 0) Add(player, "playtimeSeconds", seconds);
+            if (seconds > 0)
+            {
+                Add(player, "playtimeSeconds", seconds);
+                bool isAfk = player.IdleTime >= _config.AfkTimeoutSeconds;
+                Add(player, isAfk ? "afkSeconds" : "activePlaytimeSeconds", seconds);
+            }
             _sessions[player.userID] = now;
         }
 
@@ -278,7 +287,9 @@ namespace Oxide.Plugins
             const int sampleSeconds = 10;
             foreach (BasePlayer player in BasePlayer.activePlayerList)
             {
-                if (!IsValidPlayer(player) || player.IsSleeping()) continue;
+                if (!IsValidPlayer(player)) continue;
+                AddPlaytime(player, DateTime.UtcNow);
+                if (player.IsSleeping()) continue;
                 if (player.modelState != null && player.modelState.waterLevel > 0.5f)
                     Add(player, "swimmingSeconds", sampleSeconds);
 

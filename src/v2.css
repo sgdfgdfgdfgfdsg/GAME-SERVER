@@ -628,3 +628,37 @@ html body main .v2 .v2-video { background: linear-gradient(90deg, #e9e6df 0%, #e
   html body .cookie-consent h2, html body .cookie-consent h3, html body .cookie-consent strong { font-size: 14px !important; }
   html body .cookie-consent button, html body .cookie-consent .cookie-button { padding: 8px 14px !important; font-size: 13px !important; }
 }
+
+/* ===== Home rework (final pass) ===== */
+/* 1. Full-bleed video, no whitewash: natural colour, only a soft fade into the page at the bottom. */
+html body main .v2 .v2-hero { min-height: 100svh; }
+html body main .v2 .v2-video { position: absolute !important; inset: 0 !important; width: 100vw !important; left: 50% !important; transform: translateX(-50%); background: #0b0b0c !important; }
+html body main .v2 .v2-video video { opacity: 1 !important; filter: none !important; width: 100% !important; height: 100% !important; object-fit: cover !important; }
+html body main .v2 .v2-hero::after {
+  background: linear-gradient(180deg, rgba(233, 230, 223, 0) 74%, rgba(233, 230, 223, 0.85) 92%, #e9e6df 100%) !important;
+}
+
+/* 2. Title block: a solid light panel top-left, so the text reads over any part of the video. */
+html body main .v2 .v2-hero-inner {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 20px;
+  padding: 36px 40px;
+  max-width: 600px;
+  box-shadow: 0 30px 70px -40px rgb(10 10 12 / 55%);
+  backdrop-filter: blur(6px);
+}
+html body main .v2 .v2-hero-inner::before { display: none !important; }
+html body main .v2 .v2-hero h1,
+html body main .v2 .v2-tagline { text-shadow: none !important; color: #141416 !important; -webkit-text-fill-color: #141416 !important; }
+html body main .v2 .v2-tagline { color: #4a4a52 !important; -webkit-text-fill-color: #4a4a52 !important; }
+
+/* 3. Server card on home: full-width block, not a narrow grid column. */
+html body main .v2 .gh-server { display: block !important; grid-template-columns: none !important; width: 100%; max-width: 100%; }
+html body main .v2 .gh-server > * { min-width: 0; }
+
+@media (max-width: 760px) {
+  html body main .v2 .v2-hero-inner { padding: 24px 22px; border-radius: 16px; }
+}
+html body main .v2 .v2-hero-inner a:not([class*="outline"]):not(.v2-btn-ghost):first-of-type,
+html body main .v2 .v2-hero-inner a[class*="primary"], html body main .v2 .v2-hero-inner .btn-red { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }

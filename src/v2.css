@@ -620,3 +620,11 @@ html body main .v2 .v2-video { background: linear-gradient(90deg, #e9e6df 0%, #e
   }
   html body main .v2 .v2-hero h1 { font-size: clamp(48px, 15vw, 72px) !important; }
 }
+
+/* Phone: compact cookie banner so it stops covering a quarter of the screen. */
+@media (max-width: 760px) {
+  html body .cookie-consent { left: 10px !important; right: 10px !important; bottom: 10px !important; width: auto !important; max-width: none !important; padding: 14px 16px !important; border-radius: 14px !important; }
+  html body .cookie-consent p, html body .cookie-consent .cookie-text { font-size: 12px !important; line-height: 1.4 !important; margin: 4px 0 10px !important; }
+  html body .cookie-consent h2, html body .cookie-consent h3, html body .cookie-consent strong { font-size: 14px !important; }
+  html body .cookie-consent button, html body .cookie-consent .cookie-button { padding: 8px 14px !important; font-size: 13px !important; }
+}

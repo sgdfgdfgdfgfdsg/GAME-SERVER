@@ -1,0 +1,31 @@
+/* Light theme for maintenance notices (statistics hidden, pages being prepared).
+   Scoped to .lt-notice so only these notices change. */
+.lt-page.lt-notice {
+  --lt-ink: #141416;
+  --lt-mute: #5f5f67;
+  --lt-line: rgba(20, 20, 22, 0.12);
+  color: var(--lt-ink);
+  font-family: "Manrope", system-ui, sans-serif;
+}
+.lt-page.lt-notice .server-card {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 20px !important;
+  padding: clamp(28px, 4vw, 48px) !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04) !important;
+  max-width: 720px;
+}
+.lt-page.lt-notice .server-card h1 {
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: var(--lt-ink) !important;
+  background: none !important;
+  font-size: clamp(2rem, 4vw, 2.8rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+  line-height: 1.1 !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
+  margin: 0 0 14px !important;
+}
+.lt-page.lt-notice .server-card p { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; font-size: 17px; line-height: 1.6; }

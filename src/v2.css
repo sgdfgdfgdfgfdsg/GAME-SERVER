@@ -289,3 +289,145 @@ html body main h1, html body main h2, html body main h3 {
 /* Hero buttons: keep their own colours regardless of older link rules */
 html body main .v2 .v2-btn-solid { color: #0a0a0b !important; background: #f2f2f3 !important; }
 html body main .v2 .v2-btn-line { color: #f2f2f3 !important; border-color: rgba(255, 255, 255, 0.3) !important; }
+
+/* ===============================================================
+   LIGHT CINEMA theme (chosen direction).
+   Light surfaces everywhere; the video is brightened and washed so
+   it reads as a light, airy film rather than a dark one.
+   Dark theme is kept above and can be restored later by removing
+   this block.
+   =============================================================== */
+html {
+  --gh-bg: #f4f3ef;
+  --gh-surface: #ffffff;
+  --gh-surface-2: #eeece6;
+  --gh-line: rgba(20, 20, 22, 0.12);
+  --gh-text: #141416;
+  --gh-muted: #6b6b72;
+  --gh-accent: #c8281f;
+  --gh-accent-hover: #a81f18;
+  --black: #f4f3ef;
+  --stone: #f4f3ef;
+  --slab: #ffffff;
+  --panel: #ffffff;
+  --silver: #141416;
+  --muted: #6b6b72;
+  --line: rgba(20, 20, 22, 0.12);
+  --red: #c8281f;
+  --red-bright: #a81f18;
+  --accent: #c8281f;
+  --accent-hover: #a81f18;
+  --accent-soft: rgba(200, 40, 31, 0.1);
+  color-scheme: light;
+}
+html body { background: #f4f3ef !important; color: #141416; }
+html body .app-shell { background: #f4f3ef !important; }
+
+html body .wipe-banner,
+html body .site-banner { background: #ffffff !important; color: #4a4a52 !important; border-bottom: 1px solid rgba(20,20,22,.1) !important; }
+
+html body .header { background: rgba(244, 243, 239, 0.78) !important; border-bottom: 1px solid rgba(20, 20, 22, 0.08) !important; }
+html body .main-nav a,
+html body .main-nav button { color: #4a4a52 !important; }
+html body .main-nav a:hover,
+html body .main-nav a[aria-current="page"],
+html body .main-nav a.active { color: #141416 !important; }
+
+html body .server-card,
+html body .gh-server,
+html body .page-panel,
+html body .shop-card,
+html body .lb-table,
+html body .gh-bento li {
+  background: #ffffff !important;
+  border: 1px solid rgba(20, 20, 22, 0.1) !important;
+  box-shadow: 0 1px 0 rgba(20, 20, 22, 0.03) !important;
+}
+
+html body .site-footer { background: #f4f3ef !important; border-top: 1px solid rgba(20, 20, 22, 0.1) !important; color: #6b6b72 !important; }
+html body .site-footer a { color: #2a2a30 !important; }
+html body .site-footer a:hover { color: #000 !important; }
+
+/* Home hero: brightened, washed film with a light fade into the page */
+.v2 { background: #f4f3ef; color: #141416; }
+.v2 .v2-hero { background: #f4f3ef; }
+.v2 .v2-video { background: #e9e7e1; }
+.v2 .v2-video video { opacity: 0.9; filter: brightness(1.45) saturate(0.55) contrast(0.9); }
+.v2 .v2-hero::after {
+  background: linear-gradient(180deg, rgba(244, 243, 239, 0.25) 0%, rgba(244, 243, 239, 0.55) 55%, #f4f3ef 100%);
+}
+html body main .v2 .v2-hero h1 { color: #141416 !important; }
+html body main .v2 .v2-tagline { color: #3d3d44 !important; }
+html body main .v2 .v2-stat-value { color: #141416 !important; }
+html body main .v2 .v2-stats em { color: #6b6b72 !important; }
+html body main .v2 .v2-btn-solid { background: #141416 !important; color: #ffffff !important; }
+html body main .v2 .v2-btn-solid:hover { background: #000 !important; }
+html body main .v2 .v2-btn-line { color: #141416 !important; border-color: rgba(20, 20, 22, 0.35) !important; }
+html body main .v2 .v2-btn-line:hover { border-color: #141416 !important; }
+.v2 .v2-head h2 { color: #6b6b72; }
+.v2 .v2-section + .v2-section, .v2 .v2-list li, .v2 .v2-list li:last-child, .v2 .v2-news a, .v2 .v2-news a:last-child, .v2 .v2-section details { border-color: rgba(20, 20, 22, 0.12); }
+.v2 .v2-list li.is-next span::after { color: #1d7a3a; }
+.v2 .v2-stat-value.is-online::before { background: #1d9a4a; }
+
+/* Light cinema: fix text and surfaces that older dark rules left behind */
+html body .header .gh-btn-outline,
+html body .header .btn-outline,
+html body .header button.lang,
+html body .header .gh-btn-ghost { color: #141416 !important; border-color: rgba(20, 20, 22, 0.28) !important; background: transparent !important; }
+html body .header .gh-btn-primary,
+html body .header .btn-primary { color: #ffffff !important; }
+html body main h1,
+html body main h2,
+html body main .page-heading h1,
+html body main .page-title h1 { color: #141416 !important; }
+html body main .page-heading p,
+html body main .page-heading .eyebrow,
+html body main .content-section > p { color: #4a4a52 !important; }
+html body main .shop-card,
+html body main .gh-bento li,
+html body main .page-panel,
+html body main .server-card,
+html body main .lb-table {
+  background-image: none !important;
+  background-color: #ffffff !important;
+  color: #141416 !important;
+}
+html body main .shop-card h2,
+html body main .shop-card h3,
+html body main .shop-card b,
+html body main .shop-price b { color: #141416 !important; }
+html body main .shop-card p,
+html body main .shop-card small { color: #5a5a62 !important; }
+html body main .shop-card .shop-price em,
+html body main .shop-card .shop-price s { color: #8a8a92 !important; }
+html body main .shop-card .shop-meta,
+html body main .shop-card .shop-tags span { background: #f1efe9 !important; color: #2a2a30 !important; border-color: rgba(20,20,22,.1) !important; }
+html body main .gh-steps li, html body main .gh-steps span { color: #141416; }
+
+/* Light cinema: exact class names from the store and the header */
+html body .shop-card,
+html body .shop-card.shop-vip,
+html body .shop-card.shop-discord,
+html body a.shop-card {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #141416 !important;
+  border: 1px solid rgba(20, 20, 22, 0.1) !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04) !important;
+}
+html body .shop-card .shop-eyebrow { color: #6b6b72 !important; }
+html body .shop-card h2, html body .shop-card h3 { color: #141416 !important; }
+html body .shop-card .shop-desc { color: #4a4a52 !important; }
+html body .shop-card .shop-perks li { background: #f3f1ec !important; color: #2a2a30 !important; border-color: rgba(20,20,22,.1) !important; }
+html body .shop-card .shop-price, html body .shop-card .shop-price b { color: #141416 !important; }
+html body .shop-card .shop-price-old { color: #8a8a92 !important; }
+html body .shop-card .shop-period { background: #f3f1ec !important; color: #2a2a30 !important; }
+html body .shop-buy { border-left-color: rgba(20,20,22,.1) !important; }
+html body .shop-trust { background: #ffffff !important; border-color: rgba(20,20,22,.1) !important; }
+html body .shop-trust li b { color: #141416 !important; }
+html body .shop-trust li span { color: #6b6b72 !important; }
+html body .page-heading h1 { color: #141416 !important; }
+html body .page-heading .page-lead { color: #4a4a52 !important; }
+html body .language-switch { color: #141416 !important; border-color: rgba(20,20,22,.28) !important; background: transparent !important; }
+html body .header .btn-red,
+html body .header .btn-primary { color: #ffffff !important; }

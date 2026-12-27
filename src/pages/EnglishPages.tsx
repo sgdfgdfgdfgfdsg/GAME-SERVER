@@ -34,7 +34,7 @@ export function HomePageEn() {
 }
 export function ServersPageEn() {
  const config = usePublicSiteConfig();
- return <section className="content-section page-section page-servers">
+ return <section className="content-section page-section page-servers lt-page">
   {title("Servers","One European server. Press Play to connect through Steam.")}
   <div className="gh gh-page">{SITE_CONFIG.servers.map((server) => <ServerCard key={server.id} server={configuredServer(server, config)} lang="en" />)}</div>
   <ServerOverview server={SITE_CONFIG.server} lang="en" />

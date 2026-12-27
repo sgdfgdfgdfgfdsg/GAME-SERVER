@@ -12,6 +12,7 @@ import "./pages.css";
 import "./ui.css";
 import "./mobile.css";
 import "./v2.css";
+import "./light-servers.css";
 import "./fx";
 
 const container = document.getElementById("root")!;

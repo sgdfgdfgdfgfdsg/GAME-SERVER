@@ -1,0 +1,164 @@
+/* Light theme for the Servers page only (scoped to .lt-page.page-servers).
+   Written page-by-page so the rest of the site is unaffected. */
+
+.lt-page.page-servers {
+  --lt-ink: #141416;
+  --lt-mute: #5f5f67;
+  --lt-line: rgba(20, 20, 22, 0.12);
+  --lt-card: #ffffff;
+  --lt-accent: #c8281f;
+  color: var(--lt-ink);
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Text: one ink colour everywhere on this page */
+.lt-page.page-servers,
+.lt-page.page-servers :is(h1, h2, h3, h4, p, span, dt, dd, b, strong, em, li, small, label, summary, figcaption, time, code) {
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: var(--lt-ink) !important;
+  background-clip: border-box !important;
+  text-shadow: none !important;
+}
+.lt-page.page-servers :is(h1) {
+  font-size: clamp(2.2rem, 5vw, 3.6rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.02 !important;
+  text-transform: none !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
+  background: none !important;
+}
+.lt-page.page-servers .page-lead,
+.lt-page.page-servers .eyebrow,
+.lt-page.page-servers dt,
+.lt-page.page-servers small,
+.lt-page.page-servers figcaption { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; }
+
+/* Header block */
+.lt-page.page-servers .page-heading {
+  border-bottom: 1px solid var(--lt-line) !important;
+  background: none !important;
+  padding-bottom: 28px !important;
+}
+
+/* Cards: white, hairline, no glow */
+.lt-page.page-servers :is(.gh-server, .server-card, .server-overview, .bm-card, .gh-server-facts > div) {
+  background: var(--lt-card) !important;
+  background-image: none !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04) !important;
+}
+.lt-page.page-servers :is(.gh-server-facts > div, .server-overview-details > div, .server-overview-toolbar > *) {
+  background: #f6f5f1 !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 12px !important;
+}
+.lt-page.page-servers .gh-server-art { display: none !important; }
+.lt-page.page-servers .gh-bar { background: #e9e7e1 !important; border-radius: 999px !important; }
+.lt-page.page-servers .gh-bar span { background: var(--lt-accent) !important; }
+.lt-page.page-servers .gh-tag, .lt-page.page-servers .vanilla-tag { background: rgba(200, 40, 31, 0.1) !important; color: var(--lt-accent) !important; -webkit-text-fill-color: var(--lt-accent) !important; border-radius: 999px !important; }
+.lt-page.page-servers .gh-pop { color: var(--lt-mute) !important; }
+
+/* Buttons keep their own colours */
+.lt-page.page-servers a.gh-btn-primary,
+.lt-page.page-servers button.gh-btn-primary {
+  background: var(--lt-accent) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid var(--lt-accent) !important;
+  border-radius: 999px !important;
+}
+.lt-page.page-servers .gh-btn-outline,
+.lt-page.page-servers button.gh-btn-outline {
+  background: transparent !important;
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: var(--lt-ink) !important;
+  border: 1px solid rgba(20, 20, 22, 0.28) !important;
+  border-radius: 999px !important;
+}
+
+/* Countdown tiles */
+.lt-page.page-servers .countdown > * { background: #f6f5f1 !important; border: 1px solid var(--lt-line) !important; border-radius: 10px !important; }
+
+/* Dark BattleMetrics panel and any other dark block inside the page */
+.lt-page.page-servers :is([class*="battlemetrics"], [class*="bm-"], [class*="metric"]) {
+  background: var(--lt-card) !important;
+  color: var(--lt-ink) !important;
+}
+
+/* Layout: the server card has no art column now, so the text uses the full width */
+.lt-page.page-servers .gh-server { display: block !important; grid-template-columns: none !important; }
+.lt-page.page-servers .gh-server-body { width: 100% !important; padding: 28px !important; }
+.lt-page.page-servers .gh-server-facts { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
+.lt-page.page-servers .gh-server-facts > div { min-width: 0; }
+.lt-page.page-servers .gh-server-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Dark tiles inside BattleMetrics and the map block */
+.lt-page.page-servers [class*="stat"],
+.lt-page.page-servers [class*="tile"],
+.lt-page.page-servers [class*="cell"],
+.lt-page.page-servers [class*="metric"] > * {
+  background: #f6f5f1 !important;
+  background-image: none !important;
+  color: var(--lt-ink) !important;
+  border: 1px solid var(--lt-line) !important;
+}
+.lt-page.page-servers [class*="stat"] *,
+.lt-page.page-servers [class*="tile"] *,
+.lt-page.page-servers [class*="cell"] * { color: var(--lt-ink) !important; }
+
+/* Page title: an older rule clips the heading to a transparent gradient and can hide it */
+.lt-page.page-servers .page-heading,
+.lt-page.page-servers .page-heading > div { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+.lt-page.page-servers .page-heading h1 {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  overflow: visible !important;
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: var(--lt-ink) !important;
+  background: none !important;
+}
+
+/* BattleMetrics card (bm-*): light tiles, dark text */
+.lt-page.page-servers .bm-card { background: var(--lt-card) !important; }
+.lt-page.page-servers .bm-head strong,
+.lt-page.page-servers .bm-numbers dt,
+.lt-page.page-servers .bm-numbers dd,
+.lt-page.page-servers .bm-numbers small,
+.lt-page.page-servers .bm-status { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; }
+.lt-page.page-servers .bm-numbers dt { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; }
+.lt-page.page-servers .bm-numbers > div,
+.lt-page.page-servers .bm-numbers div { background: #f6f5f1 !important; border: 1px solid var(--lt-line) !important; border-radius: 12px !important; }
+.lt-page.page-servers .bm-status { background: #f6f5f1 !important; border-radius: 999px !important; }
+.lt-page.page-servers .bm-status i { background: var(--lt-mute) !important; }
+.lt-page.page-servers .bm-card .bm-numbers + * { background: transparent !important; }
+
+/* Server facts and the wipe schedule (dark blocks in the older theme) */
+.lt-page.page-servers .facts,
+.lt-page.page-servers .facts > div,
+.lt-page.page-servers .wipe-days,
+.lt-page.page-servers .wipe-days > div {
+  background: #f6f5f1 !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 12px !important;
+  color: var(--lt-ink) !important;
+}
+.lt-page.page-servers .facts { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; padding: 0 !important; border: 0 !important; background: none !important; }
+.lt-page.page-servers .facts > div { display: grid; gap: 4px; padding: 12px !important; }
+.lt-page.page-servers .facts dd,
+.lt-page.page-servers .wipe-days dd,
+.lt-page.page-servers .wipe-days dt,
+.lt-page.page-servers .wipe-days strong,
+.lt-page.page-servers .wipe-days em { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; background: none !important; }
+.lt-page.page-servers .wipe-days { display: grid !important; gap: 8px !important; padding: 0 !important; border: 0 !important; background: none !important; }
+.lt-page.page-servers .wipe-days > div { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 14px 16px !important; }
+.lt-page.page-servers .wipe-days dt { background: rgba(200, 40, 31, 0.1) !important; color: var(--lt-accent) !important; -webkit-text-fill-color: var(--lt-accent) !important; border-radius: 999px; padding: 2px 10px; font-size: 12px; align-self: start; }
+.lt-page.page-servers .server-overview-details > div { background: #f6f5f1 !important; border: 1px solid var(--lt-line) !important; border-radius: 16px !important; padding: 20px !important; }
+.lt-page.page-servers .server-overview-details h3 { color: var(--lt-ink) !important; }
+.lt-page.page-servers .server-overview-details .btn-ghost,
+.lt-page.page-servers .server-overview-details a.btn { border-radius: 999px !important; }
+.lt-page.page-servers .btn-ghost { background: transparent !important; color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; border: 1px solid rgba(20,20,22,.28) !important; }
+.lt-page.page-servers .btn-red { background: var(--lt-accent) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border: 1px solid var(--lt-accent) !important; border-radius: 999px !important; }

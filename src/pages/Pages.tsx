@@ -86,7 +86,7 @@ export function HomePage() {
 }
 export function ServersPage() {
  const config = usePublicSiteConfig();
- return <section className="content-section page-section page-servers">
+ return <section className="content-section page-section page-servers lt-page">
   <PageTitle title={"Серверы"} subtitle="Один европейский сервер. Нажми «Играть», чтобы подключиться через Steam." />
   <div className="gh gh-page">{SITE_CONFIG.servers.map((server) => <ServerCard key={server.id} server={configuredServer(server, config)} lang="ru" />)}</div>
   <ServerOverview server={SITE_CONFIG.server} lang="ru" />

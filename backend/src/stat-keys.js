@@ -4,6 +4,8 @@ export const SUM_KEYS = [
   "deaths",
   "pvpKills",
   "playtimeSeconds",
+  "afkSeconds",
+  "activePlaytimeSeconds",
   "sessions",
   "resourcesGathered",
   "suicides",

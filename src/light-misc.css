@@ -71,3 +71,8 @@ html body main .page-rules nav.rules-toc strong { color: #6b6b72 !important; }
 .page-store-vip-redesign .store-vip-checkout-heading strong { color: #141416 !important; -webkit-text-fill-color: #141416 !important; }
 .page-store-vip-redesign .store-vip-checkout-heading :is(p, span:not(.store-vip-step), small) { color: #5c5c64 !important; -webkit-text-fill-color: #5c5c64 !important; }
 .page-store-vip-redesign .store-vip-step, .page-store-vip-redesign .store-vip-step span { color: #c8281f !important; -webkit-text-fill-color: #c8281f !important; }
+
+/* News feature card: keep the photo overlay text white on the dark image. */
+html body main .news-card :is(h1, h2, h3) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+html body main .news-card p:not(.eyebrow) { color: #e9e6df !important; -webkit-text-fill-color: #e9e6df !important; }
+html body main .news-card .eyebrow { -webkit-text-fill-color: #ff5b5b !important; }

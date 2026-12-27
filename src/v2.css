@@ -611,3 +611,12 @@ html body main .v2 .v2-why-grid p { margin: 0; color: #4a4a52; line-height: 1.5;
 
 /* Remove the hard seam: fade the hero gradient into the page background without a vertical edge. */
 html body main .v2 .v2-video { background: linear-gradient(90deg, #e9e6df 0%, #e9e6df 0%) !important; }
+
+/* Phone: copy spans the full width, so the light fade runs down the top half instead of the left side. */
+@media (max-width: 760px) {
+  html body main .v2 .v2-hero { padding: 120px 20px 140px; }
+  html body main .v2 .v2-hero::after {
+    background: linear-gradient(180deg, rgba(233, 230, 223, 0.92) 0%, rgba(233, 230, 223, 0.75) 42%, rgba(233, 230, 223, 0) 70%) !important;
+  }
+  html body main .v2 .v2-hero h1 { font-size: clamp(48px, 15vw, 72px) !important; }
+}

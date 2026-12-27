@@ -6,7 +6,7 @@ export type Scope = "current" | "alltime";
 export type Num = number | null | undefined;
 export type Player = {
   key?: string; steamId64?: string; displayName: string;
-  kills: Num; deaths: Num; kd: Num; playtimeSeconds: Num; resourcesGathered: Num; pvpKills: Num;
+  kills: Num; deaths: Num; kd: Num; playtimeSeconds: Num; afkSeconds?: Num; resourcesGathered: Num; pvpKills: Num;
   headshots?: Num; headshotRate?: Num; accuracy?: Num; longestKill?: Num; bulletsFired?: Num; suicides?: Num;
   npcKills?: Num; animalKills?: Num; heliKills?: Num; bradleyKills?: Num;
   rocketsLaunched?: Num; hvRocketsLaunched?: Num; c4Thrown?: Num; satchelsThrown?: Num; raidBlocksDestroyed?: Num; raidDoorsDestroyed?: Num;
@@ -23,7 +23,7 @@ export const API_BASE = (import.meta.env.VITE_API_BASE_URL?.trim() || "https://r
 export const labels = {
   ru: {
     title: "Игровая статистика", current: "Текущий вайп", alltime: "За всё время", kills: "Убийства", deaths: "Смерти", kd: "K/D",
-    playtime: "Онлайн", resources: "Ресурсы", pvp: "PvP убийства", player: "Игрок", anonymous: "Игрок без имени",
+    playtime: "Общее время", afk: "AFK", resources: "Ресурсы", pvp: "PvP убийства", player: "Игрок", anonymous: "Игрок без имени",
     loading: "Загружаем статистику…", empty: "Пока нет данных. Игроки появятся здесь, как только сыграют на сервере.",
     error: "Статистика пока недоступна. Загляни позже.", wipeHistory: "Архив вайпов", currentPeriod: "Текущий период", rank: "Место",
     hours: "ч", days: "д", updated: "Обновляется раз в минуту. Скрыть себя из рейтинга можно в личном кабинете.",
@@ -38,7 +38,7 @@ export const labels = {
   },
   en: {
     title: "Player statistics", current: "Current wipe", alltime: "All time", kills: "Kills", deaths: "Deaths", kd: "K/D",
-    playtime: "Online time", resources: "Resources", pvp: "PvP kills", player: "Player", anonymous: "Anonymous player",
+    playtime: "Total time", afk: "AFK time", resources: "Resources", pvp: "PvP kills", player: "Player", anonymous: "Anonymous player",
     loading: "Loading statistics…", empty: "No data yet. Players appear here as soon as they play on the server.",
     error: "Statistics are not available yet. Check back later.", wipeHistory: "Wipe archive", currentPeriod: "Current period", rank: "Rank",
     hours: "h", days: "d", updated: "Refreshed every minute. You can hide yourself from the leaderboard in your account.",
@@ -97,6 +97,7 @@ export function makeMetrics(lang: Lang): Record<string, Metric> {
     ores: { key: "ores", title: t.ores, get: (p) => sum(p.metalOre, p.sulfurOre, p.hqmOre), show: (p) => fmt(sum(p.metalOre, p.sulfurOre, p.hqmOre)) },
     resources: { key: "resources", title: t.resources, get: (p) => p.resourcesGathered, show: (p) => fmt(p.resourcesGathered) },
     playtime: { key: "playtime", title: t.playtime, get: (p) => p.playtimeSeconds, show: (p) => p.playtimeSeconds == null ? "—" : formatPlaytime(p.playtimeSeconds, lang) },
+    afk: { key: "afk", title: t.afk, get: (p) => p.afkSeconds, show: (p) => p.afkSeconds == null ? "—" : formatPlaytime(p.afkSeconds, lang) },
     plants: { key: "plants", title: t.plants, get: (p) => p.plantsHarvested, show: (p) => fmt(p.plantsHarvested) },
     fish: { key: "fish", title: t.fish, get: (p) => p.fishCaught, show: (p) => fmt(p.fishCaught) },
     pvp: { key: "pvp", title: t.pvp, get: (p) => p.pvpKills, show: (p) => fmt(p.pvpKills) }
@@ -218,12 +219,12 @@ export default function PlayerLeaderboard({ lang }: Props) {
         <div className="lb-all-head">
           <input type="search" className="lb-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} /></div>
         <div className="stats-table-wrap"><table className="stats-table">
-          <thead><tr><th>{t.rank}</th><th>{t.player}</th>{sortTh("kills", t.kills)}{sortTh("deaths", t.deaths)}{sortTh("kd", t.kd)}{sortTh("playtime", t.playtime)}{sortTh("explosives", t.explosives)}</tr></thead>
+          <thead><tr><th>{t.rank}</th><th>{t.player}</th>{sortTh("kills", t.kills)}{sortTh("deaths", t.deaths)}{sortTh("kd", t.kd)}{sortTh("playtime", t.playtime)}{sortTh("afk", t.afk)}{sortTh("explosives", t.explosives)}</tr></thead>
           <tbody>{filtered.map((p) => <tr key={p.key} className={"lb-row" + (p.limited ? " is-limited" : "")} onClick={() => go(p)}>
             <td className="stats-rank">{sorted.indexOf(p) + 1}</td>
             <td><Name p={p} /></td>
             <td>{fmt(p.kills)}</td><td>{fmt(p.deaths)}</td><td>{p.kd == null ? "—" : p.kd.toFixed(2)}</td>
-            <td>{metrics.playtime.show(p)}</td><td>{metrics.explosives.show(p)}</td>
+            <td>{metrics.playtime.show(p)}</td><td>{metrics.afk.show(p)}</td><td>{metrics.explosives.show(p)}</td>
           </tr>)}</tbody>
         </table></div></>}
     <p className="stats-footnote">{t.updated} {t.deathsNote}</p>

@@ -7,8 +7,8 @@
   --line:#292f36;
   --silver:#f0f2f4;
   --muted:#9ba3ad;
-  --red:#d93632;
-  --red-bright:#ff625b;
+  --red:#c8281f;
+  --red-bright:#c8281f;
   --display:Inter, "Segoe UI", Arial, sans-serif;
   --body:Inter, "Segoe UI", Arial, sans-serif;
   color:var(--silver);
@@ -532,8 +532,8 @@ td,th { border-color:#303740; }
   --line:#e1e7ef;
   --silver:#202938;
   --muted:#69778a;
-  --red:#d93632;
-  --red-bright:#e84b45;
+  --red:#c8281f;
+  --red-bright:#c8281f;
   --neon:#14c8d4;
   --neon-blue:#4778ff;
   color:#202938;
@@ -585,7 +585,7 @@ body { color:#202938; }
 .hero::before { color:#079ca8; }
 .hero h1 { color:#172638; text-shadow:none; }
 .hero > p { color:#526176; }
-.btn-red { background:#d93632; box-shadow:0 8px 22px rgb(217 54 50 / 14%); }
+.btn-red { background:#c8281f; box-shadow:0 8px 22px rgb(217 54 50 / 14%); }
 .btn-red:hover:not(:disabled) { background:#bd2e2a; }
 .btn-ghost { border-color:#cad5e1; background:rgba(255,255,255,.82); color:#26364b; }
 .btn-ghost:hover:not(:disabled) { border-color:#14c8d4; background:#effdfe; }
@@ -816,7 +816,7 @@ td,th { border-color:#e4eaf1; }
 .rustoria-privacy .rustoria-discord-button:hover,
 .rustoria-privacy .rustoria-join-discord:hover { border-color:#73d6dc; background:#e2f9fa; color:#075d67; }
 .rustoria-account-actions button { color:#66768b; }
-.rustoria-account-actions button:hover { color:#d93632; }
+.rustoria-account-actions button:hover { color:#c8281f; }
 .rustoria-status-strip {
   grid-area:status;
   grid-template-columns:repeat(2,minmax(0,1fr)) auto;
@@ -1040,7 +1040,7 @@ button,input,textarea,select { font-size:14px; }
 .hero-actions .btn { min-width:148px; }
 .btn { min-height:40px; padding:9px 17px; border-radius:8px; font-size:12px; }
 .btn-red {
-  background:linear-gradient(105deg,#d93632 0%,#ed4d67 100%);
+  background:linear-gradient(105deg,#c8281f 0%,#ed4d67 100%);
   box-shadow:0 6px 16px rgba(217,54,50,.15);
 }
 .btn-red:hover:not(:disabled) { background:linear-gradient(105deg,#c52e35,#db3f79); }
@@ -2078,8 +2078,8 @@ label { font-size:12px; }
   --line:#e4e6ed;
   --silver:#171923;
   --muted:#737987;
-  --red:#e43b55;
-  --red-bright:#ff5573;
+  --red:#c8281f;
+  --red-bright:#c8281f;
   --display:Inter,"Segoe UI",Arial,sans-serif;
   --body:Inter,"Segoe UI",Arial,sans-serif;
   color-scheme:light;
@@ -2095,7 +2095,7 @@ body { background:#f4f5f8; color:#171923; }
 }
 .logo img { width:52px; height:52px; }
 .main-nav a,.nav-group summary { color:#555d6c; }
-.main-nav a:hover,.main-nav a[aria-current="page"],.nav-group summary:hover,.nav-group[open] summary,.nav-group summary.is-current { color:#171923; border-color:#e43b55; }
+.main-nav a:hover,.main-nav a[aria-current="page"],.nav-group summary:hover,.nav-group[open] summary,.nav-group summary.is-current { color:#171923; border-color:#c8281f; }
 .nav-group > div { background:#fff; border-color:#e5e7ee; box-shadow:0 18px 44px rgba(25,30,45,.12); }
 .language-switch { border-color:#e2e5ec; color:#4e5665; }
 .steam-button { background:#171923; border-color:#171923; border-radius:6px; }
@@ -2296,7 +2296,7 @@ main { width:100%; min-width:0; }
 .page-section .text-link { color:#7650dc; text-decoration-color:#c9baf8; }
 .page-section .text-link:hover { color:#5230b8; }
 .btn { border-radius:6px; }
-.btn-red { background:#e43b55; box-shadow:0 8px 20px rgba(228,59,85,.16); }
+.btn-red { background:#c8281f; box-shadow:0 8px 20px rgba(228,59,85,.16); }
 .btn-red:hover:not(:disabled) { background:#cf2945; }
 .btn-ghost { border-color:#dfe3eb; background:#fff; color:#343b49; }
 .btn-ghost:hover:not(:disabled) { border-color:#9ca5b5; background:#f8f9fb; }

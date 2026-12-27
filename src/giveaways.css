@@ -119,7 +119,7 @@
 .giveaways-page .giveaway-entry li a { color: #ff7868; }
 .giveaways-page a.giveaway-action {
   min-height: 56px;
-  background: #c60d0b;
+  background: #c8281f;
   color: #fff;
 }
 .giveaways-page a.giveaway-action:hover { background: #e21411; color: #fff; }
@@ -152,7 +152,7 @@
   padding: 0 24px;
   border: 1px solid #d33a31;
   border-radius: 4px;
-  background: #c60d0b;
+  background: #c8281f;
   color: #fff;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   font-size: 13px;
@@ -161,7 +161,7 @@
 .giveaways-page .giveaway-connect button:hover { border-color: #ff6a58; background: #e21411; color: #fff; }
 .giveaways-page .giveaways-empty {
   border-color: #3b4653;
-  border-left-color: #c60d0b;
+  border-left-color: #c8281f;
   background: #191e25;
 }
 .giveaways-page .giveaways-empty strong { color: #f2f5f8; }

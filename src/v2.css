@@ -188,3 +188,100 @@ html body main .v2 h1,
 html body main .v2 h2,
 html body main .v2 h3 { font-family: var(--v2-font) !important; letter-spacing: inherit; }
 html body main .v2 .v2-hero h1 { font-family: var(--v2-font) !important; font-weight: 800 !important; letter-spacing: -0.05em !important; }
+
+/* ---------------------------------------------------------------
+   Site-wide system (sales version)
+   One dark palette, one brand red accent, one typeface.
+   One brand red (from the logo) is the only accent.
+   --------------------------------------------------------------- */
+html {
+  --gh-bg: #070708;
+  --gh-surface: #0f0f12;
+  --gh-surface-2: #16161a;
+  --gh-line: rgba(255, 255, 255, 0.1);
+  --gh-text: #f2f2f3;
+  --gh-muted: #8f8f98;
+  --gh-accent: #c8281f;
+  --gh-accent-hover: #dc3328;
+  --gh-display: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --black: #070708;
+  --stone: #070708;
+  --slab: #0f0f12;
+  --panel: #0f0f12;
+  --silver: #f2f2f3;
+  --muted: #8f8f98;
+  --line: rgba(255, 255, 255, 0.1);
+  --red: #c8281f;
+  --red-bright: #dc3328;
+  --accent: #c8281f;
+  --accent-hover: #dc3328;
+  --accent-soft: rgba(200, 40, 31, 0.14);
+  --display: "Manrope", system-ui, sans-serif;
+  --body: "Manrope", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+html body {
+  background: #070708 !important;
+  color: #f2f2f3;
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+html body .app-shell { background: #070708 !important; }
+
+/* Top banner: quiet strip instead of a red bar */
+html body .wipe-banner,
+html body .site-banner {
+  background: #0f0f12 !important;
+  color: #c9c9cf !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  font-size: 13px !important;
+  letter-spacing: 0.02em;
+}
+html body .wipe-banner { text-decoration: none; }
+
+/* Header */
+html body .header {
+  background: rgba(7, 7, 8, 0.72) !important;
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+html body .main-nav a,
+html body .main-nav button { color: #b9b9c1 !important; }
+html body .main-nav a:hover,
+html body .main-nav a[aria-current="page"],
+html body .main-nav a.active { color: #ffffff !important; }
+
+/* Cards: flat, hairline borders, no glow */
+html body .server-card,
+html body .gh-server,
+html body .page-panel,
+html body .shop-card,
+html body .lb-table,
+html body .gh-bento li {
+  background: #0f0f12 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+/* Footer */
+html body .site-footer {
+  background: #070708 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #8f8f98 !important;
+}
+html body .site-footer a { color: #c9c9cf !important; }
+html body .site-footer a:hover { color: #ffffff !important; }
+
+/* Mobile-first sales page rhythm: sections breathe */
+html body main section { position: relative; }
+html body .content-section { padding-top: 64px; padding-bottom: 32px; }
+
+/* Headings: one typeface everywhere (old pages used a handwritten display face) */
+html body h1, html body h2, html body h3, html body h4,
+html body main h1, html body main h2, html body main h3 {
+  font-family: "Manrope", system-ui, sans-serif !important;
+  letter-spacing: -0.02em;
+}

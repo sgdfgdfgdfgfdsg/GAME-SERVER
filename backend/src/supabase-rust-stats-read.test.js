@@ -169,7 +169,7 @@ test("lists everybody by default, hides opted-out players and never exposes Stea
       payload: { steamId64: "76561199180387603", dataCategories: [] },
     }]);
     if (parsed.pathname.endsWith("/rust_stats_players")) return json([
-      { steam_id64: "76561199180387601", display_name: "Default", stats: { kills: 7, deaths: 1, playtimeSeconds: 600, resourcesGathered: 90, wood: 40 } },
+      { steam_id64: "76561199180387601", display_name: "Default", stats: { kills: 7, deaths: 1, playtimeSeconds: 600, afkSeconds: 180, activePlaytimeSeconds: 420, resourcesGathered: 90, wood: 40 } },
       { steam_id64: "76561199180387603", display_name: "Hidden", stats: { kills: 99, deaths: 1 } },
       { steam_id64: "76561199180387604", display_name: "Idle", stats: {} },
     ]);
@@ -185,8 +185,29 @@ test("lists everybody by default, hides opted-out players and never exposes Stea
   assert.equal(player.kills, 7);
   assert.equal(player.kd, 7);
   assert.equal(player.pvpKills, 0);
+  assert.equal(player.playtimeSeconds, 600);
+  assert.equal(player.afkSeconds, 180);
   for (const field of EXTRA_NULL) assert.notEqual(player[field], undefined);
   assert.equal(JSON.stringify(result).includes("7656119918038"), false);
+});
+
+test("sorts the public leaderboard by total wipe playtime and exposes AFK separately", async () => {
+  const adapter = adapterFor(async (url) => {
+    const parsed = new URL(url);
+    if (parsed.pathname.endsWith("/rust_stats_meta")) return json([{ payload: { currentWipeId: "wipe-current" } }]);
+    if (parsed.pathname.endsWith("/public_stats_consents")) return json([]);
+    if (parsed.pathname.endsWith("/rust_stats_players")) return json([
+      { steam_id64: "76561198000000001", display_name: "Short session", stats: { playtimeSeconds: 1800, afkSeconds: 300, kills: 2 } },
+      { steam_id64: "76561198000000002", display_name: "Long session", stats: { playtimeSeconds: 7200, afkSeconds: 900, kills: 1 } },
+    ]);
+    throw new Error("unexpected request");
+  });
+  const result = await adapter.getPublicPlayerStats({ scope: "current", sort: "playtimeSeconds" });
+  assert.equal(result.players[0].displayName, "Long session");
+  assert.equal(result.players[0].playtimeSeconds, 7200);
+  assert.equal(result.players[0].afkSeconds, 900);
+  assert.equal(result.players[1].playtimeSeconds, 1800);
+  assert.equal(result.players[1].afkSeconds, 300);
 });
 
 test("lists and manages wipe records in Supabase", async () => {

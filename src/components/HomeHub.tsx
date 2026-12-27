@@ -171,6 +171,16 @@ export default function HomeHub({ lang }: { lang: Lang }) {
       {faq.map(([question, answer], index) => <details key={question} open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
     </section>
 
+    <section className="v2-section v2-why" aria-labelledby="v2-why-title">
+      <header className="v2-head"><h2 id="v2-why-title">{en ? "Why Rusty.Lub" : "Почему Rusty.Lub"}</h2></header>
+      <ul className="v2-why-grid">
+        <li><span>01</span><h3>{en ? "Vanilla x1" : "Vanilla x1"}</h3><p>{en ? "Classic rates, no gameplay plugins, no pay-to-win items." : "Классические рейты, без игровых плагинов и без платных предметов."}</p></li>
+        <li><span>02</span><h3>{en ? "Teams up to 12" : "Команды до 12"}</h3><p>{en ? "Build a clan, raid together, and keep your base across the wipe schedule." : "Собирай команду, рейдь вместе и следи за расписанием вайпов."}</p></li>
+        <li><span>03</span><h3>{en ? "Two wipes a month" : "Два вайпа в месяц"}</h3><p>{en ? "Global wipe on the first Thursday, map wipe on the third. Times are published in advance." : "Global wipe в первый четверг, вайп карты в третий. Время публикуем заранее."}</p></li>
+        <li><span>04</span><h3>{en ? "Fair queue" : "Честная очередь"}</h3><p>{en ? "A VIP queue pass gives priority entry when the server is full. It gives no gameplay advantage." : "VIP-пропуск даёт приоритет входа, когда сервер заполнен. Игровых преимуществ он не даёт."}</p></li>
+      </ul>
+    </section>
+
     <section className="v2-section v2-feature" aria-labelledby="v2-feature-title">
       <a className="v2-feature-card" href={prefix + "/news/barge-spawn"}>
         <img src="/images/news/barge-spawn.webp" alt={en ? "Rust tugboat in a harbor" : "Буксир Rust в порту"} loading="lazy" decoding="async" />

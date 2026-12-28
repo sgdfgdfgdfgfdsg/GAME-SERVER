@@ -682,3 +682,67 @@ main .gh.gh.gh.gh.gh .gh-home-discord-column iframe {
   main .gh.gh.gh.gh.gh .gh-home-discord-column iframe { width: min(100%, 300px); }
   main .gh.gh.gh.gh.gh .gh-home-discord-column iframe { height: 380px; }
 }
+
+
+/* Final homepage alignment: keep the server and Discord together on the left
+   side of the wide panel, as in the supplied reference. */
+main .gh.gh.gh.gh.gh .gh-home-main-panel {
+  display: grid !important;
+  grid-template-columns: 470px 170px !important;
+  justify-content: start !important;
+  align-content: start !important;
+  align-items: start !important;
+  column-gap: 60px !important;
+  padding: 10px 14px 14px !important;
+}
+main .gh.gh.gh.gh.gh .gh-home-server-column {
+  width: 470px !important;
+  max-width: 470px !important;
+}
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server {
+  width: 100% !important;
+  max-width: 470px !important;
+}
+main .gh.gh.gh.gh.gh .gh-home-discord-column {
+  width: 170px !important;
+  max-width: 170px !important;
+}
+main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget,
+main .gh.gh.gh.gh.gh .gh-home-discord-column iframe {
+  width: 170px !important;
+  max-width: 170px !important;
+}
+@media (min-width: 681px) {
+  main .gh.gh.gh.gh.gh .gh-home-main-panel {
+    padding-left: clamp(80px, 12vw, 180px) !important;
+  }
+}
+@media (max-width: 1100px) and (min-width: 681px) {
+  main .gh.gh.gh.gh.gh .gh-home-main-panel {
+    grid-template-columns: minmax(0, 1fr) 150px !important;
+    column-gap: 16px !important;
+    padding-left: 14px !important;
+  }
+  main .gh.gh.gh.gh.gh .gh-home-server-column,
+  main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  main .gh.gh.gh.gh.gh .gh-home-discord-column,
+  main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget,
+  main .gh.gh.gh.gh.gh .gh-home-discord-column iframe {
+    width: 150px !important;
+    max-width: 150px !important;
+  }
+}
+@media (max-width: 680px) {
+  main .gh.gh.gh.gh.gh .gh-home-main-panel {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding-left: 10px !important;
+  }
+  main .gh.gh.gh.gh.gh .gh-home-server-column,
+  main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}

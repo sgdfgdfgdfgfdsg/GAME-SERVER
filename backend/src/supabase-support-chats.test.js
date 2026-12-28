@@ -132,3 +132,31 @@ test("user conversation reads are scoped to the authenticated user and chat type
   assert.equal(detailQuery.get("id"), "eq.conversation-a");
   assert.equal(detailQuery.get("user_id"), "eq.user-a");
 });
+
+test("Discord account lookup returns only the linked Steam account", async () => {
+  const calls = [];
+  const adapter = createSupabaseSupportChatsAdapter({
+    projectUrl: "https://example.supabase.co",
+    secretKey: "test-service-key",
+    fetchImpl: async (url) => {
+      calls.push(String(url));
+      if (String(url).includes("/discord_links?")) {
+        return response([{
+          discord_id: "12345678901234567",
+          legacy_user_uid: "steam_76561198000000001",
+          linked_at: "2026-12-29T10:00:00.000Z",
+          payload: { discordUsername: "rusty-player" },
+        }]);
+      }
+      return response([{ steam_id64: "76561198000000001", display_name: "Rusty Player" }]);
+    },
+  });
+
+  const account = await adapter.getDiscordLink("12345678901234567");
+  assert.equal(account.linked, true);
+  assert.equal(account.steamId64, "76561198000000001");
+  assert.equal(account.displayName, "Rusty Player");
+  assert.equal(account.discordUsername, "rusty-player");
+  assert.equal(calls.length, 2);
+  assert.equal((await adapter.getDiscordLink("invalid")).linked, undefined);
+});

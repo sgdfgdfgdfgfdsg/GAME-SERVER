@@ -110,7 +110,7 @@ namespace Oxide.Plugins
             if (seconds > 60)
                 milestones.Add(60);
 
-            for (int milestone = Math.Min(50, seconds - 1); milestone >= 10; milestone -= 10)
+            for (int milestone = Math.Min(50, ((seconds - 1) / 10) * 10); milestone >= 10; milestone -= 10)
                 milestones.Add(milestone);
 
             for (int milestone = 5; milestone >= 1; milestone--)

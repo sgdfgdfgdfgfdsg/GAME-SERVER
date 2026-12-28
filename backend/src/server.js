@@ -3408,6 +3408,11 @@ app.post("/me/orders/:orderId/support-chat", async (req, res) => {
   if (!/^[0-9a-f-]{36}$/i.test(orderId) || !message) return res.status(400).json({ error: "invalid_support_message" });
   try {
     const result = await supabaseSupportChats.createOrderConversation({ userId: req.supabaseIdentity.id, orderId, subject, message });
+    if (result?.ok) void notifyDiscordSiteEvent("Новое обращение по заказу", subject, [
+      { name: "Заказ", value: orderId },
+      { name: "Обращение", value: result.conversationId },
+      { name: "Открыть админку", value: "https://rusty-lub.online/admin-v2/support-orders" },
+    ]);
     return result?.ok ? res.status(201).json(result) : res.status(result?.error === "order_not_found" ? 404 : 400).json({ error: result?.error || "support_chat_failed" });
   } catch { return res.status(503).json({ error: "support_chats_unavailable" }); }
 });
@@ -3891,6 +3896,10 @@ app.post("/payments/platega/callback", async (req, res) => {
         });
         if (!result?.ok) return res.status(result?.error === "order_not_found" ? 404 : 409).json({ error: result?.error || "payment_order_rejected" });
         if (result.shouldSubmit) {
+          void notifyDiscordSiteEvent("Оплачен заказ Discord Boost", "Платёж подтверждён, заказ передан в обработку.", [
+            { name: "Заказ", value: supabaseOrder.id },
+            { name: "Сумма", value: String(supabaseOrder.amount) + " " + String(supabaseOrder.currency || "RUB") },
+          ]);
           if (supabaseOrder.customerEmail) { try { await sendPaymentConfirmationEmail({ to: supabaseOrder.customerEmail, orderId: supabaseOrder.id, product: "Discord Boosts", amount: supabaseOrder.amount }); } catch (mailError) { console.error("[PAYMENT-EMAIL] Discord Boost confirmation failed:", mailError?.message || "unknown error"); } }
           try {
             const provider = await createDiscordBoostOrder({ apiKey: HOLDBOOST_API_KEY, guildInvite: supabaseOrder.guildInvite, amount: supabaseOrder.boostAmount });
@@ -3928,6 +3937,11 @@ app.post("/payments/platega/callback", async (req, res) => {
           try { await supabaseNotifications.notifyOrderPaid(supabaseOrder.id); }
           catch (notificationError) { console.warn("Payment notification failed:", notificationError?.message || "unknown error"); }
         }
+        void notifyDiscordSiteEvent("Оплачен VIP-заказ", "Оплата VIP подтверждена.", [
+          { name: "Заказ", value: supabaseOrder.id },
+          { name: "Сумма", value: String(supabaseOrder.amount) + " " + String(supabaseOrder.currency || "RUB") },
+          { name: "SteamID64", value: String(supabaseOrder.steamId64 || "—") },
+        ]);
         try {
           await sendVipDiscordLog({
             action: "VIP куплен", steamId64: supabaseOrder.steamId64, displayName: supabaseOrder.displayName,

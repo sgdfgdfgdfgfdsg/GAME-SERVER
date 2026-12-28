@@ -6,7 +6,7 @@ using Oxide.Core.Libraries;
 namespace Oxide.Plugins
 {
     [Info("RustyLubScheduledRestart", "Rusty.Lub", "1.3.0")]
-    [Description("Schedules daily restarts and announces every restart countdown to Discord.")]
+    [Description("Schedules daily restarts and announces the initial restart countdown once to Discord.")]
     public class RustyLubScheduledRestart : RustPlugin
     {
         private const int UtcOffsetHours = 3;
@@ -17,9 +17,7 @@ namespace Oxide.Plugins
         private PluginConfig config;
         private Timer scheduleTimer;
         private string lastRequestDate;
-        private int lastAnnouncedSeconds = -1;
-        private double lastAnnouncementTime;
-        private readonly List<Timer> countdownTimers = new List<Timer>();
+        private bool restartAnnouncementSent;
 
         private class PluginConfig
         {
@@ -51,9 +49,6 @@ namespace Oxide.Plugins
         {
             scheduleTimer?.Destroy();
             scheduleTimer = null;
-            foreach (var countdownTimer in countdownTimers)
-                countdownTimer?.Destroy();
-            countdownTimers.Clear();
         }
 
         // Rust restart hook. Fires when the server restart countdown is requested.
@@ -62,7 +57,11 @@ namespace Oxide.Plugins
             if (iSeconds <= 0)
                 return;
 
-            StartRestartCountdown(iSeconds);
+            if (restartAnnouncementSent)
+                return;
+
+            restartAnnouncementSent = true;
+            AnnounceRestartCountdown(iSeconds);
         }
 
         private void CheckSchedule()
@@ -86,48 +85,10 @@ namespace Oxide.Plugins
             );
         }
 
-        private void StartRestartCountdown(int seconds)
-        {
-            foreach (var countdownTimer in countdownTimers)
-                countdownTimer?.Destroy();
-            countdownTimers.Clear();
-
-            AnnounceRestartCountdown(seconds);
-
-            var milestones = new List<int>();
-            if (seconds > 60)
-                milestones.Add(60);
-
-            for (int milestone = Math.Min(50, ((seconds - 1) / 10) * 10); milestone >= 10; milestone -= 10)
-                milestones.Add(milestone);
-
-            for (int milestone = 5; milestone >= 1; milestone--)
-            {
-                if (milestone < seconds)
-                    milestones.Add(milestone);
-            }
-
-            foreach (int milestone in milestones)
-            {
-                int remaining = seconds - milestone;
-                if (remaining <= 0)
-                    continue;
-
-                countdownTimers.Add(timer.Once(remaining, () => AnnounceRestartCountdown(milestone)));
-            }
-        }
-
         private void AnnounceRestartCountdown(int seconds)
         {
             if (string.IsNullOrWhiteSpace(config?.DiscordWebhookUrl))
                 return;
-
-            double now = DateTime.UtcNow.Ticks / (double)TimeSpan.TicksPerSecond;
-            if (seconds == lastAnnouncedSeconds && now - lastAnnouncementTime < 3d)
-                return;
-
-            lastAnnouncedSeconds = seconds;
-            lastAnnouncementTime = now;
 
             string durationRu = seconds % 60 == 0
                 ? (seconds / 60 == 1 ? "1 минуту" : $"{seconds / 60} минут")

@@ -4233,7 +4233,7 @@ app.get("/internal/discord/account", authorizeDiscordBot, async (req, res) => {
 app.get("/internal/discord/support/chats", authorizeDiscordBot, async (req, res) => {
   if (!supabaseSupportChats) return res.status(503).json({ error: "discord_integration_unavailable" });
   const type = ["user", "order"].includes(String(req.query.type || "")) ? String(req.query.type) : "user";
-  const status = ["open", "in_review", "waiting_user", "closed"].includes(String(req.query.status || "")) ? String(req.query.status) : null;
+  const status = ["all", "open", "in_review", "waiting_user", "closed"].includes(String(req.query.status || "")) ? String(req.query.status) : null;
   try {
     const conversations = await supabaseSupportChats.listAdminConversations(type, status, 100);
     return res.status(200).json({ conversations });

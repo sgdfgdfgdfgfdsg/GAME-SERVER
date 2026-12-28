@@ -63,15 +63,23 @@ export default function MyStats({ user, publicId, apiBase, language, view = "wip
   <div className="stats-dashboard-heading"><div><small>{t("СТАТИСТИКА ИГРОКА","PLAYER STATISTICS")}</small><h2>{t("Статистика","Statistics")}</h2></div>
    <div className="stats-dashboard-filters"><label><span>{t("СЕРВЕР","SERVER")}</span><select value={server} onChange={e=>setServer(e.target.value)}><option value="rustylub-eu-medium">Rusty.Lub EU Medium</option></select></label></div>
   </div>
-  <nav className="stats-category-tabs" aria-label={t("Категории статистики","Statistics categories")}>
-   {SECTIONS.map(item=><button key={item.id} type="button" data-tone={item.tone} className={category===item.id?"is-active":""} aria-pressed={category===item.id} onClick={()=>setCategory(item.id)}><span>{en?item.titleEn:item.title}</span></button>)}
-  </nav>
-  <nav className="stats-mode-tabs" aria-label={t("Период статистики","Statistics period")}>
-   <button type="button" className={scope==="current"?"is-active":""} aria-pressed={scope==="current"} onClick={()=>setScope("current")}>{t("ТЕКУЩИЙ ВАЙП","CURRENT WIPE")}</button>
-   <button type="button" className={scope==="alltime"?"is-active":""} aria-pressed={scope==="alltime"} onClick={()=>setScope("alltime")}>{t("ЗА ВСЁ ВРЕМЯ","ALL TIME")}</button>
-  </nav>
-  <div className="stats-selected-server"><div><strong>Rusty.Lub EU Medium</strong><span>{t("Европа","Europe")} · {scope==="alltime"?t("За всё время","All time"):t("Текущий вайп","Current wipe")}</span></div><span className="stats-live-mark"><i/> {t("СТАТИСТИКА ИГРОКА","PLAYER STATS")}</span></div>
-  {failed?<p className="stats-message" role="status">{t("Не удалось получить статистику. Попробуй позже.","Could not load your statistics. Try again later.")}</p>
+  <div className="stats-overview-controls">
+    <nav className="stats-mode-tabs" aria-label={t("Период статистики","Statistics period")}>
+     <button type="button" className={scope==="current"?"is-active":""} aria-pressed={scope==="current"} onClick={()=>setScope("current")}>{t("ТЕКУЩИЙ ВАЙП","CURRENT WIPE")}</button>
+     <button type="button" className={scope==="alltime"?"is-active":""} aria-pressed={scope==="alltime"} onClick={()=>setScope("alltime")}>{t("ЗА ВСЁ ВРЕМЯ","ALL TIME")}</button>
+    </nav>
+    <div className="stats-selected-server"><div><strong>Rusty.Lub EU Medium</strong><span>{t("Европа","Europe")} · {scope==="alltime"?t("За всё время","All time"):t("Текущий вайп","Current wipe")}</span></div><span className="stats-live-mark"><i/> {t("СТАТИСТИКА ИГРОКА","PLAYER STATS")}</span></div>
+   </div>
+   {selectedStats && !failed && <div className="stats-summary-grid">
+    <article><small>{t("УБИЙСТВА","KILLS")}</small><strong>{Number(selectedStats.kills || 0).toLocaleString(locale)}</strong></article>
+    <article><small>{t("СМЕРТИ","DEATHS")}</small><strong>{Number(selectedStats.deaths || 0).toLocaleString(locale)}</strong></article>
+    <article><small>{t("ВРЕМЯ В ИГРЕ","TIME PLAYED")}</small><strong>{playtime(Number(selectedStats.playtimeSeconds || 0))}</strong></article>
+    <article><small>{t("СОБРАНО РЕСУРСОВ","RESOURCES GATHERED")}</small><strong>{Number(selectedStats.resourcesGathered || 0).toLocaleString(locale)}</strong></article>
+   </div>}
+   <nav className="stats-category-tabs" aria-label={t("Категории статистики","Statistics categories")}>
+    {SECTIONS.map(item=><button key={item.id} type="button" data-tone={item.tone} className={category===item.id?"is-active":""} aria-pressed={category===item.id} onClick={()=>setCategory(item.id)}><span>{en?item.titleEn:item.title}</span></button>)}
+   </nav>
+   {failed?<p className="stats-message" role="status">{t("Не удалось получить статистику. Попробуй позже.","Could not load your statistics. Try again later.")}</p>
    :!data?<p className="stats-message" role="status">{t("Загружаем статистику…","Loading statistics…")}</p>
    :!selectedStats?<div className="stats-empty"><strong>{scope==="alltime"?t("Общая статистика пока пуста","No all-time statistics yet"):t("Нет данных за текущий вайп","No current wipe data")}</strong><p>{t("Статистика появится после игры на сервере.","Statistics will appear after you play on the server.")}</p></div>
    :<><h3 className={"stats-section-title tone-"+activeSection.tone}>{en?activeSection.titleEn:activeSection.title}</h3><div className={"stats-metric-grid stats-rustoria-grid tone-"+activeSection.tone}>

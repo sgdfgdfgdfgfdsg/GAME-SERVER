@@ -313,6 +313,7 @@ app.use("/api/integrations/rust/f7-report", express.json({ limit: "16kb", type: 
 app.use("/api/server/reports", express.json({ limit: "16kb", type: "application/json" }));
 app.use("/clans", express.json({ limit: "1.5mb", type: "application/json" }));
 app.use("/me/support/chats", express.json({ limit: "8kb", type: "application/json" }));
+app.use("/internal/discord", express.json({ limit: "16kb", type: "application/json" }));
 app.use("/me/orders", express.json({ limit: "8kb", type: "application/json" }));
 app.use(express.json({ limit: "2kb", type: "application/json" }));
 app.use(express.urlencoded({ extended: false, limit: "2kb", type: "application/x-www-form-urlencoded" }));
@@ -4142,6 +4143,109 @@ app.post("/internal/vip/reconcile", async (req, res) => {
   } catch (error) {
     console.error("VIP queue worker failed:", error?.message || "unknown error");
     return res.status(503).json({ ok: false, error: "vip_worker_failed" });
+  }
+});
+
+
+const DISCORD_BOT_INTEGRATION_SECRET = String(process.env.DISCORD_BOT_INTEGRATION_SECRET || "").trim();
+function authorizeDiscordBot(req, res, next) {
+  const supplied = String(req.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+  const expected = DISCORD_BOT_INTEGRATION_SECRET;
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(expected);
+  if (!expected || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).json({ error: "discord_integration_unauthorized" });
+  }
+  return next();
+}
+
+app.get("/internal/discord/account", authorizeDiscordBot, async (req, res) => {
+  if (!supabaseSupportChats) return res.status(503).json({ error: "discord_integration_unavailable" });
+  const discordId = String(req.query.discordId || "");
+  try {
+    const account = await supabaseSupportChats.getDiscordLink(discordId);
+    return res.status(200).json(account || { linked: false });
+  } catch (error) {
+    console.warn("Discord account lookup failed:", error?.message || "unknown error");
+    return res.status(503).json({ error: "discord_account_lookup_failed" });
+  }
+});
+
+app.get("/internal/discord/support/chats", authorizeDiscordBot, async (req, res) => {
+  if (!supabaseSupportChats) return res.status(503).json({ error: "discord_integration_unavailable" });
+  const type = ["user", "order"].includes(String(req.query.type || "")) ? String(req.query.type) : "user";
+  const status = ["open", "in_review", "waiting_user", "closed"].includes(String(req.query.status || "")) ? String(req.query.status) : null;
+  try {
+    const conversations = await supabaseSupportChats.listAdminConversations(type, status, 100);
+    return res.status(200).json({ conversations });
+  } catch (error) {
+    console.warn("Discord support inbox failed:", error?.message || "unknown error");
+    return res.status(503).json({ error: "discord_support_unavailable" });
+  }
+});
+
+app.get("/internal/discord/support/chats/:conversationId", authorizeDiscordBot, async (req, res) => {
+  if (!supabaseSupportChats) return res.status(503).json({ error: "discord_integration_unavailable" });
+  try {
+    const conversation = await supabaseSupportChats.getAdminConversation(req.params.conversationId);
+    return conversation ? res.status(200).json({ conversation }) : res.sendStatus(404);
+  } catch (error) {
+    console.warn("Discord support conversation read failed:", error?.message || "unknown error");
+    return res.status(503).json({ error: "discord_support_unavailable" });
+  }
+});
+
+app.post("/internal/discord/support/chats/:conversationId/reply", authorizeDiscordBot, async (req, res) => {
+  if (!supabaseSupportChats) return res.status(503).json({ error: "discord_integration_unavailable" });
+  const message = typeof req.body?.message === "string" ? req.body.message.trim().slice(0, 2000) : "";
+  const internalOnly = req.body?.internalOnly === true;
+  if (!message) return res.status(400).json({ error: "message_required" });
+  try {
+    const conversation = await supabaseSupportChats.getConversation(req.params.conversationId);
+    if (!conversation) return res.sendStatus(404);
+    if (conversation.status === "closed" && !internalOnly) return res.status(409).json({ error: "conversation_closed" });
+    const saved = await supabaseSupportChats.sendMessage({
+      conversationId: conversation.id, userId: null, role: "admin", message, internalOnly,
+    });
+    if (!internalOnly) await supabaseSupportChats.updateConversation(conversation.id, { status: "waiting_user" });
+    return res.status(201).json({ message: saved });
+  } catch (error) {
+    console.warn("Discord support reply failed:", error?.message || "unknown error");
+    return res.status(503).json({ error: "discord_support_reply_failed" });
+  }
+});
+
+app.patch("/internal/discord/support/chats/:conversationId", authorizeDiscordBot, async (req, res) => {
+  if (!supabaseSupportChats) return res.status(503).json({ error: "discord_integration_unavailable" });
+  const status = String(req.body?.status || "");
+  if (!["open", "in_review", "waiting_user", "closed"].includes(status)) return res.status(400).json({ error: "invalid_status" });
+  try {
+    const conversation = await supabaseSupportChats.getConversation(req.params.conversationId);
+    if (!conversation) return res.sendStatus(404);
+    const updated = await supabaseSupportChats.updateConversation(conversation.id, { status });
+    return res.status(200).json({ conversation: updated });
+  } catch (error) {
+    console.warn("Discord support status update failed:", error?.message || "unknown error");
+    return res.status(503).json({ error: "discord_support_update_failed" });
+  }
+});
+
+app.post("/internal/discord/audit", authorizeDiscordBot, async (req, res) => {
+  if (!supabaseAdminOverviewRead?.recordAdminAudit) return res.status(503).json({ error: "discord_audit_unavailable" });
+  const action = String(req.body?.action || "").trim().slice(0, 100);
+  const target = String(req.body?.target || "").trim().slice(0, 180);
+  const actorId = String(req.body?.actorId || "").trim().slice(0, 32);
+  if (!action || !actorId) return res.status(400).json({ error: "audit_fields_required" });
+  try {
+    await supabaseAdminOverviewRead.recordAdminAudit({
+      actorUid: "discord:" + actorId, role: "admin", action: "discord_" + action,
+      target: target || "Discord bot", details: { source: "discord_bot", ...(req.body?.details && typeof req.body.details === "object" ? req.body.details : {}) },
+      siteId: "rusty-lub-online",
+    });
+    return res.status(201).json({ ok: true });
+  } catch (error) {
+    console.warn("Discord audit write failed:", error?.message || "unknown error");
+    return res.status(503).json({ error: "discord_audit_write_failed" });
   }
 });
 

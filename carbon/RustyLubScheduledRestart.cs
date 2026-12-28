@@ -100,7 +100,7 @@ namespace Oxide.Plugins
             if (string.IsNullOrWhiteSpace(config?.DiscordWebhookUrl))
                 return;
 
-            double now = Interface.Oxide.Now;
+            double now = DateTime.UtcNow.Ticks / (double)TimeSpan.TicksPerSecond;
             if (seconds == lastAnnouncedSeconds && now - lastAnnouncementTime < 10d)
                 return;
 

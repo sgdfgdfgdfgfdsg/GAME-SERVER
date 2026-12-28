@@ -279,6 +279,41 @@ async function sendPaymentConfirmationEmail({ to, orderId, product, amount, curr
   } finally { socket.end(); }
 }
 
+async function notifyDiscordSiteEvent(title, description, fields = []) {
+  const hook = String(process.env.DISCORD_SITE_EVENTS_WEBHOOK_URL || "").trim();
+  if (!hook) return false;
+  let parsed;
+  try { parsed = new URL(hook); } catch { return false; }
+  if (parsed.protocol !== "https:" || !["discord.com", "discordapp.com"].includes(parsed.hostname) || !parsed.pathname.startsWith("/api/webhooks/")) return false;
+  try {
+    const response = await fetch(hook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        embeds: [{
+          title: String(title || "Rusty.Lub · Событие сайта").slice(0, 240),
+          description: String(description || "").slice(0, 3500),
+          color: 0xe34125,
+          fields: fields.slice(0, 8).map((field) => ({
+            name: String(field.name || "Информация").slice(0, 200),
+            value: String(field.value || "—").slice(0, 900),
+            inline: field.inline === true,
+          })),
+          timestamp: new Date().toISOString(),
+          footer: { text: "Rusty.Lub · сайт" },
+        }],
+        allowed_mentions: { parse: [] },
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) console.warn("Discord site event webhook returned:", response.status);
+    return response.ok;
+  } catch (error) {
+    console.warn("Discord site event webhook failed:", error?.message || "unknown error");
+    return false;
+  }
+}
+
 const app = express();
 const privateAccess = createPrivateAccessTools({ db, FieldValue, Timestamp, secret: RATE_LIMIT_HASH_SECRET, authenticatedSteamUid, supabaseCommerceRead: supabaseAdminData, supabaseAuth });
 const STEAM_OPENID_ENDPOINT = "https://steamcommunity.com/openid/login";
@@ -3355,6 +3390,11 @@ app.post("/me/support/chats", async (req, res) => {
   if (subject.length < 3 || !message) return res.status(400).json({ error: "message_required" });
   try {
     const result = await supabaseSupportChats.createUserConversation({ userId: req.supabaseIdentity.id, subject, message });
+    if (result?.ok) void notifyDiscordSiteEvent("Новое обращение с сайта", subject, [
+      { name: "Раздел", value: "Поддержка пользователей" },
+      { name: "Обращение", value: result.conversationId },
+      { name: "Открыть админку", value: "https://rusty-lub.online/admin-v2/support-users" },
+    ]);
     return result?.ok ? res.status(201).json(result) : res.status(400).json({ error: result?.error || "support_chat_create_failed" });
   } catch { return res.status(503).json({ error: "support_chats_unavailable" }); }
 });
@@ -3397,6 +3437,11 @@ app.post("/me/support/chats/:conversationId/messages", async (req, res) => {
     if (!conversation) return res.sendStatus(404);
     if (conversation.status === "closed") return res.status(409).json({ error: "conversation_closed" });
     const result = await supabaseSupportChats.sendMessage({ conversationId: conversation.id, userId: req.supabaseIdentity.id, role: "customer", message });
+    void notifyDiscordSiteEvent("Новое сообщение в поддержке сайта", conversation.subject || "Обращение", [
+      { name: "Обращение", value: conversation.id },
+      { name: "Сообщение", value: message.slice(0, 800) },
+      { name: "Открыть админку", value: "https://rusty-lub.online/admin-v2/support-users" },
+    ]);
     return res.status(201).json({ message: result });
   } catch { return res.status(503).json({ error: "support_message_failed" }); }
 });

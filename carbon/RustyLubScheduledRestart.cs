@@ -56,25 +56,13 @@ namespace Oxide.Plugins
             countdownTimers.Clear();
         }
 
-        // Carbon/Oxide server-console hook. Handles manual restart commands with any positive seconds value.
-        private object OnServerCommand(ConsoleSystem.Arg arg)
+        // Rust restart hook. Fires when the server restart countdown is requested.
+        private void OnServerRestart(string strNotice, int iSeconds)
         {
-            if (arg?.cmd == null)
-                return null;
+            if (iSeconds <= 0)
+                return;
 
-            string commandName = (arg.cmd.FullName ?? arg.cmd.Name ?? "").Trim();
-            if (!string.Equals(commandName, "restart", StringComparison.OrdinalIgnoreCase))
-                return null;
-
-            if (arg.Args == null || arg.Args.Length == 0)
-                return null;
-
-            int seconds;
-            if (!int.TryParse(arg.Args[0], out seconds) || seconds <= 0)
-                return null;
-
-            StartRestartCountdown(seconds);
-            return null;
+            StartRestartCountdown(iSeconds);
         }
 
         private void CheckSchedule()

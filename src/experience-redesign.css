@@ -401,3 +401,16 @@
 .lb .stats-table tbody td,.lb .stats-table tbody th{padding:12px 14px}
 .lb .stats-table tbody tr{height:44px}
 @media(max-width:700px){.rl-leaderboard-hero{align-items:stretch;flex-direction:column}.rl-leaderboard-hero-note{min-width:0}.lb-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.lb-summary>div{padding:10px}.lb-summary b{font-size:19px}.lb-all-head{align-items:stretch;flex-direction:column}.lb-search{width:100%}}
+
+.account-connected-services{display:grid;gap:12px}
+.account-connected-services>small{font-size:9px;letter-spacing:.13em;color:#e98773;font-weight:800}
+.account-connected-services h2{margin:0 0 3px}
+.account-connection-row{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--rl-border);border-radius:10px;background:#111315}
+.account-connection-icon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 auto;border-radius:9px;background:#202328;font-size:14px;font-weight:800}
+.account-connection-row>div{display:grid;gap:3px;min-width:0;flex:1}
+.account-connection-row>div strong{font-size:11px}
+.account-connection-row>div small{font-size:9px;color:var(--rl-muted);overflow-wrap:anywhere}
+.account-connection-row>em{font-size:9px;font-style:normal;color:var(--rl-muted)}
+.account-connection-row>em.is-connected{color:#75d7a2}
+.account-connection-actions{display:flex;justify-content:flex-end}
+@media(max-width:600px){.account-connection-row{align-items:flex-start;flex-wrap:wrap}.account-connection-row>em{margin-left:43px}}

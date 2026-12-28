@@ -4313,7 +4313,7 @@ registerAdminRoutes({
   ownerIds: CMS_OWNER_IDS, setBlockedIpCache: privateAccess.setBlockedIpCache, listRecentAccess: privateAccess.listRecent, onBanChanged: forgetBanCache, sendRconCommand, sendWebRconCommand, webRconEventStream, f7ServerToken: RUST_F7_SERVER_TOKEN,
   muteCommandTemplate: RCON_MUTE_COMMAND_TEMPLATE, unmuteCommandTemplate: RCON_UNMUTE_COMMAND_TEMPLATE,
   ensurePublicId: (uid) => ensurePublicId(db, FieldValue, uid),
-  recordUserEvent,
+  recordUserEvent, notifyDiscordSiteEvent,
   getUserActivityPlayers: () => userActivityLog.getPlayers(),
   getUserActivityLogs: (steamId64, status) => userActivityLog.getLogs(steamId64, status),
   getUserDirectoryUsers: () => userDirectory.getUsers(),

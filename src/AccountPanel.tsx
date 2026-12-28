@@ -754,7 +754,7 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
     }
   }
 
-  const paidOrders = orders.filter((order) => ["paid", "completed", "refunded", "partially_refunded", "disputed", "chargebacked"].includes(String(order.status || "").toLowerCase())).sort((a, b) => (b.createdAt?.toDate().getTime() ?? 0) - (a.createdAt?.toDate().getTime() ?? 0));
+  const paidOrders = orders.filter((order) => ["paid", "completed", "refunded", "partially_refunded", "disputed", "chargebacked"].includes(String(order.status || "").toLowerCase())).sort((a, b) => (b.createdAt?.toDate?.().getTime() ?? 0) - (a.createdAt?.toDate?.().getTime() ?? 0));
 
   if (retryLogin && !busy) {
     return <div className="account-panel">

@@ -46,7 +46,6 @@ export default function PlayerPage({ playerKey, lang }: { playerKey: string; lan
   const shown = player || anyPlayer;
   const nameOf = (p: Player) => p.displayName === "__anonymous__" ? t.anonymous : p.displayName;
   const fmt = (n: number | null | undefined) => n == null ? "—" : n.toLocaleString(locale);
-  const online = (sc: Scope) => { const p = data?.[sc].find((x) => x.key === playerKey); return p?.playtimeSeconds != null ? formatPlaytime(p.playtimeSeconds, lang) : "—"; };
   const selectedWipe = wipes.find(w => w.wipeId === wipeId);
   const wipeLabel = (w: typeof wipes[number]) => [w.kind === "global" ? (lang === "ru" ? "Глобальный вайп" : "Global wipe") : w.kind === "map" ? (lang === "ru" ? "Карта" : "Map") : w.label, w.startedAt ? new Intl.DateTimeFormat(locale,{day:"numeric",month:"short",year:"numeric"}).format(new Date(w.startedAt)) : ""].filter(Boolean).join(" · ");
   const rankOf = (m: typeof metrics[string]) => {

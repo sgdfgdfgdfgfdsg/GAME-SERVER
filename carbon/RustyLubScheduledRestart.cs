@@ -19,6 +19,7 @@ namespace Oxide.Plugins
         private string lastRequestDate;
         private int lastAnnouncedSeconds = -1;
         private double lastAnnouncementTime;
+        private readonly List<Timer> countdownTimers = new List<Timer>();
 
         private class PluginConfig
         {
@@ -50,6 +51,9 @@ namespace Oxide.Plugins
         {
             scheduleTimer?.Destroy();
             scheduleTimer = null;
+            foreach (var countdownTimer in countdownTimers)
+                countdownTimer?.Destroy();
+            countdownTimers.Clear();
         }
 
         // Carbon/Oxide server-console hook. Handles manual restart commands with any positive seconds value.
@@ -69,7 +73,7 @@ namespace Oxide.Plugins
             if (!int.TryParse(arg.Args[0], out seconds) || seconds <= 0)
                 return null;
 
-            AnnounceRestartCountdown(seconds);
+            StartRestartCountdown(seconds);
             return null;
         }
 
@@ -88,11 +92,41 @@ namespace Oxide.Plugins
             lastRequestDate = today;
 
             Puts("Sending scheduled command: restart 600");
-            AnnounceRestartCountdown(RestartCountdownSeconds);
             ConsoleSystem.Run(
                 ConsoleSystem.Option.Server.Quiet(),
                 $"restart {RestartCountdownSeconds}"
             );
+        }
+
+        private void StartRestartCountdown(int seconds)
+        {
+            foreach (var countdownTimer in countdownTimers)
+                countdownTimer?.Destroy();
+            countdownTimers.Clear();
+
+            AnnounceRestartCountdown(seconds);
+
+            var milestones = new List<int>();
+            if (seconds > 60)
+                milestones.Add(60);
+
+            for (int milestone = Math.Min(50, seconds - 1); milestone >= 10; milestone -= 10)
+                milestones.Add(milestone);
+
+            for (int milestone = 5; milestone >= 1; milestone--)
+            {
+                if (milestone < seconds)
+                    milestones.Add(milestone);
+            }
+
+            foreach (int milestone in milestones)
+            {
+                int remaining = seconds - milestone;
+                if (remaining <= 0)
+                    continue;
+
+                countdownTimers.Add(timer.Once(remaining, () => AnnounceRestartCountdown(milestone)));
+            }
         }
 
         private void AnnounceRestartCountdown(int seconds)
@@ -101,7 +135,7 @@ namespace Oxide.Plugins
                 return;
 
             double now = DateTime.UtcNow.Ticks / (double)TimeSpan.TicksPerSecond;
-            if (seconds == lastAnnouncedSeconds && now - lastAnnouncementTime < 10d)
+            if (seconds == lastAnnouncedSeconds && now - lastAnnouncementTime < 3d)
                 return;
 
             lastAnnouncedSeconds = seconds;

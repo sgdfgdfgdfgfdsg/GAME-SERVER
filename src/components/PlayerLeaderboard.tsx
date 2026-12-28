@@ -205,6 +205,7 @@ export default function PlayerLeaderboard({ lang }: Props) {
       : <>
         <div className="lb-summary">
           <div><b>{totals.players.toLocaleString(locale)}</b><span>{t.totalPlayers}</span></div>
+          <div><b>{totals.kills.toLocaleString(locale)}</b><span>{t.kills}</span></div>
           <div><b>{totals.hours.toLocaleString(locale)}</b><span>{t.totalHours}</span></div>
         </div>
         {podium.length > 0 && <div className="lb-podium">{podium.map((p) => { const place = podium.indexOf(p) + 1; return <div key={p.key + "p"} className={"lb-pod lb-pod-" + place} onClick={() => go(p)} role={pageHref(p) ? "link" : undefined}>
@@ -216,7 +217,7 @@ export default function PlayerLeaderboard({ lang }: Props) {
             <div><dt>{t.kd}</dt><dd>{p.kd == null ? "—" : p.kd.toFixed(2)}</dd></div>
           </dl>
         </div>; })}</div>}
-        <div className="lb-all-head">
+        <div className="lb-all-head"><div><strong>{lang === "ru" ? "Все игроки" : "All players"}</strong><span>{filtered.length.toLocaleString(locale)} / {players.length.toLocaleString(locale)}</span></div>
           <input type="search" className="lb-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} /></div>
         <div className="stats-table-wrap"><table className="stats-table">
           <thead><tr><th>{t.rank}</th><th>{t.player}</th>{sortTh("kills", t.kills)}{sortTh("deaths", t.deaths)}{sortTh("kd", t.kd)}{sortTh("playtime", t.playtime)}{sortTh("afk", t.afk)}{sortTh("explosives", t.explosives)}</tr></thead>

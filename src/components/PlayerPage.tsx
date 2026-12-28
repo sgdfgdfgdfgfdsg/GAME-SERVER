@@ -9,8 +9,10 @@ async function headers(): Promise<Record<string, string>> {
   } catch { return {}; }
 }
 
-async function load(scope: Scope): Promise<Player[]> {
-  const r = await fetch(API_BASE + "/public/player-stats?scope=" + scope + "&sort=kills&limit=500", { headers: await headers(), cache: "no-store" });
+async function load(scope: Scope, wipeId?: string): Promise<Player[]> {
+  const params = new URLSearchParams({ scope, sort: "kills", limit: "500" });
+  if (scope === "current" && wipeId) params.set("wipeId", wipeId);
+  const r = await fetch(API_BASE + "/public/player-stats?" + params.toString(), { headers: await headers(), cache: "no-store" });
   if (!r.ok) throw new Error("HTTP " + r.status);
   const d = await r.json() as StatsResponse;
   return Array.isArray(d.players) ? d.players : [];
@@ -21,17 +23,22 @@ export default function PlayerPage({ playerKey, lang }: { playerKey: string; lan
   const prefix = lang === "en" ? "/en" : "";
   const locale = lang === "ru" ? "ru-RU" : "en-GB";
   const metrics = useMemo(() => makeMetrics(lang), [lang]);
-  const [scope, setScope] = useState<Scope>("current");
+  const [period, setPeriod] = useState("current");
+  const scope: Scope = period === "alltime" ? "alltime" : "current";
+  const wipeId = period !== "current" && period !== "alltime" ? period : undefined;
+  const [wipes, setWipes] = useState<{wipeId:string;kind:string;label:string;startedAt:string|null}[]>([]);
   const [data, setData] = useState<{ current: Player[]; alltime: Player[] } | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    Promise.all([load("current"), load("alltime")])
-      .then(([current, alltime]) => { if (active) setData({ current, alltime }); })
+    load(scope, wipeId)
+      .then((players) => { if (active) setData((old) => ({ current: scope === "current" ? players : old?.current || [], alltime: scope === "alltime" ? players : old?.alltime || [] })); })
       .catch((e) => { if (active) setError(e instanceof Error ? e.message : "error"); });
     return () => { active = false; };
-  }, [playerKey]);
+  }, [playerKey, period]);
+
+  useEffect(() => { let active = true; fetch(API_BASE + "/public/player-stats/wipes", {headers: {}, cache: "no-store"}).then(r => r.ok ? r.json() : null).then(d => { if(active && Array.isArray(d?.wipes)) setWipes(d.wipes); }).catch(() => {}); return () => { active = false; }; }, []);
 
   const list = data ? data[scope] : [];
   const player = list.find((p) => p.key === playerKey);
@@ -40,6 +47,8 @@ export default function PlayerPage({ playerKey, lang }: { playerKey: string; lan
   const nameOf = (p: Player) => p.displayName === "__anonymous__" ? t.anonymous : p.displayName;
   const fmt = (n: number | null | undefined) => n == null ? "—" : n.toLocaleString(locale);
   const online = (sc: Scope) => { const p = data?.[sc].find((x) => x.key === playerKey); return p?.playtimeSeconds != null ? formatPlaytime(p.playtimeSeconds, lang) : "—"; };
+  const selectedWipe = wipes.find(w => w.wipeId === wipeId);
+  const wipeLabel = (w: typeof wipes[number]) => [w.kind === "global" ? (lang === "ru" ? "Глобальный вайп" : "Global wipe") : w.kind === "map" ? (lang === "ru" ? "Карта" : "Map") : w.label, w.startedAt ? new Intl.DateTimeFormat(locale,{day:"numeric",month:"short",year:"numeric"}).format(new Date(w.startedAt)) : ""].filter(Boolean).join(" · ");
   const rankOf = (m: typeof metrics[string]) => {
     if (!player) return null;
     const mine = m.get(player);
@@ -59,17 +68,13 @@ export default function PlayerPage({ playerKey, lang }: { playerKey: string; lan
           <span className="pl-eyebrow">{t.pageOf}</span>
           <h1>{nameOf(shown)}</h1>
           {shown.limited && <p className="pl-limited">{t.limitedPage}</p>}
-          <div className="stats-scope" role="group">
-            <button type="button" className={scope === "current" ? "is-active" : ""} onClick={() => setScope("current")}>{t.scopeCurrent}</button>
-            <button type="button" className={scope === "alltime" ? "is-active" : ""} onClick={() => setScope("alltime")}>{t.scopeAll}</button>
-          </div>
+          <div className="pl-period"><label htmlFor="player-period">{lang === "ru" ? "Период статистики" : "Statistics period"}</label><select id="player-period" value={period} onChange={e => setPeriod(e.target.value)}><option value="current">{t.current}</option>{wipes.map(w=><option key={w.wipeId} value={w.wipeId}>{wipeLabel(w)}</option>)}<option value="alltime">{t.alltime}</option></select>{selectedWipe?.startedAt && <small>{new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeStyle:"short"}).format(new Date(selectedWipe.startedAt))}</small>}</div>
         </header>
         <div className="pl-kpis">
           {!shown.limited && <><div><b>{fmt(player?.kills)}</b><span>{t.kills}</span></div>
           <div><b>{fmt(player?.deaths)}</b><span>{t.deaths}</span></div></>}
           <div><b>{player?.kd == null ? "—" : player.kd.toFixed(2)}</b><span>{t.kd}</span></div>
-          <div><b>{online("current")}</b><span>{t.onlineWipe}</span></div>
-          <div><b>{online("alltime")}</b><span>{t.onlineTotal}</span></div>
+          <div><b>{formatPlaytime(player?.playtimeSeconds ?? 0, lang)}</b><span>{scope === "alltime" ? t.onlineTotal : t.onlineWipe}</span></div>
           <div><b>{metrics.explosives.show(player || shown)}</b><span>{t.explosives}</span></div>
         </div>
         {!player && !shown.limited && <p className="stats-message">{t.noData}</p>}

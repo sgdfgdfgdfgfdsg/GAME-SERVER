@@ -4208,7 +4208,7 @@ app.post("/internal/vip/reconcile", async (req, res) => {
 
 const DISCORD_BOT_INTEGRATION_SECRET = String(process.env.DISCORD_BOT_INTEGRATION_SECRET || "").trim();
 function authorizeDiscordBot(req, res, next) {
-  const supplied = String(req.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+  const supplied = String(req.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const expected = DISCORD_BOT_INTEGRATION_SECRET;
   const a = Buffer.from(supplied);
   const b = Buffer.from(expected);

@@ -43,7 +43,7 @@ export function registerAdminRoutes({
         href: "/" + String(slug || "").split("/").map(encodeURIComponent).join("/"), dedupeKey: "cms-page-published:" + pageId,
       });
       void notifyDiscordSiteEvent("Опубликован новый раздел сайта", title, [
-        { name: "Адрес", value: "https://rusty-lub.online/" + String(slug || "").replace(/^\\/+/, "") },
+        { name: "Адрес", value: "https://rusty-lub.online/" + String(slug || "").split("/").filter(Boolean).join("/") },
         { name: "Страница", value: String(pageId) },
       ]);
     } catch (error) { console.warn("Published page notification failed:", error?.message || "unknown error"); }

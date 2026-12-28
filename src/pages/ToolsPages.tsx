@@ -121,7 +121,7 @@ function Shell({ lang, tab, children }: { lang: Lang; tab: string; children: Rea
       {TABS.map((t, i) => <a key={t.slug} href={`${p}/tools${t.slug ? "/" + t.slug : ""}`} aria-current={t.slug === tab ? "page" : undefined}><small>{String(i + 1).padStart(2,"0")}</small><span>{t[lang]}</span></a>)}
     </nav>
     <div className="rl-tools-content">{children}</div>
-    <p className="tl-note">{tr(lang, `Данные собраны из открытых справочников Rust и проверены ${DATA_CHECKED}. После патчей значения могут измениться. Для стен указана твёрдая сторона: с мягкой нужно меньше.`, `Data from public Rust references, checked ${DATA_CHECKED}. Values can change after patches. Wall figures are for the hard side; the soft side needs less.`)}</p>
+    <p className="tl-note">{tr(lang, `Данные собраны из открытых справочников Rust и проверены ${DATA_CHECKED}. После патчей значения могут измениться.`, `Data from public Rust references, checked ${DATA_CHECKED}. Values can change after patches.`)}</p>
   </section>;
 }
 

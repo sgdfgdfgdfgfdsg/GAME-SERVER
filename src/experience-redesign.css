@@ -75,3 +75,10 @@
 .lb-table tbody tr:hover,.stats-table tbody tr:hover{background:rgba(227,65,37,.055)}
 @media(max-width:900px){.account-order-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rustoria-tabs{grid-column:1;grid-row:auto}.rustoria-content{grid-column:1;grid-row:auto}}
 @media(max-width:620px){.account-order-detail{margin:14px auto 40px;padding:16px;border-radius:14px}.account-order-detail-grid{grid-template-columns:1fr}.lb-podium{grid-template-columns:1fr}.stats-dashboard-heading{align-items:stretch;flex-direction:column}}
+
+.stats-overview-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0}
+.stats-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 22px}
+.stats-summary-grid article{min-width:0;display:grid;gap:8px;padding:16px;border:1px solid var(--gh-line,#332b27);border-radius:13px;background:linear-gradient(135deg,rgba(227,65,37,.09),transparent 70%),var(--gh-surface,#151311)}
+.stats-summary-grid small{font-size:10px;letter-spacing:.08em;color:var(--gh-muted,#a59d93)}
+.stats-summary-grid strong{font-size:clamp(1.2rem,2vw,1.8rem);overflow-wrap:anywhere}
+@media(max-width:900px){.stats-overview-controls{align-items:stretch;flex-direction:column}.stats-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

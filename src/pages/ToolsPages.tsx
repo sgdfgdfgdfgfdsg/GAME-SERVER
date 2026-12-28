@@ -142,14 +142,16 @@ function Totals({ rows, lang }: { rows: [string, number][]; lang: Lang }) {
 /* ---------------- Raid ---------------- */
 const CATS = [["walls", "Стены и полы", "Walls & floors"], ["doors", "Двери и люки", "Doors & hatches"], ["deployables", "Предметы", "Deployables"]] as const;
 export function RaidTool({ lang }: { lang: Lang }) {
-  const [qty, setQty] = useState<Record<string, number>>({ stone_wall: 2, wood_door: 1 });
+  const [qty, setQty] = useState<Record<string, number>>({});
   const [cat, setCat] = useState<(typeof CATS)[number][0]>("walls");
   const [method, setMethod] = useState<"best" | WeaponId>("best");
-  const [reserve, setReserve] = useState(true);
+  const [reserve, setReserve] = useState(false);
   const [query, setQuery] = useState("");
   const crafted = RAID_WEAPONS.filter((w) => w.craftable !== false);
   const targetName = (t: (typeof RAID_TARGETS)[number]) => (lang === "ru" ? t.name : TARGET_EN[t.id] ?? t.name);
-  const visible = RAID_TARGETS.filter((t) => (query ? targetName(t).toLowerCase().includes(query.toLowerCase()) : t.category === cat));
+  const visible = RAID_TARGETS.filter((t) => t.category === cat && (!query || targetName(t).toLowerCase().includes(query.toLowerCase())));
+  const selected = RAID_TARGETS.filter((t) => (qty[t.id] || 0) > 0);
+  const objectCount = selected.reduce((s, t) => s + (qty[t.id] || 0), 0);
 
   const result = useMemo(() => {
     const need: Partial<Record<WeaponId, number>> = {};
@@ -165,48 +167,75 @@ export function RaidTool({ lang }: { lang: Lang }) {
       need[weapon] = (need[weapon] || 0) + count;
       lines.push({ id: t.id, qty: n, weapon, count });
     }
-    const k = reserve ? 1.2 : 1;
-    const weapons = RAID_WEAPONS.map((w) => ({ w, count: Math.ceil((need[w.id] || 0) * k) })).filter((x) => x.count > 0);
+    const factor = reserve ? 1.2 : 1;
+    const weapons = RAID_WEAPONS.map((w) => ({ w, count: Math.ceil((need[w.id] || 0) * factor) })).filter((x) => x.count > 0);
     const craftableWeapons = weapons.filter((x) => x.w.craftable !== false);
-    const sum = (f: (w: (typeof crafted)[number]) => number) => craftableWeapons.reduce((s, x) => s + f(x.w) * x.count, 0);
+    const sum = (field: (w: (typeof crafted)[number]) => number) => craftableWeapons.reduce((s, x) => s + field(x.w) * x.count, 0);
     const extra: Record<string, number> = {};
     for (const { w, count } of craftableWeapons) for (const e of w.extraCosts ?? []) extra[e.id] = (extra[e.id] || 0) + e.amount * count;
     return { lines, weapons, sulfur: sum((w) => w.sulfurPer), charcoal: sum((w) => w.charcoalPer), gp: sum((w) => w.gpPer), metal: sum((w) => w.metalPer), extra };
   }, [qty, method, reserve, crafted]);
 
-  const set = (id: string, v: number) => setQty((q) => ({ ...q, [id]: v }));
-  const picked = Object.values(qty).filter(Boolean).length;
+  const set = (id: string, value: number) => setQty((current) => {
+    const next = { ...current };
+    if (value > 0) next[id] = Math.min(999, value);
+    else delete next[id];
+    return next;
+  });
+  const clearAll = () => setQty({});
+  const methodLabel = method === "best" ? tr(lang, "Самый дешёвый способ", "Lowest sulfur cost") : WEAPON_NAME[method][lang];
+  const methodOptions = [{ id: "best" as const, label: tr(lang, "Авто", "Auto") }, ...RAID_WEAPONS.map((w) => ({ id: w.id, label: WEAPON_NAME[w.id][lang] }))];
+
   return <Shell lang={lang} tab="">
-    <div className="tl-layout">
-      <div className="tl-main">
-        <div className="tl-bar">
-          {query ? <span /> : <Segments value={cat} onChange={setCat} options={CATS.map(([v, ru, en]) => ({ v, label: tr(lang, ru, en) }))} />}
-          <input className="tl-search" type="search" placeholder={tr(lang, "Поиск цели", "Search")} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={tr(lang, "Поиск цели", "Search")} />
+    <div className="tl-raid-workspace">
+      <section className="tl-raid-picker" aria-label={tr(lang, "Выбор целей рейда", "Raid target selection")}>
+        <div className="tl-raid-section-head">
+          <div><span className="tl-raid-eyebrow">{tr(lang, "ШАГ 1", "STEP 1")}</span><h2>{tr(lang, "Что будем взрывать?", "What are you raiding?")}</h2><p>{tr(lang, "Добавляй объекты из разных категорий. Выбор не сбрасывается при переключении.", "Add targets from different categories. Your selection stays when switching categories.")}</p></div>
+          <div className="tl-raid-counter"><b>{num(objectCount, lang)}</b><span>{tr(lang, "объектов", "objects")}</span><small>{num(selected.length, lang)} {tr(lang, "типов", "types")}</small></div>
         </div>
-        <ul className="tl-rows">
-          {visible.map((t) => <li key={t.id} data-active={qty[t.id] ? "" : undefined}>
-            <Icon id={t.id} /><span className="tl-name">{targetName(t)}<small>{num(t.hp, lang)} HP</small></span>
-            <Stepper value={qty[t.id] || 0} onChange={(v) => set(t.id, v)} label={targetName(t)} />
-          </li>)}
-          {visible.length === 0 && <li className="tl-empty">{tr(lang, "Ничего не найдено", "Nothing found")}</li>}
-        </ul>
-      </div>
-      <aside className="tl-side">
-        <div className="tl-side-head"><span>{tr(lang, "Чем ломаем", "Method")}</span>
-          <label className="tl-check"><input type="checkbox" checked={reserve} onChange={(e) => setReserve(e.target.checked)} />{tr(lang, "+20% запас", "+20% reserve")}</label></div>
-        <div className="tl-icons" role="group">
-          <button type="button" aria-pressed={method === "best"} onClick={() => setMethod("best")}>{tr(lang, "Дешевле", "Cheapest")}</button>
-          {RAID_WEAPONS.map((w) => <button type="button" key={w.id} aria-pressed={method === w.id} title={WEAPON_NAME[w.id][lang]} onClick={() => setMethod(w.id)}><Icon id={w.id} size={26} /></button>)}
-        </div>
-        {picked === 0 ? <p className="tl-empty">{tr(lang, "Выберите цели слева.", "Pick targets on the left.")}</p> : <>
-          <div className="tl-kpis">
-            <div><b>{num(result.sulfur, lang)}</b><span>{tr(lang, "серы", "sulfur")}</span></div>
-            <div><b>{num(result.charcoal, lang)}</b><span>{tr(lang, "угля", "charcoal")}</span></div>
+        <div className="tl-raid-toolbar">
+          <div className="tl-seg" role="group" aria-label={tr(lang, "Категории", "Categories")}>
+            {CATS.map(([value, ru, en]) => <button type="button" key={value} aria-pressed={cat === value} onClick={() => setCat(value)}>{tr(lang, ru, en)} <small>{RAID_TARGETS.filter((t) => t.category === value).length}</small></button>)}
           </div>
-          <ul className="tl-list">{result.weapons.map(({ w, count }) => <li key={w.id}><span><Icon id={w.id} size={26} />{WEAPON_NAME[w.id][lang]}</span><b>× {num(count, lang)}</b></li>)}</ul>
-          <details className="tl-more"><summary>{tr(lang, "Ресурсы для крафта", "Crafting resources")}</summary>
-            <Totals lang={lang} rows={[["gunpowder", result.gp], ["metal", result.metal], ...Object.entries(result.extra)].filter(([, v]) => (v as number) > 0) as [string, number][]} />
-          </details>
+          <label className="tl-raid-search"><span aria-hidden="true">⌕</span><input type="search" placeholder={tr(lang, "Найти стену, дверь или предмет…", "Find a wall, door or item…")} value={query} onChange={(e) => setQuery(e.target.value)} /><button type="button" disabled={!query} onClick={() => setQuery("")} aria-label={tr(lang, "Очистить поиск", "Clear search")}>×</button></label>
+        </div>
+        <div className="tl-raid-target-grid">
+          {visible.map((t) => {
+            const count = qty[t.id] || 0;
+            return <article className="tl-raid-target" key={t.id} data-selected={count > 0 || undefined}>
+              <Icon id={t.id} size={42} />
+              <div className="tl-raid-target-info"><strong>{targetName(t)}</strong><small>{num(t.hp, lang)} HP</small></div>
+              {count > 0 ? <div className="tl-stepper"><button type="button" onClick={() => set(t.id, count - 1)} aria-label={tr(lang, "Уменьшить", "Decrease")}>−</button><input inputMode="numeric" aria-label={targetName(t)} value={count} onChange={(e) => set(t.id, Math.max(0, Math.min(999, parseInt(e.target.value, 10) || 0)))} /><button type="button" onClick={() => set(t.id, count + 1)} aria-label={tr(lang, "Увеличить", "Increase")}>+</button></div> : <button className="tl-raid-add" type="button" onClick={() => set(t.id, 1)}><span>+</span>{tr(lang, "Добавить", "Add")}</button>}
+            </article>;
+          })}
+          {visible.length === 0 && <p className="tl-empty">{tr(lang, "Ничего не найдено. Попробуй другое название.", "Nothing found. Try another name.")}</p>}
+        </div>
+      </section>
+
+      <aside className="tl-raid-summary" aria-label={tr(lang, "Расчёт рейда", "Raid calculation")}>
+        <div className="tl-raid-summary-head"><div><span className="tl-raid-eyebrow">{tr(lang, "ШАГ 2", "STEP 2")}</span><h2>{tr(lang, "Расчёт рейда", "Raid estimate")}</h2></div><button type="button" className="tl-raid-clear" onClick={clearAll} disabled={selected.length === 0}>{tr(lang, "Очистить всё", "Clear all")}</button></div>
+        <div className="tl-raid-method">
+          <label>{tr(lang, "Способ разрушения", "Raid method")}</label>
+          <select value={method} onChange={(e) => setMethod(e.target.value as "best" | WeaponId)}>
+            {methodOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+          </select>
+          <p>{method === "best" ? tr(lang, "Для каждой цели автоматически выбран вариант с наименьшей стоимостью серы.", "Automatically selects the lowest-sulfur option for each target.") : tr(lang, "Если выбранный способ недоступен для конкретного объекта, будет рассчитан самый дешёвый доступный вариант.", "If this method cannot damage a target, the cheapest available option is used.")}</p>
+          <label className="tl-raid-reserve"><input type="checkbox" checked={reserve} onChange={(e) => setReserve(e.target.checked)} /><span><b>{tr(lang, "Добавить запас 20%", "Add 20% reserve")}</b><small>{tr(lang, "На случай промахов и неточностей", "For missed shots and rounding")}</small></span></label>
+        </div>
+
+        {selected.length === 0 ? <div className="tl-raid-empty"><span>＋</span><strong>{tr(lang, "Пока ничего не выбрано", "Nothing selected yet")}</strong><p>{tr(lang, "Добавь стены, двери или предметы слева. Здесь появится список взрывчатки и стоимость рейда.", "Add walls, doors or deployables. Your explosives and raid cost will appear here.")}</p></div> : <>
+          <div className="tl-raid-selected-head"><strong>{tr(lang, "Выбранные цели", "Selected targets")}</strong><span>{selected.length}</span></div>
+          <ul className="tl-raid-selected">
+            {selected.map((t) => <li key={t.id}><Icon id={t.id} size={30} /><div><strong>{targetName(t)}</strong><small>{num(t.hp, lang)} HP</small></div><div className="tl-stepper"><button type="button" onClick={() => set(t.id, (qty[t.id] || 0) - 1)} aria-label="−">−</button><input inputMode="numeric" aria-label={targetName(t)} value={qty[t.id]} onChange={(e) => set(t.id, Math.max(0, Math.min(999, parseInt(e.target.value, 10) || 0)))} /><button type="button" onClick={() => set(t.id, (qty[t.id] || 0) + 1)} aria-label="+">+</button></div><button className="tl-raid-remove" type="button" onClick={() => set(t.id, 0)} aria-label={tr(lang, "Удалить", "Remove")}>×</button></li>)}
+          </ul>
+          <div className="tl-raid-cost">
+            <div className="tl-raid-cost-head"><strong>{tr(lang, "Необходимая взрывчатка", "Explosives required")}</strong><small>{methodLabel}</small></div>
+            <ul className="tl-list">{result.weapons.map(({ w, count }) => <li key={w.id}><span><Icon id={w.id} size={27} />{WEAPON_NAME[w.id][lang]}</span><b>× {num(count, lang)}</b></li>)}</ul>
+            {reserve && <p className="tl-raid-reserve-note">{tr(lang, "Количество уже включает запас 20%.", "Counts already include the 20% reserve.")}</p>}
+          </div>
+          <div className="tl-raid-kpis"><div><span>{tr(lang, "Сера", "Sulfur")}</span><b>{num(result.sulfur, lang)}</b></div><div><span>{tr(lang, "Уголь", "Charcoal")}</span><b>{num(result.charcoal, lang)}</b></div></div>
+          <details className="tl-more tl-raid-details"><summary>{tr(lang, "Все ресурсы для изготовления", "All crafting resources")}</summary><Totals lang={lang} rows={[["gunpowder", result.gp], ["metal", result.metal], ...Object.entries(result.extra)].filter(([, value]) => (value as number) > 0) as [string, number][]} /></details>
+          <div className="tl-raid-actions"><button type="button" onClick={clearAll}>{tr(lang, "Сбросить расчёт", "Reset calculation")}</button></div>
         </>}
       </aside>
     </div>

@@ -543,83 +543,53 @@ main .gh .gh-news-mini .gh-news-meta { font-size: 12px; }
 @media (max-width: 560px) { main .gh .gh-news-mini { min-height: 230px; } }
 
 
-/* Homepage compact server + Discord composition, matching the supplied reference proportions. */
+/* Homepage: Discord card on the left, wide game-server card on the right. */
 main .gh.gh.gh.gh.gh .gh-home-layout {
   display: grid;
-  grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
+  grid-template-columns: 220px minmax(0, 1fr);
   gap: 8px;
   align-items: stretch;
+  width: 100%;
+  margin: 0;
   padding: 0 var(--pad);
-  margin-top: 0;
 }
-main .gh.gh.gh.gh.gh .gh-home-rail,
-main .gh.gh.gh.gh.gh .gh-home-main-panel {
+main .gh.gh.gh.gh.gh .gh-home-discord-card,
+main .gh.gh.gh.gh.gh .gh-home-server-panel {
   min-width: 0;
   min-height: 250px;
+  padding: 12px;
   border: 1px solid var(--gh-line);
-  border-radius: 5px;
+  border-radius: 6px;
   background: rgb(12 11 10 / 78%);
 }
-main .gh.gh.gh.gh.gh .gh-home-rail { padding: 10px; }
-main .gh.gh.gh.gh.gh .gh-home-rail-tabs {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 8px;
-  padding: 0;
-}
-main .gh.gh.gh.gh.gh .gh-home-rail-tabs a {
-  color: var(--gh-text) !important;
-  font-size: clamp(12px, 1vw, 15px);
-  text-decoration: none;
-  white-space: nowrap;
-}
-main .gh.gh.gh.gh.gh .gh-home-rail-tabs a + a { color: #1685ff !important; }
-main .gh.gh.gh.gh.gh .gh-home-rail-image {
-  display: block;
-  height: 194px;
-  overflow: hidden;
-  border: 1px solid var(--gh-line);
-  border-radius: 8px;
-}
-main .gh.gh.gh.gh.gh .gh-home-rail-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 50%;
-}
-main .gh.gh.gh.gh.gh .gh-home-main-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 470px) 170px;
-  justify-content: center;
-  align-content: start;
-  gap: clamp(28px, 4vw, 64px);
-  padding: 10px 14px;
-}
-main .gh.gh.gh.gh.gh .gh-home-server-column,
-main .gh.gh.gh.gh.gh .gh-home-discord-column { min-width: 0; }
-main .gh.gh.gh.gh.gh .gh-home-panel-heading {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 10px;
-  min-height: 22px;
-  margin-bottom: 8px;
-}
-main .gh.gh.gh.gh.gh .gh-home-panel-heading a {
-  position: absolute;
-  right: 0;
-  top: 2px;
-}
+main .gh.gh.gh.gh.gh .gh-home-discord-card h2,
 main .gh.gh.gh.gh.gh .gh-home-panel-heading h2 {
   margin: 0;
   color: var(--gh-text) !important;
   font-family: var(--gh-display);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
-  text-transform: none;
+}
+main .gh.gh.gh.gh.gh .gh-home-discord-card .rl-discord-widget {
+  width: 170px;
+  max-width: 100%;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #2b2d31;
+}
+main .gh.gh.gh.gh.gh .gh-home-discord-card iframe {
+  display: block;
+  width: 170px;
+  height: 210px;
+  border: 0;
+}
+main .gh.gh.gh.gh.gh .gh-home-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
 }
 main .gh.gh.gh.gh.gh .gh-home-panel-heading a {
   color: var(--gh-muted) !important;
@@ -627,134 +597,32 @@ main .gh.gh.gh.gh.gh .gh-home-panel-heading a {
   text-decoration: none;
   white-space: nowrap;
 }
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server {
+main .gh.gh.gh.gh.gh .gh-home-server-panel .gh-server {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
-  max-width: 470px;
+  width: 100%;
+  max-width: none;
   min-height: 190px;
   border-radius: 9px;
 }
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-art { display: none; }
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-body {
-  gap: 9px;
-  padding: 14px 16px;
+main .gh.gh.gh.gh.gh .gh-home-server-panel .gh-server-art { display: none; }
+main .gh.gh.gh.gh.gh .gh-home-server-panel .gh-server-body {
+  gap: 10px;
+  padding: 16px 18px;
 }
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server h3 { font-size: clamp(17px, 1.5vw, 22px); }
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server p { font-size: 11px; line-height: 1.45; }
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-facts { gap: 6px 12px; }
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-facts dt { font-size: 8px; }
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-facts dd { font-size: 10px; }
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-facts .countdown { gap: 3px; font-size: 10px; }
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-actions .gh-btn {
-  min-height: 30px;
-  padding: 0 10px;
-  font-size: 10px;
+main .gh.gh.gh.gh.gh .gh-home-server-panel .gh-server h3 { font-size: clamp(18px, 1.5vw, 23px); }
+main .gh.gh.gh.gh.gh .gh-home-server-panel .gh-server p { font-size: 12px; line-height: 1.5; }
+main .gh.gh.gh.gh.gh .gh-home-server-panel .gh-server-facts { gap: 8px 14px; }
+main .gh.gh.gh.gh.gh .gh-home-server-panel .gh-server-facts dt { font-size: 9px; }
+main .gh.gh.gh.gh.gh .gh-home-server-panel .gh-server-facts dd { font-size: 11px; }
+main .gh.gh.gh.gh.gh .gh-home-server-panel .gh-server-actions .gh-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 11px;
 }
-main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget {
-  width: 170px;
-  max-width: 100%;
-  overflow: hidden;
-  border-radius: 5px;
-  background: #2b2d31;
-}
-main .gh.gh.gh.gh.gh .gh-home-discord-column iframe {
-  display: block;
-  width: 170px;
-  height: 210px;
-  border: 0;
-}
-@media (max-width: 1100px) and (min-width: 681px) {
-  main .gh.gh.gh.gh.gh .gh-home-layout { grid-template-columns: 150px minmax(0, 1fr); }
-  main .gh.gh.gh.gh.gh .gh-home-main-panel {
-    grid-template-columns: minmax(0, 1fr) 150px;
-    justify-content: stretch;
-    gap: 16px;
-  }
-  main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget,
-  main .gh.gh.gh.gh.gh .gh-home-discord-column iframe { width: 150px; }
-}
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   main .gh.gh.gh.gh.gh .gh-home-layout { grid-template-columns: 1fr; }
-  main .gh.gh.gh.gh.gh .gh-home-rail { min-height: 0; }
-  main .gh.gh.gh.gh.gh .gh-home-rail-image { height: 120px; }
-  main .gh.gh.gh.gh.gh .gh-home-main-panel { grid-template-columns: minmax(0, 1fr); }
-  main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server { max-width: none; }
-  main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget,
-  main .gh.gh.gh.gh.gh .gh-home-discord-column iframe { width: min(100%, 300px); }
-  main .gh.gh.gh.gh.gh .gh-home-discord-column iframe { height: 380px; }
-}
-
-
-/* Final homepage alignment: keep the server and Discord together on the left
-   side of the wide panel, as in the supplied reference. */
-main .gh.gh.gh.gh.gh .gh-home-main-panel {
-  display: grid !important;
-  grid-template-columns: 470px 170px !important;
-  justify-content: start !important;
-  align-content: start !important;
-  align-items: start !important;
-  column-gap: 60px !important;
-  padding: 10px 14px 14px !important;
-}
-main .gh.gh.gh.gh.gh .gh-home-server-column {
-  width: 470px !important;
-  max-width: 470px !important;
-}
-main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server {
-  width: 100% !important;
-  max-width: 470px !important;
-}
-main .gh.gh.gh.gh.gh .gh-home-discord-column {
-  width: 170px !important;
-  max-width: 170px !important;
-}
-main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget,
-main .gh.gh.gh.gh.gh .gh-home-discord-column iframe {
-  width: 170px !important;
-  max-width: 170px !important;
-}
-@media (min-width: 681px) {
-  main .gh.gh.gh.gh.gh .gh-home-main-panel {
-    padding-left: clamp(80px, 12vw, 180px) !important;
-  }
-}
-@media (max-width: 1100px) and (min-width: 681px) {
-  main .gh.gh.gh.gh.gh .gh-home-main-panel {
-    grid-template-columns: minmax(0, 1fr) 150px !important;
-    column-gap: 16px !important;
-    padding-left: 14px !important;
-  }
-  main .gh.gh.gh.gh.gh .gh-home-server-column,
-  main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server {
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-  main .gh.gh.gh.gh.gh .gh-home-discord-column,
-  main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget,
-  main .gh.gh.gh.gh.gh .gh-home-discord-column iframe {
-    width: 150px !important;
-    max-width: 150px !important;
-  }
-}
-@media (max-width: 680px) {
-  main .gh.gh.gh.gh.gh .gh-home-main-panel {
-    grid-template-columns: minmax(0, 1fr) !important;
-    padding-left: 10px !important;
-  }
-  main .gh.gh.gh.gh.gh .gh-home-server-column,
-  main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server {
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-}
-
-
-/* Correct desktop alignment: center the server + Discord pair inside the panel. */
-@media (min-width: 1101px) {
-  main .gh.gh.gh.gh.gh .gh-home-main-panel {
-    grid-template-columns: 470px 170px !important;
-    justify-content: center !important;
-    column-gap: 60px !important;
-    padding-left: 14px !important;
-    padding-right: 14px !important;
-  }
+  main .gh.gh.gh.gh.gh .gh-home-discord-card,
+  main .gh.gh.gh.gh.gh .gh-home-server-panel { min-height: 0; }
+  main .gh.gh.gh.gh.gh .gh-home-server-panel .gh-server { width: 100%; }
 }

@@ -814,8 +814,10 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
     const order = orders.find((item) => item.id === orderDetailId);
     return <section className="account-order-detail">
       <a className="account-order-back" href={en ? "/en/account" : "/account"}>← {t("Назад в профиль", "Back to profile")}</a>
-      <small>{t("RUSTY.LUB STORE", "RUSTY.LUB STORE")}</small>
-      <h1>{t("Заказ", "Order")} #{orderDetailId.slice(0, 10)}</h1>
+      <header className="rl-order-heading">
+        <div><span>{t("ЛИЧНЫЙ КАБИНЕТ / ПОКУПКИ", "ACCOUNT / PURCHASES")}</span><h1>{t("Заказ", "Order")} <b>#{orderDetailId.slice(0, 10)}</b></h1><p>{t("Детали оплаты, состояние услуги и связь с поддержкой собраны на одной странице.", "Payment details, service status and support are gathered on one page.")}</p></div>
+        {order && <div className={"rl-order-state " + (["paid","completed"].includes(String(order.status).toLowerCase()) ? "is-paid" : "")}><small>{t("ТЕКУЩИЙ СТАТУС","CURRENT STATUS")}</small><strong>{statusLabel(order.status, en)}</strong></div>}
+      </header>
       {!order ? <p role="status">{t("Загружаем заказ или он не найден в истории аккаунта.", "Loading order or it was not found in this account's history.")}</p> : <>
         <div className="account-order-detail-grid">
           <div><span>{t("Номер заказа", "Order ID")}</span><strong>{order.id}</strong></div>

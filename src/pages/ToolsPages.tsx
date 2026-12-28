@@ -114,12 +114,13 @@ export const toolsMeta: Record<string, { title: string; description: string }> =
 function Shell({ lang, tab, children }: { lang: Lang; tab: string; children: ReactNode }) {
   const p = lang === "en" ? "/en" : "";
   const current = TABS.find((t) => t.slug === tab)!;
-  return <section className="content-section page-section page-tools">
-    <div className="section-heading page-heading"><div><h1>{tr(lang, "Инструменты", "Tools")}</h1><p className="page-lead">{current.lead[lang === "ru" ? 0 : 1]}</p></div></div>
-    <nav className="tl-tabs" aria-label={tr(lang, "Инструменты", "Tools")}>
-      {TABS.map((t) => <a key={t.slug} href={`${p}/tools${t.slug ? "/" + t.slug : ""}`} aria-current={t.slug === tab ? "page" : undefined}>{t[lang]}</a>)}
+  return <section className="content-section page-section page-tools rl-tools-workspace">
+    <header className="rl-tools-header"><div><span className="rl-tools-kicker">RUSTY.LUB / UTILITIES</span><h1>{tr(lang, "Инструменты Rust", "Rust tools")}</h1><p>{tr(lang, "Практические расчёты для рейдов, крафта и повседневной игры. Выбери инструмент ниже.", "Practical calculators for raiding, crafting and everyday play. Choose a tool below.")}</p></div><div className="rl-tools-current"><small>{tr(lang, "ОТКРЫТЫЙ ИНСТРУМЕНТ","ACTIVE TOOL")}</small><strong>{current[lang]}</strong><span>{tr(lang, "РАСЧЁТ ОБНОВЛЯЕТСЯ АВТОМАТИЧЕСКИ","LIVE CALCULATION")}</span></div></header>
+    <nav className="tl-tabs rl-tools-nav" aria-label={tr(lang, "Инструменты", "Tools")}>
+      <div className="rl-tools-nav-label">{tr(lang, "КАТЕГОРИИ","CATEGORIES")}</div>
+      {TABS.map((t, i) => <a key={t.slug} href={`${p}/tools${t.slug ? "/" + t.slug : ""}`} aria-current={t.slug === tab ? "page" : undefined}><small>{String(i + 1).padStart(2,"0")}</small><span>{t[lang]}</span></a>)}
     </nav>
-    {children}
+    <div className="rl-tools-content">{children}</div>
     <p className="tl-note">{tr(lang, `Данные собраны из открытых справочников Rust и проверены ${DATA_CHECKED}. После патчей значения могут измениться. Для стен указана твёрдая сторона: с мягкой нужно меньше.`, `Data from public Rust references, checked ${DATA_CHECKED}. Values can change after patches. Wall figures are for the hard side; the soft side needs less.`)}</p>
   </section>;
 }

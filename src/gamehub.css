@@ -541,3 +541,38 @@ main .gh .gh-news-mini .gh-news-body h3 { font-size: clamp(1.7rem, 3vw, 2.2rem);
 main .gh .gh-news-mini .gh-news-body p:not(.gh-news-meta) { font-size: 14px; }
 main .gh .gh-news-mini .gh-news-meta { font-size: 12px; }
 @media (max-width: 560px) { main .gh .gh-news-mini { min-height: 230px; } }
+
+
+/* Homepage: server and community are one compact two-column row. */
+main .gh.gh.gh.gh.gh .gh-home-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  align-items: start;
+  gap: clamp(16px, 2vw, 28px);
+  padding: 0 var(--pad);
+}
+main .gh.gh.gh.gh.gh .gh-home-overview > .gh-section {
+  min-width: 0;
+  padding: clamp(28px, 3vw, 40px) 0 0;
+}
+main .gh.gh.gh.gh.gh .gh-community-widget > p { margin: 0 0 14px; }
+main .gh.gh.gh.gh.gh .gh-community-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+main .gh.gh.gh.gh.gh .gh-community-links .gh-btn { min-height: 38px; padding: 0 16px; }
+main .gh.gh.gh.gh.gh .gh-community-widget .rl-discord-widget {
+  width: min(100%, 350px);
+  margin: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #2b2d31;
+}
+main .gh.gh.gh.gh.gh .gh-community-widget .rl-discord-widget iframe {
+  display: block;
+  width: 100%;
+  max-width: 350px;
+  height: 420px;
+  border: 0;
+}
+@media (max-width: 860px) {
+  main .gh.gh.gh.gh.gh .gh-home-overview { grid-template-columns: 1fr; }
+  main .gh.gh.gh.gh.gh .gh-home-overview > .gh-section { padding-top: 30px; }
+}

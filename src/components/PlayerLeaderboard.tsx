@@ -186,9 +186,8 @@ export default function PlayerLeaderboard({ lang }: Props) {
     : <a className="lb-name-btn" href={pageHref(p)}>{nameOf(p)}</a>;
   const sortTh = (key: string, label: string) => <th><button type="button" className={"lb-th" + (tableSort === key ? " is-active" : "")} onClick={() => setTableSort(key)}>{label}{tableSort === key ? " ↓" : ""}</button></th>;
 
-  return <section className="player-stats lb" aria-label={t.title}>
-    <div className="lb-toolbar">
-      <div className="stats-archive">
+  return <section className="player-stats lb lb-redesign" aria-label={t.title}>
+    <header className="lb-hero"><div className="lb-hero-copy"><span className="lb-kicker">{lang === "ru" ? "RUSTY.LUB · EU MEDIUM" : "RUSTY.LUB · EU MEDIUM"}</span><h1>{t.title}</h1><p>{lang === "ru" ? "Результаты игроков, достижения и история каждого вайпа в одном месте." : "Player results, achievements and every wipe in one place."}</p></div><div className="lb-hero-side"><span className="lb-live"><i />{lang === "ru" ? "Обновление каждую минуту" : "Updates every minute"}</span><div className="stats-archive">
         <label htmlFor="stats-wipe">{lang === "ru" ? "Выбрать вайп" : "Select wipe"}</label>
         <select id="stats-wipe" value={period} onChange={(event) => setPeriod(event.target.value)}>
           <option value="current">{t.current}</option>
@@ -196,13 +195,12 @@ export default function PlayerLeaderboard({ lang }: Props) {
           <option value="alltime">{t.alltime}</option>
         </select>
         {selectedWipe?.startedAt && <span>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(selectedWipe.startedAt))}</span>}
-      </div>
-    </div>
+      </div></div></header>
     {loading && players.length === 0 ? <div role="status" aria-live="polite" aria-busy="true"><span className="sr-only">{t.loading}</span><div className="sk-grid"><i className="sk sk-card" /><i className="sk sk-card" /><i className="sk sk-card" /></div><i className="sk sk-row" /><i className="sk sk-row" /><i className="sk sk-row" /><i className="sk sk-row" /></div>
       : failed ? <div className="ui-empty" role="alert"><strong>{t.error}</strong>{failInfo && <small>{failInfo}</small>}</div>
       : players.length === 0 ? <div className="ui-empty"><strong>{t.empty}</strong><a className="btn" href={"steam://connect/" + SITE_CONFIG.server.address}>{lang === "ru" ? "Играть на сервере" : "Play on the server"}</a></div>
       : <>
-        <div className="lb-summary">
+        <div className="lb-summary lb-summary-redesign">
           <div><b>{totals.players.toLocaleString(locale)}</b><span>{t.totalPlayers}</span></div>
           <div><b>{totals.kills.toLocaleString(locale)}</b><span>{t.kills}</span></div>
           <div><b>{totals.hours.toLocaleString(locale)}</b><span>{t.totalHours}</span></div>
@@ -216,9 +214,8 @@ export default function PlayerLeaderboard({ lang }: Props) {
             <div><dt>{t.kd}</dt><dd>{p.kd == null ? "—" : p.kd.toFixed(2)}</dd></div>
           </dl>
         </div>; })}</div>}
-        <div className="lb-all-head"><div><strong>{lang === "ru" ? "Все игроки" : "All players"}</strong><span>{filtered.length.toLocaleString(locale)} / {players.length.toLocaleString(locale)}</span></div>
-          <input type="search" className="lb-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} /></div>
-        <div className="stats-table-wrap"><table className="stats-table">
+        <div className="lb-all-head lb-directory-head"><div><strong>{lang === "ru" ? "Рейтинг игроков" : "Player rankings"}</strong><span>{filtered.length.toLocaleString(locale)} {lang === "ru" ? "игроков" : "players"}</span></div><label className="lb-search-wrap"><span aria-hidden="true">⌕</span><input type="search" className="lb-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} /></label></div>
+        <div className="stats-table-wrap lb-table-wrap"><table className="stats-table lb-table">
           <thead><tr><th>{t.rank}</th><th>{t.player}</th>{sortTh("kills", t.kills)}{sortTh("deaths", t.deaths)}{sortTh("kd", t.kd)}{sortTh("playtime", t.playtime)}{sortTh("afk", t.afk)}{sortTh("explosives", t.explosives)}</tr></thead>
           <tbody>{filtered.map((p) => <tr key={p.key} className={"lb-row" + (p.limited ? " is-limited" : "")} onClick={() => go(p)}>
             <td className="stats-rank">{sorted.indexOf(p) + 1}</td>
@@ -227,6 +224,6 @@ export default function PlayerLeaderboard({ lang }: Props) {
             <td>{metrics.playtime.show(p)}</td><td>{metrics.afk.show(p)}</td><td>{metrics.explosives.show(p)}</td>
           </tr>)}</tbody>
         </table></div></>}
-    <p className="stats-footnote">{t.updated} {t.deathsNote}</p>
+    <p className="stats-footnote lb-footnote">{t.updated} {t.deathsNote}</p>
   </section>;
 }

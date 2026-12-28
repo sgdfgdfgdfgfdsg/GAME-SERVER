@@ -175,6 +175,14 @@ export default function HomeHub({ lang }: { lang: Lang }) {
     </div>
 
 
+    <section className="gh-section gh-discord-community" aria-labelledby="gh-discord-title">
+      <div className="gh-head"><h2 id="gh-discord-title">{en ? "Join our Discord" : "Наш Discord"}</h2><a href={discord} target="_blank" rel="noreferrer">{en ? "Open Discord →" : "Открыть Discord →"}</a></div>
+      <p>{en ? "Chat with players, follow news and get community support." : "Общайся с игроками, следи за новостями и получай помощь сообщества."}</p>
+      <div className="rl-discord-widget" style={{ width: "100%", maxWidth: 420, minWidth: 0, margin: "24px auto 0", overflow: "hidden", borderRadius: 14, background: "#2b2d31" }}>
+      <iframe title={en ? "Rusty.Lub Discord server" : "Discord-сервер Rusty.Lub"} src="https://discord.com/widget?id=1565555529596543096&theme=dark" width="100%" height="500" allowTransparency={true} frameBorder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" style={{ display: "block", width: "100%", maxWidth: "100%", border: 0 }} />
+    </div>
+    </section>
+
     <section className="gh-section" id="servers">
       <div className="gh-head"><h2>{en ? "Servers" : "Серверы"}</h2><a href={prefix + "/servers"}>{en ? "All details →" : "Подробнее →"}</a></div>
       <ServerCard server={server} lang={lang} />

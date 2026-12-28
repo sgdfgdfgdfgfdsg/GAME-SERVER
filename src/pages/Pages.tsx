@@ -102,6 +102,7 @@ export function CommunityPage() {
    <article className="server-card"><h2>Сообщества</h2>
     <p>Telegram — новости, объявления и важная информация.</p><a className="text-link" href={contacts?.telegram || "https://t.me/rustylub"} target="_blank" rel="noreferrer">Открыть Telegram</a>
     <p>Discord — общение игроков, новости и поддержка.</p><a className="text-link" href={contacts?.discord || "https://discord.gg/rustylub"} target="_blank" rel="noreferrer">Открыть Discord</a>
+    <div className="community-discord-embed"><iframe title="Discord-сообщество Rusty.Lub" src="https://discord.com/widget?id=1565555529596543096&theme=dark" width="300" height="380" allowTransparency={true} frameBorder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" /></div>
    </article>
    <article className="server-card"><h2>Сайт и инструменты</h2>
     <p>Информационный сайт Rusty.Lub.</p><a className="text-link" href="https://rusty-lub.online" target="_blank" rel="noreferrer">rusty-lub.online</a>
@@ -119,13 +120,7 @@ export function CommunityPage() {
     <a className="text-link" href="https://t.me/NoxoneShopbot" target="_blank" rel="noreferrer">Перейти в Telegram-магазин</a>
    </article>
   </div>
-  <section className="page-community-discord" aria-label="Discord Rusty.Lub" style={{ width: "min(100%, 350px)", margin: "24px auto 0", padding: 0, border: 0, background: "transparent", boxShadow: "none" }}>
-   <h2>Discord-сообщество Rusty.Lub</h2>
-   <p>Посмотри участников и присоединяйся к нашему Discord-серверу прямо здесь.</p>
-   <div style={{ width: "100%", margin: "14px auto 0", overflow: "hidden", borderRadius: 12, background: "#2b2d31" }}>
-    <iframe title="Discord-сервер Rusty.Lub" src="https://discord.com/widget?id=1565555529596543096&theme=dark" width="350" height="420" allowTransparency={true} frameBorder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" style={{ display: "block", width: "100%", height: 420, border: 0 }} />
-   </div>
-  </section>
+  
  </section>;
 }
 export function ServerDetailsPage({ slug = SITE_CONFIG.server.slug }: { slug?: string }) {

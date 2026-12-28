@@ -3183,7 +3183,7 @@ export function registerAdminRoutes({
   };
   const defaultSettings = () => ({
     seo: { title: "Rusty.Lub — европейский сервер Rust Vanilla x1", description: "Сервер Rusty.Lub EU Medium: классический Rust x1, адрес подключения, расписание вайпов и правила.", keywords: "Rusty.Lub, Rust, Vanilla x1, EU Medium, сервер Rust", ogTitle: "Rusty.Lub — EU Medium", ogDescription: "Европейский сервер Rust Vanilla x1.", ogImage: "/brand/rustylub-logo.jpeg", favicon: "/favicon.ico" },
-    public: { logoUrl: "/brand/rustylub-logo.jpeg", contactEmail: "rusty.lub-slq@inbox.ru", discordUrl: "https://discord.gg/rustylub", telegramUrl: "https://t.me/rustylub", battleMetricsUrl: "https://battlemetrics.ru/game/rust/server/54724752?from=widget", rustMapsUrl: "https://rustmaps.com/map/3750_1616269750", serverName: "Rusty.Lub EU Medium", serverAddress: "157.85.85.146:27430", serverHost: "157.85.85.146", serverPort: 27430, serverMode: "Vanilla x1", teamLimit: 12, maxPlayers: 200, region: "Europe", map: "Procedural" },
+    public: { logoUrl: "/brand/rustylub-logo.jpeg", contactEmail: "contact.rustylub@gmail.com", discordUrl: "https://discord.gg/rustylub", telegramUrl: "https://t.me/rustylub", battleMetricsUrl: "https://battlemetrics.ru/game/rust/server/54724752?from=widget", rustMapsUrl: "https://rustmaps.com/map/3750_1616269750", serverName: "Rusty.Lub EU Medium", serverAddress: "157.85.85.146:27430", serverHost: "157.85.85.146", serverPort: 27430, serverMode: "Vanilla x1", teamLimit: 12, maxPlayers: 200, region: "Europe", map: "Procedural" },
     maintenanceMode: false, maintenanceMessage: "Сайт временно на техническом обслуживании.",
     webhooks: [],
     activityPoints: { enabled: true, baseRate: 100, multiplier: 1 },
@@ -3201,7 +3201,7 @@ export function registerAdminRoutes({
     },
     public: {
       logoUrl: safePublicUrl(value?.public?.logoUrl || "/brand/rustylub-logo.jpeg", true) || "/brand/rustylub-logo.jpeg",
-      contactEmail: cleanText(value?.public?.contactEmail || "rusty.lub-slq@inbox.ru", 254),
+      contactEmail: cleanText(value?.public?.contactEmail || "contact.rustylub@gmail.com", 254),
       discordUrl: safePublicUrl(value?.public?.discordUrl || "https://discord.gg/rustylub"),
       telegramUrl: safePublicUrl(value?.public?.telegramUrl || "https://t.me/rustylub"),
       battleMetricsUrl: safePublicUrl(value?.public?.battleMetricsUrl || "https://battlemetrics.ru/game/rust/server/54724752?from=widget"),

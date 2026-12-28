@@ -125,5 +125,29 @@ export function createSupabaseSupportChatsAdapter({ projectUrl, secretKey, fetch
     return rows[0] || null;
   }
 
-  return { listUserConversations, getConversation, getMessages, createOrderConversation, createUserConversation, createAdminConversation, sendMessage, listAdminConversations, getAdminConversation, updateConversation };
+  async function getDiscordLink(discordId) {
+    const id = String(discordId || "").trim();
+    if (!/^[0-9]{17,20}$/.test(id)) return null;
+    const links = await request("discord_links?" + encodeQuery({
+      select: "discord_id,legacy_user_uid,linked_at,payload", discord_id: "eq." + id, limit: "1",
+    }));
+    const link = links[0];
+    if (!link) return null;
+    const steamId64 = String(link.legacy_user_uid || "").replace(/^steam_/, "");
+    if (!/^[0-9]{17}$/.test(steamId64)) return null;
+    const users = await request("app_users?" + encodeQuery({
+      select: "steam_id64,display_name,avatar_url", steam_id64: "eq." + steamId64, limit: "1",
+    }));
+    const user = users[0] || {};
+    const payload = rowObject(link.payload);
+    return {
+      linked: true, discordId: link.discord_id, steamId64,
+      displayName: user.display_name || "Steam Player",
+      avatarUrl: user.avatar_url || null,
+      discordUsername: payload.discordUsername || null,
+      linkedAt: link.linked_at || null,
+    };
+  }
+
+  return { listUserConversations, getConversation, getMessages, createOrderConversation, createUserConversation, createAdminConversation, sendMessage, listAdminConversations, getAdminConversation, updateConversation, getDiscordLink };
 }

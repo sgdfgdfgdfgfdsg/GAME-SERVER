@@ -872,7 +872,7 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
         <h2>{t("Связанные аккаунты", "Linked accounts")}</h2>
         <div className="account-connection-row"><span className="account-connection-icon">S</span><div><strong>Steam</strong><small>{profile.steamId || t("Аккаунт авторизован", "Account authenticated")}</small></div><em className="is-connected">{t("Подключён", "Connected")}</em></div>
         <div className="account-connection-row"><span className="account-connection-icon">D</span><div><strong>Discord</strong><small>{profile.discordUsername || t("Не привязан", "Not linked")}</small></div><em className={profile.discordId ? "is-connected" : ""}>{profile.discordId ? t("Подключён", "Connected") : t("Не подключён", "Not connected")}</em></div>
-        <div className="account-connection-actions">{profile.discordId ? <button className="btn btn-ghost" type="button" onClick={onUnlinkDiscord}>{t("Отвязать Discord", "Unlink Discord")}</button> : <button className="btn btn-red" type="button" onClick={onLinkDiscord}>{t("Привязать Discord", "Link Discord")}</button>}</div>
+        <div className="account-connection-actions">{profile.discordId ? <button className="btn btn-ghost" type="button" onClick={unlinkDiscord}>{t("Отвязать Discord", "Unlink Discord")}</button> : <button className="btn btn-red" type="button" onClick={linkDiscord}>{t("Привязать Discord", "Link Discord")}</button>}</div>
       </section>
       <section className="account-public-profile-settings">
       <small>{t("ПУБЛИЧНЫЙ ПРОФИЛЬ", "PUBLIC PROFILE")}</small>

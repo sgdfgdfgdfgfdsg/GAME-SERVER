@@ -543,61 +543,130 @@ main .gh .gh-news-mini .gh-news-meta { font-size: 12px; }
 @media (max-width: 560px) { main .gh .gh-news-mini { min-height: 230px; } }
 
 
-/* Homepage: server and community are one compact two-column row. */
-main .gh.gh.gh.gh.gh .gh-home-overview {
+/* Homepage compact server + Discord composition, matching the supplied reference proportions. */
+main .gh.gh.gh.gh.gh .gh-home-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
-  align-items: start;
-  gap: clamp(16px, 2vw, 28px);
+  grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
   padding: 0 var(--pad);
+  margin-top: 0;
 }
-main .gh.gh.gh.gh.gh .gh-home-overview > .gh-section {
+main .gh.gh.gh.gh.gh .gh-home-rail,
+main .gh.gh.gh.gh.gh .gh-home-main-panel {
   min-width: 0;
-  padding: clamp(28px, 3vw, 40px) 0 0;
+  min-height: 250px;
+  border: 1px solid var(--gh-line);
+  border-radius: 5px;
+  background: rgb(12 11 10 / 78%);
 }
-main .gh.gh.gh.gh.gh .gh-community-widget > p { margin: 0 0 14px; }
-main .gh.gh.gh.gh.gh .gh-community-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-main .gh.gh.gh.gh.gh .gh-community-links .gh-btn { min-height: 38px; padding: 0 16px; }
-main .gh.gh.gh.gh.gh .gh-community-widget .rl-discord-widget {
-  width: min(100%, 350px);
-  margin: 0;
+main .gh.gh.gh.gh.gh .gh-home-rail { padding: 10px; }
+main .gh.gh.gh.gh.gh .gh-home-rail-tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 0;
+}
+main .gh.gh.gh.gh.gh .gh-home-rail-tabs a {
+  color: var(--gh-text) !important;
+  font-size: clamp(12px, 1vw, 15px);
+  text-decoration: none;
+  white-space: nowrap;
+}
+main .gh.gh.gh.gh.gh .gh-home-rail-tabs a + a { color: #1685ff !important; }
+main .gh.gh.gh.gh.gh .gh-home-rail-image {
+  display: block;
+  height: 194px;
   overflow: hidden;
-  border-radius: 12px;
-  background: #2b2d31;
+  border: 1px solid var(--gh-line);
+  border-radius: 8px;
 }
-main .gh.gh.gh.gh.gh .gh-community-widget .rl-discord-widget iframe {
+main .gh.gh.gh.gh.gh .gh-home-rail-image img {
   display: block;
   width: 100%;
-  max-width: 350px;
-  height: 420px;
-  border: 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
 }
-@media (max-width: 860px) {
-  main .gh.gh.gh.gh.gh .gh-home-overview { grid-template-columns: 1fr; }
-  main .gh.gh.gh.gh.gh .gh-home-overview > .gh-section { padding-top: 30px; }
+main .gh.gh.gh.gh.gh .gh-home-main-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px;
+  gap: clamp(14px, 2vw, 28px);
+  padding: 10px 14px;
 }
-
-
-/* Compact Discord widget beside the server card and inside community cards. */
-main .gh.gh.gh.gh.gh .gh-home-discord .rl-discord-widget {
-  width: min(100%, 300px);
+main .gh.gh.gh.gh.gh .gh-home-server-column,
+main .gh.gh.gh.gh.gh .gh-home-discord-column { min-width: 0; }
+main .gh.gh.gh.gh.gh .gh-home-panel-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 22px;
+  margin-bottom: 8px;
+}
+main .gh.gh.gh.gh.gh .gh-home-panel-heading h2 {
   margin: 0;
+  color: var(--gh-text) !important;
+  font-family: var(--gh-display);
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: none;
+}
+main .gh.gh.gh.gh.gh .gh-home-panel-heading a {
+  color: var(--gh-muted) !important;
+  font-size: 9px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 470px;
+  min-height: 190px;
+  border-radius: 9px;
+}
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-art { display: none; }
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-body {
+  gap: 9px;
+  padding: 14px 16px;
+}
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server h3 { font-size: clamp(17px, 1.5vw, 22px); }
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server p { font-size: 11px; line-height: 1.45; }
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-facts { gap: 6px 12px; }
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-facts dt { font-size: 8px; }
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-facts dd { font-size: 10px; }
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-facts .countdown { gap: 3px; font-size: 10px; }
+main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server-actions .gh-btn {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 10px;
+}
+main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget {
+  width: 170px;
+  max-width: 100%;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 5px;
   background: #2b2d31;
 }
-main .gh.gh.gh.gh.gh .gh-home-discord .rl-discord-widget iframe,
-html body main .page-community .community-discord-embed iframe {
+main .gh.gh.gh.gh.gh .gh-home-discord-column iframe {
   display: block;
-  width: 100%;
-  max-width: 300px;
-  height: 380px;
+  width: 170px;
+  height: 210px;
   border: 0;
 }
-html body main .page-community .community-discord-embed {
-  width: min(100%, 300px);
-  margin-top: 14px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #2b2d31;
+@media (max-width: 900px) {
+  main .gh.gh.gh.gh.gh .gh-home-layout { grid-template-columns: 150px minmax(0, 1fr); }
+  main .gh.gh.gh.gh.gh .gh-home-main-panel { grid-template-columns: minmax(0, 1fr) 150px; }
+  main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget,
+  main .gh.gh.gh.gh.gh .gh-home-discord-column iframe { width: 150px; }
+}
+@media (max-width: 680px) {
+  main .gh.gh.gh.gh.gh .gh-home-layout { grid-template-columns: 1fr; }
+  main .gh.gh.gh.gh.gh .gh-home-rail { min-height: 0; }
+  main .gh.gh.gh.gh.gh .gh-home-rail-image { height: 120px; }
+  main .gh.gh.gh.gh.gh .gh-home-main-panel { grid-template-columns: minmax(0, 1fr); }
+  main .gh.gh.gh.gh.gh .gh-home-server-column .gh-server { max-width: none; }
+  main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget,
+  main .gh.gh.gh.gh.gh .gh-home-discord-column iframe { width: min(100%, 300px); }
+  main .gh.gh.gh.gh.gh .gh-home-discord-column iframe { height: 380px; }
 }

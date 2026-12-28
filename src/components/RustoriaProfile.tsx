@@ -39,11 +39,12 @@ type Props = {
   settingsPanel?: ReactNode;
   activityLogPanel?: ReactNode;
   profileViewsPanel?: ReactNode;
+  supportPanel?: ReactNode;
 };
-type Tab = "stats" | "wipes" | "clan" | "orders" | "logs" | "views" | "settings";
+type Tab = "stats" | "wipes" | "clan" | "orders" | "support" | "logs" | "views" | "settings";
 
 export default function RustoriaProfile({
-  user, viewerUser, apiBase, profile, language, onLogout, onLinkDiscord, onUnlinkDiscord, discordLinked, clan, vipActive = false, vipPermanent = false, vipExpiresAt, ordersPanel, settingsPanel, activityLogPanel, profileViewsPanel, publicMode = false, profileVisibility = "public",
+  user, viewerUser, apiBase, profile, language, onLogout, onLinkDiscord, onUnlinkDiscord, discordLinked, clan, vipActive = false, vipPermanent = false, vipExpiresAt, ordersPanel, settingsPanel, activityLogPanel, profileViewsPanel, supportPanel, publicMode = false, profileVisibility = "public",
 }: Props) {
   const en = language === "en";
   const t = (ru: string, english: string) => en ? english : ru;
@@ -124,9 +125,9 @@ export default function RustoriaProfile({
       </>}
       {(!publicMode || profileVisibility === "public") && <>
       <nav className="rustoria-tabs" aria-label={t("Разделы профиля", "Profile tabs")}>
-        {(publicMode ? (["stats", "wipes"] as Tab[]) : (["stats", "wipes", "clan", "orders", "logs", "views", "settings"] as Tab[])).map((key) =>
+        {(publicMode ? (["stats", "wipes"] as Tab[]) : (["stats", "wipes", "clan", "orders", "support", "logs", "views", "settings"] as Tab[])).map((key) =>
           <button type="button" key={key} className={tab === key ? "active" : ""} onClick={() => setTab(key)}>
-            {key === "stats" ? t("СТАТИСТИКА", "STATS") : key === "wipes" ? t("ВАЙПЫ", "WIPES") : key === "clan" ? t("КОМАНДА", "CLAN") : key === "orders" ? t("ЗАКАЗЫ", "ORDERS") : key === "logs" ? t("МОИ ЛОГИ", "MY LOGS") : key === "views" ? t("ПРОСМОТРЫ", "PROFILE VIEWS") : t("НАСТРОЙКИ", "SETTINGS")}
+            {key === "stats" ? t("СТАТИСТИКА", "STATS") : key === "wipes" ? t("ВАЙПЫ", "WIPES") : key === "clan" ? t("КОМАНДА", "CLAN") : key === "orders" ? t("ЗАКАЗЫ", "ORDERS") : key === "support" ? t("ПОДДЕРЖКА", "SUPPORT") : key === "logs" ? t("МОИ ЛОГИ", "MY LOGS") : key === "views" ? t("ПРОСМОТРЫ", "PROFILE VIEWS") : t("НАСТРОЙКИ", "SETTINGS")}
           </button>
         )}
       </nav>
@@ -182,6 +183,7 @@ export default function RustoriaProfile({
       </section>}
 
       {tab === "orders" && <section className="rustoria-content">{ordersPanel}</section>}
+      {tab === "support" && <section className="rustoria-content">{supportPanel}</section>}
       {tab === "logs" && <section className="rustoria-content">{activityLogPanel}</section>}
       {tab === "views" && <section className="rustoria-content">{profileViewsPanel}</section>}
       {tab === "settings" && <section className="rustoria-content">{settingsPanel}</section>}

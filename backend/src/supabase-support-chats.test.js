@@ -158,5 +158,5 @@ test("Discord account lookup returns only the linked Steam account", async () =>
   assert.equal(account.displayName, "Rusty Player");
   assert.equal(account.discordUsername, "rusty-player");
   assert.equal(calls.length, 2);
-  assert.equal((await adapter.getDiscordLink("invalid")).linked, undefined);
+  assert.equal(await adapter.getDiscordLink("invalid"), null);
 });

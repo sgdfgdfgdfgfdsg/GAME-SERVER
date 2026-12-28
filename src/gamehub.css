@@ -576,3 +576,28 @@ main .gh.gh.gh.gh.gh .gh-community-widget .rl-discord-widget iframe {
   main .gh.gh.gh.gh.gh .gh-home-overview { grid-template-columns: 1fr; }
   main .gh.gh.gh.gh.gh .gh-home-overview > .gh-section { padding-top: 30px; }
 }
+
+
+/* Compact Discord widget beside the server card and inside community cards. */
+main .gh.gh.gh.gh.gh .gh-home-discord .rl-discord-widget {
+  width: min(100%, 300px);
+  margin: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #2b2d31;
+}
+main .gh.gh.gh.gh.gh .gh-home-discord .rl-discord-widget iframe,
+html body main .page-community .community-discord-embed iframe {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: 380px;
+  border: 0;
+}
+html body main .page-community .community-discord-embed {
+  width: min(100%, 300px);
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #2b2d31;
+}

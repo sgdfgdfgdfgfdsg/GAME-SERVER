@@ -591,19 +591,27 @@ main .gh.gh.gh.gh.gh .gh-home-rail-image img {
 }
 main .gh.gh.gh.gh.gh .gh-home-main-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 170px;
-  gap: clamp(14px, 2vw, 28px);
+  grid-template-columns: minmax(0, 470px) 170px;
+  justify-content: center;
+  align-content: start;
+  gap: clamp(28px, 4vw, 64px);
   padding: 10px 14px;
 }
 main .gh.gh.gh.gh.gh .gh-home-server-column,
 main .gh.gh.gh.gh.gh .gh-home-discord-column { min-width: 0; }
 main .gh.gh.gh.gh.gh .gh-home-panel-heading {
+  position: relative;
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: center;
   gap: 10px;
   min-height: 22px;
   margin-bottom: 8px;
+}
+main .gh.gh.gh.gh.gh .gh-home-panel-heading a {
+  position: absolute;
+  right: 0;
+  top: 2px;
 }
 main .gh.gh.gh.gh.gh .gh-home-panel-heading h2 {
   margin: 0;
@@ -654,9 +662,13 @@ main .gh.gh.gh.gh.gh .gh-home-discord-column iframe {
   height: 210px;
   border: 0;
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) and (min-width: 681px) {
   main .gh.gh.gh.gh.gh .gh-home-layout { grid-template-columns: 150px minmax(0, 1fr); }
-  main .gh.gh.gh.gh.gh .gh-home-main-panel { grid-template-columns: minmax(0, 1fr) 150px; }
+  main .gh.gh.gh.gh.gh .gh-home-main-panel {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    justify-content: stretch;
+    gap: 16px;
+  }
   main .gh.gh.gh.gh.gh .gh-home-discord-column .rl-discord-widget,
   main .gh.gh.gh.gh.gh .gh-home-discord-column iframe { width: 150px; }
 }

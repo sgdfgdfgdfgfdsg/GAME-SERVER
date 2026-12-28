@@ -4207,6 +4207,7 @@ app.post("/internal/vip/reconcile", async (req, res) => {
 
 
 const DISCORD_BOT_INTEGRATION_SECRET = String(process.env.DISCORD_BOT_INTEGRATION_SECRET || "").trim();
+if (DISCORD_BOT_INTEGRATION_SECRET && DISCORD_BOT_INTEGRATION_SECRET.length < 32) throw new Error("DISCORD_BOT_INTEGRATION_SECRET must contain at least 32 characters.");
 function authorizeDiscordBot(req, res, next) {
   const supplied = String(req.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const expected = DISCORD_BOT_INTEGRATION_SECRET;

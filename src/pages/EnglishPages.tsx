@@ -48,6 +48,7 @@ export function CommunityPageEn() {
    <article className="server-card"><h2>Communities</h2>
     <p>Telegram — news, announcements and important updates.</p><a className="text-link" href="https://t.me/rustylub" target="_blank" rel="noreferrer">Open Telegram</a>
     <p>Discord — player community, news and support.</p><a className="text-link" href="https://discord.gg/rustylub" target="_blank" rel="noreferrer">Open Discord</a>
+    <div className="community-discord-embed"><iframe title="Rusty.Lub Discord community" src="https://discord.com/widget?id=1565555529596543096&theme=dark" width="300" height="380" allowTransparency={true} frameBorder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" /></div>
    </article>
    <article className="server-card"><h2>Website and tools</h2>
     <p>Rusty.Lub information website.</p><a className="text-link" href="https://rusty-lub.online" target="_blank" rel="noreferrer">rusty-lub.online</a>

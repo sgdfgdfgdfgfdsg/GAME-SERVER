@@ -571,7 +571,8 @@ main .gh.gh.gh.gh.gh .gh-home-panel-heading h2 {
   font-weight: 500;
 }
 main .gh.gh.gh.gh.gh .gh-home-discord-card .rl-discord-widget {
-  width: 170px;
+  width: 150px;
+  height: 185px;
   max-width: 100%;
   margin-top: 10px;
   overflow: hidden;
@@ -583,6 +584,8 @@ main .gh.gh.gh.gh.gh .gh-home-discord-card iframe {
   width: 170px;
   height: 210px;
   border: 0;
+  transform: scale(.88);
+  transform-origin: top left;
 }
 main .gh.gh.gh.gh.gh .gh-home-panel-heading {
   display: flex;

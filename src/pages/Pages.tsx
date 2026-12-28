@@ -235,7 +235,7 @@ export function LinkPage() {
  </section>;
 }
 export function LeaderboardsPage() {
- return <section className="content-section page-section"><PageTitle title={"Рейтинг игроков"} subtitle="Статистика с игрового сервера: текущий вайп, архив предыдущих вайпов и общие показатели за всё время." /><PlayerLeaderboard lang="ru" /></section>;
+ return <section className="content-section page-section rl-leaderboard-page"><header className="rl-leaderboard-hero"><div><span>RUSTY.LUB / PLAYER DATA</span><h1>Рейтинг игроков</h1><p>Игровые показатели сервера, результаты текущего вайпа и история предыдущих периодов.</p></div><div className="rl-leaderboard-hero-note"><small>ОБНОВЛЕНИЕ</small><strong>Каждую минуту</strong><span>Данные игрового сервера</span></div></header><PlayerLeaderboard lang="ru" /></section>;
 }
 export function StorePage() {
   const vipSaleActive = Date.now() < Date.parse(VIP_SALE_END_AT);

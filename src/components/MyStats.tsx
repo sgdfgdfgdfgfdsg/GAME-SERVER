@@ -43,7 +43,7 @@ const SECTIONS: { id: Category; title: string; titleEn: string; tone: string; me
 export default function MyStats({ user, publicId, apiBase, language, view = "wipes" }: Props) {
  const en = language === "en", t = (ru: string, english: string) => en ? english : ru;
  const [data,setData] = useState<MyStatsData|null>(null), [failed,setFailed] = useState(false);
- const [category,setCategory] = useState<Category>("pvp"), [server,setServer] = useState("rustylub-eu-medium"), [scope,setScope] = useState<"current"|"alltime">("current");
+ const [category,setCategory] = useState<Category>("pvp"), [server,setServer] = useState("rustylub-eu-medium"), [period,setPeriod] = useState("current");
  useEffect(() => { if (!apiBase || !user) return; let active=true; setData(null); setFailed(false);
   const request = user!.getIdToken().then(token => fetch(
    publicId ? apiBase+"/public/profiles/"+encodeURIComponent(publicId)+"/player-stats" : apiBase+"/me/player-stats",
@@ -55,8 +55,10 @@ export default function MyStats({ user, publicId, apiBase, language, view = "wip
  const locale=en?"en-GB":"ru-RU", playtime=(s:number)=>Math.floor(Math.max(0,s)/3600)+t("ч, ","h, ")+Math.floor(Math.max(0,s)/60)%60+t("м","m");
  const wipeName=(w:StatRow)=>{const date=w.startedAt?new Intl.DateTimeFormat(locale,{day:"numeric",month:"long"}).format(new Date(w.startedAt)):"";const kind=w.kind==="global"?t("Глобальный вайп","Global wipe"):w.kind==="map"?t("Карта","Map"):t("С начала учёта","Since tracking began");return date?kind+", "+date:kind;};
  const current=useMemo(()=>data?.current??data?.wipes?.[0]??null,[data]);
- const selectedStats=scope==="alltime"?data?.alltime:current;
+ const selectedWipe=period==="current"?current:period==="alltime"?null:data?.wipes.find(w=>w.wipeId===period)??null;
+ const selectedStats=period==="alltime"?data?.alltime:selectedWipe;
  const activeSection=SECTIONS.find(section=>section.id===category) || SECTIONS[0];
+ const periodLabel=(w:StatRow)=>{const date=w.startedAt?new Intl.DateTimeFormat(locale,{day:"numeric",month:"short",year:"numeric"}).format(new Date(w.startedAt)):"";const kind=w.kind==="global"?t("Глобальный","Global"):w.kind==="map"?t("Карта","Map"):t("Период","Period");return [kind,date].filter(Boolean).join(" · ");};
  const format=(metric:Metric)=>{const value=Number(selectedStats?.[metric.key]||0);return metric.time?playtime(value):value.toLocaleString(locale);};
  return <section data-stat-schema="rustylub-player-stats-v3" className={"my-stats "+(view==="overview"?"my-stats-overview":"my-stats-wipes")}>
  {view==="overview"?<>
@@ -64,11 +66,8 @@ export default function MyStats({ user, publicId, apiBase, language, view = "wip
    <div className="stats-dashboard-filters"><label><span>{t("СЕРВЕР","SERVER")}</span><select value={server} onChange={e=>setServer(e.target.value)}><option value="rustylub-eu-medium">Rusty.Lub EU Medium</option></select></label></div>
   </div>
   <div className="stats-overview-controls">
-    <nav className="stats-mode-tabs" aria-label={t("Период статистики","Statistics period")}>
-     <button type="button" className={scope==="current"?"is-active":""} aria-pressed={scope==="current"} onClick={()=>setScope("current")}>{t("ТЕКУЩИЙ ВАЙП","CURRENT WIPE")}</button>
-     <button type="button" className={scope==="alltime"?"is-active":""} aria-pressed={scope==="alltime"} onClick={()=>setScope("alltime")}>{t("ЗА ВСЁ ВРЕМЯ","ALL TIME")}</button>
-    </nav>
-    <div className="stats-selected-server"><div><strong>Rusty.Lub EU Medium</strong><span>{t("Европа","Europe")} · {scope==="alltime"?t("За всё время","All time"):t("Текущий вайп","Current wipe")}</span></div><span className="stats-live-mark"><i/> {t("СТАТИСТИКА ИГРОКА","PLAYER STATS")}</span></div>
+    <div className="stats-archive"><label htmlFor="profile-stats-period">{t("ВЫБРАТЬ ВАЙП","SELECT WIPE")}</label><select id="profile-stats-period" value={period} onChange={e=>setPeriod(e.target.value)}><option value="current">{t("Текущий вайп","Current wipe")}</option>{(data?.wipes||[]).filter(w=>w.wipeId&&w.wipeId!==current?.wipeId).map(w=><option key={w.wipeId} value={w.wipeId}>{periodLabel(w)}</option>)}<option value="alltime">{t("За всё время","All time")}</option></select></div>
+    <div className="stats-selected-server"><div><strong>Rusty.Lub EU Medium</strong><span>{t("Европа","Europe")} · {period==="alltime"?t("За всё время","All time"):period==="current"?t("Текущий вайп","Current wipe"):selectedWipe?periodLabel(selectedWipe):t("Нет данных","No data")}</span></div><span className="stats-live-mark"><i/> {t("СТАТИСТИКА ИГРОКА","PLAYER STATS")}</span></div>
    </div>
    {selectedStats && !failed && <div className="stats-summary-grid">
     <article><small>{t("УБИЙСТВА","KILLS")}</small><strong>{Number(selectedStats.kills || 0).toLocaleString(locale)}</strong></article>
@@ -81,7 +80,7 @@ export default function MyStats({ user, publicId, apiBase, language, view = "wip
    </nav>
    {failed?<p className="stats-message" role="status">{t("Не удалось получить статистику. Попробуй позже.","Could not load your statistics. Try again later.")}</p>
    :!data?<p className="stats-message" role="status">{t("Загружаем статистику…","Loading statistics…")}</p>
-   :!selectedStats?<div className="stats-empty"><strong>{scope==="alltime"?t("Общая статистика пока пуста","No all-time statistics yet"):t("Нет данных за текущий вайп","No current wipe data")}</strong><p>{t("Статистика появится после игры на сервере.","Statistics will appear after you play on the server.")}</p></div>
+   :!selectedStats?<div className="stats-empty"><strong>{period==="alltime"?t("Общая статистика пока пуста","No all-time statistics yet"):period==="current"?t("Нет данных за текущий вайп","No current wipe data"):t("Нет данных за выбранный вайп","No data for the selected wipe")}</strong><p>{t("Статистика появится после игры на сервере.","Statistics will appear after you play on the server.")}</p></div>
    :<><h3 className={"stats-section-title tone-"+activeSection.tone}>{en?activeSection.titleEn:activeSection.title}</h3><div className={"stats-metric-grid stats-rustoria-grid tone-"+activeSection.tone}>
     {activeSection.metrics.map(metric=><article key={metric.key}><small>{en?metric.labelEn:metric.label}</small><strong>{format(metric)}</strong></article>)}
    </div></>}

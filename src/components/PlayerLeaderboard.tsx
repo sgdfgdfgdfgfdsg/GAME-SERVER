@@ -114,8 +114,9 @@ export const GROUP_METRICS: Record<Group, string[]> = {
 export default function PlayerLeaderboard({ lang }: Props) {
   const t = labels[lang];
   const locale = lang === "ru" ? "ru-RU" : "en-GB";
-  const [scope, setScope] = useState<Scope>("current");
-  const [wipeId, setWipeId] = useState("");
+  const [period, setPeriod] = useState("current");
+  const scope: Scope = period === "alltime" ? "alltime" : "current";
+  const wipeId = period !== "current" && period !== "alltime" ? period : "";
   const [query, setQuery] = useState("");
   const [tableSort, setTableSort] = useState<string>("kills");
   const [players, setPlayers] = useState<Player[]>([]);
@@ -159,6 +160,7 @@ export default function PlayerLeaderboard({ lang }: Props) {
   }, [scope, wipeId]);
 
   const selectedWipe = useMemo(() => wipes.find((wipe) => wipe.wipeId === wipeId), [wipes, wipeId]);
+  const periodLabel = (wipe: Wipe) => [wipe.kind === "global" ? (lang === "ru" ? "Глобальный вайп" : "Global wipe") : wipe.kind === "map" ? (lang === "ru" ? "Карта" : "Map") : wipe.label, wipe.startedAt ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(wipe.startedAt)) : ""].filter(Boolean).join(" · ");
   const nameOf = (p: Player) => p.displayName === "__anonymous__" ? t.anonymous : p.displayName;
   const fmt = (n: Num) => n == null ? "—" : n.toLocaleString(locale);
 
@@ -186,18 +188,15 @@ export default function PlayerLeaderboard({ lang }: Props) {
 
   return <section className="player-stats lb" aria-label={t.title}>
     <div className="lb-toolbar">
-      <div className="stats-scope" role="group" aria-label={lang === "ru" ? "Период статистики" : "Statistics period"}>
-        <button type="button" className={scope === "current" ? "is-active" : ""} onClick={() => { setScope("current"); setWipeId(""); }}>{t.current}</button>
-        <button type="button" className={scope === "alltime" ? "is-active" : ""} onClick={() => { setScope("alltime"); setWipeId(""); }}>{t.alltime}</button>
-      </div>
-      {scope === "current" && wipes.length > 0 && <div className="stats-archive">
-        <label htmlFor="stats-wipe">{t.wipeHistory}</label>
-        <select id="stats-wipe" value={wipeId} onChange={(event) => setWipeId(event.target.value)}>
-          <option value="">{t.currentPeriod}</option>
-          {wipes.map((wipe) => <option key={wipe.wipeId} value={wipe.wipeId}>{wipe.label}{wipe.kind === "global" ? " · Global" : wipe.kind === "map" ? " · Map" : ""}</option>)}
+      <div className="stats-archive">
+        <label htmlFor="stats-wipe">{lang === "ru" ? "Выбрать вайп" : "Select wipe"}</label>
+        <select id="stats-wipe" value={period} onChange={(event) => setPeriod(event.target.value)}>
+          <option value="current">{t.current}</option>
+          {wipes.map((wipe) => <option key={wipe.wipeId} value={wipe.wipeId}>{periodLabel(wipe)}</option>)}
+          <option value="alltime">{t.alltime}</option>
         </select>
         {selectedWipe?.startedAt && <span>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(selectedWipe.startedAt))}</span>}
-      </div>}
+      </div>
     </div>
     {loading && players.length === 0 ? <div role="status" aria-live="polite" aria-busy="true"><span className="sr-only">{t.loading}</span><div className="sk-grid"><i className="sk sk-card" /><i className="sk sk-card" /><i className="sk sk-card" /></div><i className="sk sk-row" /><i className="sk sk-row" /><i className="sk sk-row" /><i className="sk sk-row" /></div>
       : failed ? <div className="ui-empty" role="alert"><strong>{t.error}</strong>{failInfo && <small>{failInfo}</small>}</div>

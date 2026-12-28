@@ -180,15 +180,10 @@ export default function HomeHub({ lang }: { lang: Lang }) {
         <div className="gh-head"><h2>{en ? "Servers" : "Серверы"}</h2><a href={prefix + "/servers"}>{en ? "All details →" : "Подробнее →"}</a></div>
         <ServerCard server={server} lang={lang} />
       </section>
-      <section className="gh-section gh-community-widget" aria-labelledby="gh-community-title">
-        <div className="gh-head"><h2 id="gh-community-title">{en ? "Community" : "Сообщество Rusty.Lub"}</h2><a href={prefix + "/community"}>{en ? "All platforms →" : "Все площадки →"}</a></div>
-        <p>{en ? "News, player chat and community support." : "Новости, общение игроков и помощь сообщества."}</p>
-        <div className="gh-community-links">
-          <a className="gh-btn gh-btn-outline" href="https://t.me/rustylub" target="_blank" rel="noreferrer">Telegram</a>
-          <a className="gh-btn gh-btn-outline" href={discord} target="_blank" rel="noreferrer">Discord</a>
-        </div>
+      <section className="gh-section gh-home-discord" aria-labelledby="gh-home-discord-title">
+        <div className="gh-head"><h2 id="gh-home-discord-title">Discord</h2><a href={discord} target="_blank" rel="noreferrer">{en ? "Join community →" : "Присоединиться →"}</a></div>
         <div className="rl-discord-widget">
-          <iframe title={en ? "Rusty.Lub Discord community" : "Discord-сообщество Rusty.Lub"} src="https://discord.com/widget?id=1565555529596543096&theme=dark" width="350" height="420" allowTransparency={true} frameBorder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" />
+          <iframe title={en ? "Rusty.Lub Discord community" : "Discord-сообщество Rusty.Lub"} src="https://discord.com/widget?id=1565555529596543096&theme=dark" width="300" height="380" allowTransparency={true} frameBorder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" />
         </div>
       </section>
     </div>

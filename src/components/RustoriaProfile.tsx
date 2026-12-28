@@ -68,11 +68,12 @@ export default function RustoriaProfile({
   return <div className="rustoria-page rl-profile-page">
     <div className="rl-profile-layout">
       <header className="rl-profile-hero">
+        <div className="rl-profile-hero-label"><span>{t("ЛИЧНЫЙ КАБИНЕТ","PLAYER ACCOUNT")}</span><span className="rl-profile-secure"><i />{t("АККАУНТ STEAM ПОДКЛЮЧЁН","STEAM ACCOUNT CONNECTED")}</span></div>
         <div className="rl-profile-identity">
           {avatarUrl ? <img className="rustoria-avatar" src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : <div className="rustoria-avatar rustoria-avatar-fallback">{displayName.slice(0,1).toUpperCase()}</div>}
           <div className="rustoria-profile-title">
-            <div className="rustoria-eyebrow">{t("ЛИЧНЫЙ КАБИНЕТ","PLAYER ACCOUNT")}</div>
             <h1 className="rustoria-full-player-name" title={displayName}>{displayName}</h1>
+            <p className="rl-profile-description">{t("Управляй игровым аккаунтом, настройками и активностью в Rusty.Lub.","Manage your game account, settings and Rusty.Lub activity.")}</p>
             <div className="rl-profile-identifiers">
               <span className="rustoria-user-id">ID Rusty.Lub: {publicId || t("выдаётся…","being issued…")}</span>
               <button type="button" onClick={copyId} disabled={!publicId} aria-label={t("Скопировать ID игрока","Copy player ID")}>▣</button>
@@ -82,7 +83,7 @@ export default function RustoriaProfile({
           </div>
         </div>
         <div className="rl-profile-hero-actions">
-          <span className="rustoria-private-pill"><i />{publicMode && profileVisibility === "private" ? t("ЗАКРЫТЫЙ ПРОФИЛЬ","PRIVATE PROFILE") : t("STEAM ПОДКЛЮЧЁН","STEAM CONNECTED")}</span>
+          <span className="rustoria-private-pill"><i />{publicMode && profileVisibility === "private" ? t("ЗАКРЫТЫЙ ПРОФИЛЬ","PRIVATE PROFILE") : t("ПРОФИЛЬ АКТИВЕН","PROFILE ACTIVE")}</span>
           {!publicMode && <div className="rl-profile-account-actions">
             <button type="button" className="rustoria-discord-button" onClick={onLinkDiscord}>{discordLinked ? t("Перепривязать Discord","Reconnect Discord") : t("Привязать Discord","Link Discord")}</button>
             {discordLinked && <button type="button" onClick={onUnlinkDiscord}>{t("Отвязать","Unlink")}</button>}
@@ -99,11 +100,11 @@ export default function RustoriaProfile({
           {!publicMode && publicId && !/\/profile\/RL-\d{6,}$/.test(window.location.pathname) && <a className="rustoria-public-profile-link" href={"/profile/" + encodeURIComponent(publicId)}>{t("Публичная страница","Public profile")} ↗</a>}
         </section>}
         {(!publicMode || profileVisibility === "public") && <nav className="rustoria-tabs rl-profile-nav" aria-label={t("Разделы профиля","Profile sections")}>
-          <div className="rl-nav-caption">{t("АККАУНТ","ACCOUNT")}</div>
+          <div className="rl-nav-caption"><span>{t("РАЗДЕЛЫ КАБИНЕТА","ACCOUNT SECTIONS")}</span><small>{t("Выбери нужный раздел","Choose a section")}</small></div>
           {(publicMode ? (["stats","wipes"] as Tab[]) : (["stats","wipes","clan","orders","support","logs","views","settings"] as Tab[])).map((key) =>
             <button type="button" key={key} className={tab === key ? "active" : ""} onClick={() => setTab(key)}>
               <span className="rl-nav-symbol" aria-hidden="true">{key === "stats" ? "▥" : key === "wipes" ? "◷" : key === "clan" ? "♧" : key === "orders" ? "▤" : key === "support" ? "✉" : key === "logs" ? "⌁" : key === "views" ? "◉" : "⚙"}</span>
-              {key === "stats" ? t("Обзор","Overview") : key === "wipes" ? t("История вайпов","Wipe history") : key === "clan" ? t("Мой клан","My clan") : key === "orders" ? t("Покупки","Purchases") : key === "support" ? t("Поддержка","Support") : key === "logs" ? t("История действий","Activity") : key === "views" ? t("Просмотры профиля","Profile views") : t("Настройки","Settings")}
+              {key === "stats" ? t("Статистика","Statistics") : key === "wipes" ? t("История вайпов","Wipe history") : key === "clan" ? t("Команда и клан","Team & clan") : key === "orders" ? t("История покупок","Purchase history") : key === "support" ? t("Центр поддержки","Support center") : key === "logs" ? t("Журнал действий","Activity log") : key === "views" ? t("Кто смотрел профиль","Profile views") : t("Настройки аккаунта","Account settings")}
               {tab === key && <i aria-hidden="true" />}
             </button>
           )}

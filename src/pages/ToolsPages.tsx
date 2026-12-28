@@ -190,8 +190,8 @@ export function RaidTool({ lang }: { lang: Lang }) {
     <div className="tl-raid-workspace">
       <section className="tl-raid-picker" aria-label={tr(lang, "Выбор целей рейда", "Raid target selection")}>
         <div className="tl-raid-section-head">
-          <div><span className="tl-raid-eyebrow">{tr(lang, "ШАГ 1", "STEP 1")}</span><h2>{tr(lang, "Что будем взрывать?", "What are you raiding?")}</h2><p>{tr(lang, "Добавляй объекты из разных категорий. Выбор не сбрасывается при переключении.", "Add targets from different categories. Your selection stays when switching categories.")}</p></div>
-          <div className="tl-raid-counter"><b>{num(objectCount, lang)}</b><span>{tr(lang, "объектов", "objects")}</span><small>{num(selected.length, lang)} {tr(lang, "типов", "types")}</small></div>
+          <div><h2>{tr(lang, "Выберите объекты", "Choose targets")}</h2><p>{tr(lang, "Добавляйте нужные конструкции. Количество можно изменить сразу в карточке.", "Add structures and adjust quantities directly on each card.")}</p></div>
+          <div className="tl-raid-counter"><b>{num(objectCount, lang)}</b><span>{tr(lang, "выбрано", "selected")}</span><small>{num(selected.length, lang)} {tr(lang, "позиций", "items")}</small></div>
         </div>
         <div className="tl-raid-toolbar">
           <div className="tl-seg" role="group" aria-label={tr(lang, "Категории", "Categories")}>
@@ -213,7 +213,7 @@ export function RaidTool({ lang }: { lang: Lang }) {
       </section>
 
       <aside className="tl-raid-summary" aria-label={tr(lang, "Расчёт рейда", "Raid calculation")}>
-        <div className="tl-raid-summary-head"><div><span className="tl-raid-eyebrow">{tr(lang, "ШАГ 2", "STEP 2")}</span><h2>{tr(lang, "Расчёт рейда", "Raid estimate")}</h2></div><button type="button" className="tl-raid-clear" onClick={clearAll} disabled={selected.length === 0}>{tr(lang, "Очистить всё", "Clear all")}</button></div>
+        <div className="tl-raid-summary-head"><div><h2>{tr(lang, "Ваш рейд", "Your raid")}</h2><p>{tr(lang, "Настройте способ и получите точный список ресурсов.", "Choose a method and get the required resources.")}</p></div><button type="button" className="tl-raid-clear" onClick={clearAll} disabled={selected.length === 0}>{tr(lang, "Сбросить", "Reset")}</button></div>
         <div className="tl-raid-method">
           <label>{tr(lang, "Способ разрушения", "Raid method")}</label>
           <select value={method} onChange={(e) => setMethod(e.target.value as "best" | WeaponId)}>

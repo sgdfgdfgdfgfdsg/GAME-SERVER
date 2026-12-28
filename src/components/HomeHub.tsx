@@ -176,26 +176,18 @@ export default function HomeHub({ lang }: { lang: Lang }) {
 
 
     <div className="gh-home-layout">
-      <aside className="gh-home-rail" aria-label={en ? "Server and Discord shortcuts" : "Сервер и Discord"}>
-        <nav className="gh-home-rail-tabs">
-          <a href="#servers">{en ? "Servers" : "Серверы"}</a>
-          <a href={discord} target="_blank" rel="noreferrer">DISCORD</a>
-        </nav>
-        <a className="gh-home-rail-image" href={prefix + "/servers"} aria-label={en ? "Open servers" : "Открыть серверы"}>
-          <img src="/brand/hero-bg-poster.jpg" alt="" loading="lazy" />
-        </a>
-      </aside>
-      <section className="gh-home-main-panel" id="servers" aria-label={en ? "Server and Discord" : "Сервер и Discord"}>
-        <div className="gh-home-server-column">
-          <div className="gh-home-panel-heading"><h2>{en ? "Servers" : "СЕРВЕРЫ"}</h2><a href={prefix + "/servers"}>{en ? "Details →" : "ПОДРОБНЕЕ →"}</a></div>
-          <ServerCard server={server} lang={lang} />
+      <section className="gh-home-discord-card" aria-label={en ? "Discord server" : "Discord сервер"}>
+        <h2>{en ? "Discord server" : "Discord сервер"}</h2>
+        <div className="rl-discord-widget">
+          <iframe title={en ? "Rusty.Lub Discord server" : "Discord сервер Rusty.Lub"} src="https://discord.com/widget?id=1565555529596543096&theme=dark" width="170" height="210" allowTransparency={true} frameBorder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" />
         </div>
-        <div className="gh-home-discord-column">
-          <div className="gh-home-panel-heading"><h2>Discord</h2><a href={discord} target="_blank" rel="noreferrer">{en ? "Join →" : "ПРИСОЕДИНИТЬСЯ →"}</a></div>
-          <div className="rl-discord-widget">
-            <iframe title={en ? "Rusty.Lub Discord community" : "Discord-сообщество Rusty.Lub"} src="https://discord.com/widget?id=1565555529596543096&theme=dark" width="170" height="210" allowTransparency={true} frameBorder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy" />
-          </div>
+      </section>
+      <section className="gh-home-server-panel" id="servers" aria-label={en ? "Game server" : "Игровой сервер"}>
+        <div className="gh-home-panel-heading">
+          <h2>{en ? "Servers" : "СЕРВЕРЫ"}</h2>
+          <a href={prefix + "/servers"}>{en ? "Details →" : "ПОДРОБНЕЕ →"}</a>
         </div>
+        <ServerCard server={server} lang={lang} />
       </section>
     </div>
 

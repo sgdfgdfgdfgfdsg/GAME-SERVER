@@ -108,6 +108,16 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   };
   const [path, setPath] = useState(getPath);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  useEffect(() => {
+    try { if (localStorage.getItem("theme") === "light") { setTheme("light"); document.documentElement.dataset.theme = "light"; } } catch { /* storage unavailable */ }
+  }, []);
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch { /* storage unavailable */ }
+  };
   const [signedIn, setSignedIn] = useState(false);
   const [userPublicId, setUserPublicId] = useState("");
   const [analyticsConsent, setAnalyticsConsent] = useState<boolean | null>(null);
@@ -335,7 +345,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
   const cmsRoute = CMS_ROUTE_DEFINITIONS.find((route) => route.cms && route.path === routePath);
   const cmsRouteFallback = cmsRoute ? <section className="content-section page-section"><div className="server-card"><p className="eyebrow">RUSTY.LUB</p><h1>{isEnglish ? cmsRoute.titleEn : cmsRoute.title}</h1><p>{isEnglish ? "This page is being prepared. Its published content will appear here." : "Страница готовится. Опубликованный материал появится здесь."}</p></div></section> : null;
   const activePage = (routePath === "/leaderboards" || Boolean(playerStatsKey)) && !isStatsOwner
-    ? <section className="content-section page-section"><div className="server-card"><h1>{isEnglish ? "Statistics temporarily hidden" : "Статистика временно скрыта"}</h1><p>{isEnglish ? "Technical work is in progress. The completion date is currently unknown." : "Идут технические работы. Срок завершения пока неизвестен."}</p></div></section>
+    ? <section className="content-section page-section lt-page lt-notice"><div className="server-card"><h1>{isEnglish ? "Statistics temporarily hidden" : "Статистика временно скрыта"}</h1><p>{isEnglish ? "Technical work is in progress. The completion date is currently unknown." : "Идут технические работы. Срок завершения пока неизвестен."}</p></div></section>
     : currentPages[routePath] ?? (playerStatsKey ? <PlayerPage playerKey={playerStatsKey} lang={isEnglish ? "en" : "ru"} /> : null) ?? (publicProfileId ? <PublicPlayerProfile publicId={publicProfileId} language={isEnglish ? "en" : "ru"} /> : null) ?? dynamicServerPage;
 
   const navLink = ([url, label]: NavItem) => <a key={url} href={localize(url)} aria-current={routePath === url || (url === "/store" && routePath.startsWith("/store/")) ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</a>;
@@ -368,6 +378,7 @@ function App({ initialPath }: { initialPath?: string } = {}) {
       <div className="header-actions">
         <a className="play-button" href={"steam://connect/" + (publicConfig?.server?.serverAddress || SITE_CONFIG.server.address)}>{isEnglish ? "Play" : "Играть"}</a>
         <a className="language-switch" href={languageHref} lang={isEnglish ? "ru" : "en"} aria-label={isEnglish ? "Switch to Russian" : "Switch to English"}>{isEnglish ? "RU" : "EN"}</a>
+        <button type="button" className="theme-switch" onClick={toggleTheme} aria-pressed={theme === "light"} aria-label={isEnglish ? "Light theme" : "Светлая тема"}>{theme === "light" ? "☾" : "☀"}</button>
         {signedIn && <NotificationsBell language={isEnglish ? "en" : "ru"} />}
         <a className="steam-button" href={signedIn && userPublicId ? (isEnglish ? "/en" : "") + "/profile/" + userPublicId : localize("/account")}>{signedIn ? (isEnglish ? "My profile" : "Мой профиль") : (isEnglish ? "Sign in with Steam" : "Войти через Steam")}</a>
       </div>

@@ -1,0 +1,718 @@
+/* Dimmed light theme. Applies only with html[data-theme="light"]; the dark theme is untouched. */
+/* ===============================================================
+   LIGHT CINEMA theme (chosen direction).
+   Light surfaces everywhere; the video is brightened and washed so
+   it reads as a light, airy film rather than a dark one.
+   Dark theme is kept above and can be restored later by removing
+   this block.
+   =============================================================== */
+html[data-theme="light"] {
+  --ink: #141416;
+  --gh-bg: #d8d5ce;
+  --gh-surface: #e7e4dd;
+  --gh-surface-2: #cdcac2;
+  --gh-line: rgba(20, 20, 22, 0.12);
+  --gh-text: #141416;
+  --gh-muted: #4f4f56;
+  --gh-accent: #c8281f;
+  --gh-accent-hover: #a81f18;
+  --black: #d8d5ce;
+  --stone: #d8d5ce;
+  --slab: #e7e4dd;
+  --panel: #e7e4dd;
+  --silver: #141416;
+  --muted: #4f4f56;
+  --line: rgba(20, 20, 22, 0.12);
+  --red: #c8281f;
+  --red-bright: #a81f18;
+  --accent: #c8281f;
+  --accent-hover: #a81f18;
+  --accent-soft: rgba(200, 40, 31, 0.1);
+  color-scheme: light;
+}
+html[data-theme="light"] body { background: #d8d5ce !important; color: #141416; }
+html[data-theme="light"] body .app-shell { background: #d8d5ce !important; }
+
+html[data-theme="light"] body .wipe-banner,
+html[data-theme="light"] body .site-banner { background: #e7e4dd !important; color: #4a4a52 !important; border-bottom: 1px solid rgba(20,20,22,.1) !important; }
+
+html[data-theme="light"] body .header { background: rgba(216,213,206, 0.78) !important; border-bottom: 1px solid rgba(20, 20, 22, 0.08) !important; }
+html[data-theme="light"] body .main-nav a,
+html[data-theme="light"] body .main-nav button { color: #4a4a52 !important; }
+html[data-theme="light"] body .main-nav a:hover,
+html[data-theme="light"] body .main-nav a[aria-current="page"],
+html[data-theme="light"] body .main-nav a.active { color: #141416 !important; }
+
+html[data-theme="light"] body .server-card,
+html[data-theme="light"] body .gh-server,
+html[data-theme="light"] body .page-panel,
+html[data-theme="light"] body .shop-card,
+html[data-theme="light"] body .lb-table,
+html[data-theme="light"] body .gh-bento li {
+  background: #e7e4dd !important;
+  border: 1px solid rgba(20, 20, 22, 0.1) !important;
+  box-shadow: 0 1px 0 rgba(20, 20, 22, 0.03) !important;
+}
+
+html[data-theme="light"] body .site-footer { background: #d8d5ce !important; border-top: 1px solid rgba(20, 20, 22, 0.1) !important; color: #4f4f56 !important; }
+html[data-theme="light"] body .site-footer a { color: #2a2a30 !important; }
+html[data-theme="light"] body .site-footer a:hover { color: #000 !important; }
+
+/* Home hero: brightened, washed film with a light fade into the page */
+
+/* Light cinema: fix text and surfaces that older dark rules left behind */
+html[data-theme="light"] body .header .gh-btn-outline,
+html[data-theme="light"] body .header .btn-outline,
+html[data-theme="light"] body .header button.lang,
+html[data-theme="light"] body .header .gh-btn-ghost { color: #141416 !important; border-color: rgba(20, 20, 22, 0.28) !important; background: transparent !important; }
+html[data-theme="light"] body .header .gh-btn-primary,
+html[data-theme="light"] body .header .btn-primary { color: #ffffff !important; }
+html[data-theme="light"] body main h1,
+html[data-theme="light"] body main h2,
+html[data-theme="light"] body main .page-heading h1,
+html[data-theme="light"] body main .page-title h1 { color: #141416 !important; }
+html[data-theme="light"] body main .page-heading p,
+html[data-theme="light"] body main .page-heading .eyebrow,
+html[data-theme="light"] body main .content-section > p { color: #4a4a52 !important; }
+html[data-theme="light"] body main .shop-card,
+html[data-theme="light"] body main .gh-bento li,
+html[data-theme="light"] body main .page-panel,
+html[data-theme="light"] body main .server-card,
+html[data-theme="light"] body main .lb-table {
+  background-image: none !important;
+  background-color: #e7e4dd !important;
+  color: #141416 !important;
+}
+html[data-theme="light"] body main .shop-card h2,
+html[data-theme="light"] body main .shop-card h3,
+html[data-theme="light"] body main .shop-card b,
+html[data-theme="light"] body main .shop-price b { color: #141416 !important; }
+html[data-theme="light"] body main .shop-card p,
+html[data-theme="light"] body main .shop-card small { color: #5a5a62 !important; }
+html[data-theme="light"] body main .shop-card .shop-price em,
+html[data-theme="light"] body main .shop-card .shop-price s { color: #66666e !important; }
+html[data-theme="light"] body main .shop-card .shop-meta,
+html[data-theme="light"] body main .shop-card .shop-tags span { background: #d9d6cf !important; color: #2a2a30 !important; border-color: rgba(20,20,22,.1) !important; }
+html[data-theme="light"] body main .gh-steps li, html[data-theme="light"] body main .gh-steps span { color: #141416; }
+
+/* Light cinema: exact class names from the store and the header */
+html[data-theme="light"] body .shop-card,
+html[data-theme="light"] body .shop-card.shop-vip,
+html[data-theme="light"] body .shop-card.shop-discord,
+html[data-theme="light"] body a.shop-card {
+  background: #e7e4dd !important;
+  background-image: none !important;
+  color: #141416 !important;
+  border: 1px solid rgba(20, 20, 22, 0.1) !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04) !important;
+}
+html[data-theme="light"] body .shop-card .shop-eyebrow { color: #4f4f56 !important; }
+html[data-theme="light"] body .shop-card h2, html[data-theme="light"] body .shop-card h3 { color: #141416 !important; }
+html[data-theme="light"] body .shop-card .shop-desc { color: #4a4a52 !important; }
+html[data-theme="light"] body .shop-card .shop-perks li { background: #d9d6cf !important; color: #2a2a30 !important; border-color: rgba(20,20,22,.1) !important; }
+html[data-theme="light"] body .shop-card .shop-price, html[data-theme="light"] body .shop-card .shop-price b { color: #141416 !important; }
+html[data-theme="light"] body .shop-card .shop-price-old { color: #66666e !important; }
+html[data-theme="light"] body .shop-card .shop-period { background: #d9d6cf !important; color: #2a2a30 !important; }
+html[data-theme="light"] body .shop-buy { border-left-color: rgba(20,20,22,.1) !important; }
+html[data-theme="light"] body .shop-trust { background: #e7e4dd !important; border-color: rgba(20,20,22,.1) !important; }
+html[data-theme="light"] body .shop-trust li b { color: #141416 !important; }
+html[data-theme="light"] body .shop-trust li span { color: #4f4f56 !important; }
+html[data-theme="light"] body .page-heading h1 { color: #141416 !important; }
+html[data-theme="light"] body .page-heading .page-lead { color: #4a4a52 !important; }
+html[data-theme="light"] body .language-switch { color: #141416 !important; border-color: rgba(20,20,22,.28) !important; background: transparent !important; }
+html[data-theme="light"] body .header .btn-red,
+html[data-theme="light"] body .header .btn-primary { color: #ffffff !important; }
+
+/* Light cinema: store cards use a gradient + radial overlay set with !important in ui.css / pages.css */
+html[data-theme="light"] body main .page-store a.shop-card,
+html[data-theme="light"] body main a.shop-card {
+  background: #e7e4dd !important;
+  color: #141416 !important;
+}
+html[data-theme="light"] body main a.shop-card::before { background: none !important; }
+html[data-theme="light"] body main a.shop-card:hover { box-shadow: 0 18px 40px rgba(20, 20, 22, 0.1) !important; }
+
+/* Header "Играть" button: its label was white on a light header */
+html[data-theme="light"] body .header .play-button {
+  background: transparent !important;
+  color: #141416 !important;
+  -webkit-text-fill-color: #141416 !important;
+  border: 1px solid rgba(20, 20, 22, 0.28) !important;
+}
+
+/* Light cinema: store card text and the price panel */
+html[data-theme="light"] body main a.shop-card h2,
+html[data-theme="light"] body main a.shop-card h3,
+html[data-theme="light"] body main a.shop-card .shop-desc,
+html[data-theme="light"] body main a.shop-card .shop-eyebrow,
+html[data-theme="light"] body main a.shop-card .shop-price b {
+  color: #141416 !important;
+  -webkit-text-fill-color: #141416 !important;
+  background: none !important;
+}
+html[data-theme="light"] body main a.shop-card .shop-desc,
+html[data-theme="light"] body main a.shop-card .shop-eyebrow { color: #5a5a62 !important; -webkit-text-fill-color: #5a5a62 !important; }
+html[data-theme="light"] body main .page-store a.shop-card .shop-buy,
+html[data-theme="light"] body main a.shop-card .shop-buy {
+  background: #d9d6cf !important;
+  border-left: 1px solid rgba(20, 20, 22, 0.08) !important;
+}
+
+/* Light cinema: page titles */
+html[data-theme="light"] body main .page-heading h1,
+html[data-theme="light"] body main .section-heading h1 {
+  color: #141416 !important;
+  -webkit-text-fill-color: #141416 !important;
+  background: none !important;
+}
+
+/* Light cinema: any page h1 in <main> (older gradient-clipped text rules made them invisible) */
+html[data-theme="light"] body main h1 {
+  color: #141416 !important;
+  -webkit-text-fill-color: #141416 !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+}
+
+/* Page headings: the typewriter and rise animations (pages.css) left headings invisible in captures and read as gimmicks.
+   Premium direction: no typewriter effect on titles. */
+html[data-theme="light"] body main .page-section > :is(.page-heading, .giveaways-heading), html[data-theme="light"] body main .page-section > :is(.page-heading, .giveaways-heading) > *, html[data-theme="light"] body main .page-section > :is(.page-heading, .giveaways-heading) h1, html[data-theme="light"] body main .page-section > .page-heading .page-lead { animation: none !important; opacity: 1 !important; }
+
+/* Cookie banner: a light card with dark text on the light theme */
+html[data-theme="light"] body .cookie-consent {
+  background: #e7e4dd !important;
+  color: #141416 !important;
+  border: 1px solid rgba(20, 20, 22, 0.12) !important;
+  box-shadow: 0 18px 50px rgba(20, 20, 22, 0.14) !important;
+  border-radius: 18px !important;
+}
+html[data-theme="light"] body .cookie-consent * { color: inherit; }
+html[data-theme="light"] body .cookie-consent-copy, html[data-theme="light"] body .cookie-consent p, html[data-theme="light"] body .cookie-setting-row, html[data-theme="light"] body .cookie-setting-status { color: #33333a !important; }
+html[data-theme="light"] body .cookie-consent a { color: #141416 !important; }
+html[data-theme="light"] body .cookie-button { background: transparent !important; color: #141416 !important; border: 1px solid rgba(20, 20, 22, 0.25) !important; border-radius: 999px !important; }
+html[data-theme="light"] body .cookie-button-primary { background: #141416 !important; color: #ffffff !important; border-color: #141416 !important; }
+html[data-theme="light"] body .cookie-button-quiet { border-color: transparent !important; color: #5f5f67 !important; background: transparent !important; }
+
+/* Home: the background video must read clearly. Light fade only at the bottom edge. */
+/* Home server card must always be visible, even before scroll-reveal runs. */
+
+/* Soft scrim only behind the hero copy so text reads over bright video. */
+
+/* Replace the blob scrim with a soft light halo on the hero text. */
+
+/* ===== Home: hero text top-left, feature card, hover motion ===== */
+@media (max-width: 760px) {
+}
+
+/* Slightly deeper light background across the home page. */
+
+/* Hover motion: sheen on primary buttons, lift on cards, underline on links. */
+@keyframes v2-flow { to { background-position: 220% 50%; } }
+
+/* Hero: light fade on the left so the top-left copy reads; right side of the video stays clear. */
+
+/* Home: "Why Rusty.Lub" grid */
+@media (max-width: 980px) { }
+@media (max-width: 560px) { }
+
+/* Remove the hard seam: fade the hero gradient into the page background without a vertical edge. */
+
+/* Phone: copy spans the full width, so the light fade runs down the top half instead of the left side. */
+@media (max-width: 760px) {
+}
+
+/* Phone: compact cookie banner so it stops covering a quarter of the screen. */
+@media (max-width: 760px) {
+  html[data-theme="light"] body .cookie-consent { left: 10px !important; right: 10px !important; bottom: 10px !important; width: auto !important; max-width: none !important; padding: 14px 16px !important; border-radius: 14px !important; }
+  html[data-theme="light"] body .cookie-consent p, html[data-theme="light"] body .cookie-consent .cookie-text { font-size: 12px !important; line-height: 1.4 !important; margin: 4px 0 10px !important; }
+  html[data-theme="light"] body .cookie-consent h2, html[data-theme="light"] body .cookie-consent h3, html[data-theme="light"] body .cookie-consent strong { font-size: 14px !important; }
+  html[data-theme="light"] body .cookie-consent button, html[data-theme="light"] body .cookie-consent .cookie-button { padding: 8px 14px !important; font-size: 13px !important; }
+}
+
+/* ===== Home rework (final pass) ===== */
+/* 1. Full-bleed video, no whitewash: natural colour, only a soft fade into the page at the bottom. */
+
+/* 2. Title block: a solid light panel top-left, so the text reads over any part of the video. */
+
+/* 3. Server card on home: full-width block, not a narrow grid column. */
+
+@media (max-width: 760px) {
+}
+/* Light theme for the Servers page only (scoped to .lt-page.page-servers).
+   Written page-by-page so the rest of the site is unaffected. */
+
+html[data-theme="light"] .lt-page.page-servers {
+  --lt-ink: #141416;
+  --lt-mute: #47474e;
+  --lt-line: rgba(20, 20, 22, 0.12);
+  --lt-card: #e7e4dd;
+  --lt-accent: #c8281f;
+  color: var(--lt-ink);
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Text: one ink colour everywhere on this page */
+html[data-theme="light"] .lt-page.page-servers,
+html[data-theme="light"] .lt-page.page-servers :is(h1, h2, h3, h4, p, span, dt, dd, b, strong, em, li, small, label, summary, figcaption, time, code) {
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: var(--lt-ink) !important;
+  background-clip: border-box !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] .lt-page.page-servers :is(h1) {
+  font-size: clamp(2.2rem, 5vw, 3.6rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.02 !important;
+  text-transform: none !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
+  background: none !important;
+}
+html[data-theme="light"] .lt-page.page-servers .page-lead,
+html[data-theme="light"] .lt-page.page-servers .eyebrow,
+html[data-theme="light"] .lt-page.page-servers dt,
+html[data-theme="light"] .lt-page.page-servers small,
+html[data-theme="light"] .lt-page.page-servers figcaption { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; }
+
+/* Header block */
+html[data-theme="light"] .lt-page.page-servers .page-heading {
+  border-bottom: 1px solid var(--lt-line) !important;
+  background: none !important;
+  padding-bottom: 28px !important;
+}
+
+/* Cards: white, hairline, no glow */
+html[data-theme="light"] .lt-page.page-servers :is(.gh-server, .server-card, .server-overview, .bm-card, .gh-server-facts > div) {
+  background: var(--lt-card) !important;
+  background-image: none !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04) !important;
+}
+html[data-theme="light"] .lt-page.page-servers :is(.gh-server-facts > div, .server-overview-details > div, .server-overview-toolbar > *) {
+  background: #dcd9d2 !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 12px !important;
+}
+html[data-theme="light"] .lt-page.page-servers .gh-server-art { display: none !important; }
+html[data-theme="light"] .lt-page.page-servers .gh-bar { background: #cbc8c0 !important; border-radius: 999px !important; }
+html[data-theme="light"] .lt-page.page-servers .gh-bar span { background: var(--lt-accent) !important; }
+html[data-theme="light"] .lt-page.page-servers .gh-tag, html[data-theme="light"] .lt-page.page-servers .vanilla-tag { background: rgba(200, 40, 31, 0.1) !important; color: var(--lt-accent) !important; -webkit-text-fill-color: var(--lt-accent) !important; border-radius: 999px !important; }
+html[data-theme="light"] .lt-page.page-servers .gh-pop { color: var(--lt-mute) !important; }
+
+/* Buttons keep their own colours */
+html[data-theme="light"] .lt-page.page-servers a.gh-btn-primary,
+html[data-theme="light"] .lt-page.page-servers button.gh-btn-primary {
+  background: var(--lt-accent) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid var(--lt-accent) !important;
+  border-radius: 999px !important;
+}
+html[data-theme="light"] .lt-page.page-servers .gh-btn-outline,
+html[data-theme="light"] .lt-page.page-servers button.gh-btn-outline {
+  background: transparent !important;
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: var(--lt-ink) !important;
+  border: 1px solid rgba(20, 20, 22, 0.28) !important;
+  border-radius: 999px !important;
+}
+
+/* Countdown tiles */
+html[data-theme="light"] .lt-page.page-servers .countdown > * { background: #dcd9d2 !important; border: 1px solid var(--lt-line) !important; border-radius: 10px !important; }
+
+/* Dark BattleMetrics panel and any other dark block inside the page */
+html[data-theme="light"] .lt-page.page-servers :is([class*="battlemetrics"], [class*="bm-"], [class*="metric"]) {
+  background: var(--lt-card) !important;
+  color: var(--lt-ink) !important;
+}
+
+/* Layout: the server card has no art column now, so the text uses the full width */
+html[data-theme="light"] .lt-page.page-servers .gh-server { display: block !important; grid-template-columns: none !important; }
+html[data-theme="light"] .lt-page.page-servers .gh-server-body { width: 100% !important; padding: 28px !important; }
+html[data-theme="light"] .lt-page.page-servers .gh-server-facts { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
+html[data-theme="light"] .lt-page.page-servers .gh-server-facts > div { min-width: 0; }
+html[data-theme="light"] .lt-page.page-servers .gh-server-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Dark tiles inside BattleMetrics and the map block */
+html[data-theme="light"] .lt-page.page-servers [class*="stat"],
+html[data-theme="light"] .lt-page.page-servers [class*="tile"],
+html[data-theme="light"] .lt-page.page-servers [class*="cell"],
+html[data-theme="light"] .lt-page.page-servers [class*="metric"] > * {
+  background: #dcd9d2 !important;
+  background-image: none !important;
+  color: var(--lt-ink) !important;
+  border: 1px solid var(--lt-line) !important;
+}
+html[data-theme="light"] .lt-page.page-servers [class*="stat"] *,
+html[data-theme="light"] .lt-page.page-servers [class*="tile"] *,
+html[data-theme="light"] .lt-page.page-servers [class*="cell"] * { color: var(--lt-ink) !important; }
+
+/* Page title: an older rule clips the heading to a transparent gradient and can hide it */
+html[data-theme="light"] .lt-page.page-servers .page-heading,
+html[data-theme="light"] .lt-page.page-servers .page-heading > div { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+html[data-theme="light"] .lt-page.page-servers .page-heading h1 {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  overflow: visible !important;
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: var(--lt-ink) !important;
+  background: none !important;
+}
+
+/* BattleMetrics card (bm-*): light tiles, dark text */
+html[data-theme="light"] .lt-page.page-servers .bm-card { background: var(--lt-card) !important; }
+html[data-theme="light"] .lt-page.page-servers .bm-head strong,
+html[data-theme="light"] .lt-page.page-servers .bm-numbers dt,
+html[data-theme="light"] .lt-page.page-servers .bm-numbers dd,
+html[data-theme="light"] .lt-page.page-servers .bm-numbers small,
+html[data-theme="light"] .lt-page.page-servers .bm-status { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; }
+html[data-theme="light"] .lt-page.page-servers .bm-numbers dt { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; }
+html[data-theme="light"] .lt-page.page-servers .bm-numbers > div,
+html[data-theme="light"] .lt-page.page-servers .bm-numbers div { background: #dcd9d2 !important; border: 1px solid var(--lt-line) !important; border-radius: 12px !important; }
+html[data-theme="light"] .lt-page.page-servers .bm-status { background: #dcd9d2 !important; border-radius: 999px !important; }
+html[data-theme="light"] .lt-page.page-servers .bm-status i { background: var(--lt-mute) !important; }
+html[data-theme="light"] .lt-page.page-servers .bm-card .bm-numbers + * { background: transparent !important; }
+
+/* Server facts and the wipe schedule (dark blocks in the older theme) */
+html[data-theme="light"] .lt-page.page-servers .facts,
+html[data-theme="light"] .lt-page.page-servers .facts > div,
+html[data-theme="light"] .lt-page.page-servers .wipe-days,
+html[data-theme="light"] .lt-page.page-servers .wipe-days > div {
+  background: #dcd9d2 !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 12px !important;
+  color: var(--lt-ink) !important;
+}
+html[data-theme="light"] .lt-page.page-servers .facts { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; padding: 0 !important; border: 0 !important; background: none !important; }
+html[data-theme="light"] .lt-page.page-servers .facts > div { display: grid; gap: 4px; padding: 12px !important; }
+html[data-theme="light"] .lt-page.page-servers .facts dd,
+html[data-theme="light"] .lt-page.page-servers .wipe-days dd,
+html[data-theme="light"] .lt-page.page-servers .wipe-days dt,
+html[data-theme="light"] .lt-page.page-servers .wipe-days strong,
+html[data-theme="light"] .lt-page.page-servers .wipe-days em { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; background: none !important; }
+html[data-theme="light"] .lt-page.page-servers .wipe-days { display: grid !important; gap: 8px !important; padding: 0 !important; border: 0 !important; background: none !important; }
+html[data-theme="light"] .lt-page.page-servers .wipe-days > div { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 14px 16px !important; }
+html[data-theme="light"] .lt-page.page-servers .wipe-days dt { background: rgba(200, 40, 31, 0.1) !important; color: var(--lt-accent) !important; -webkit-text-fill-color: var(--lt-accent) !important; border-radius: 999px; padding: 2px 10px; font-size: 12px; align-self: start; }
+html[data-theme="light"] .lt-page.page-servers .server-overview-details > div { background: #dcd9d2 !important; border: 1px solid var(--lt-line) !important; border-radius: 16px !important; padding: 20px !important; }
+html[data-theme="light"] .lt-page.page-servers .server-overview-details h3 { color: var(--lt-ink) !important; }
+html[data-theme="light"] .lt-page.page-servers .server-overview-details .btn-ghost,
+html[data-theme="light"] .lt-page.page-servers .server-overview-details a.btn { border-radius: 999px !important; }
+html[data-theme="light"] .lt-page.page-servers .btn-ghost { background: transparent !important; color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; border: 1px solid rgba(20,20,22,.28) !important; }
+html[data-theme="light"] .lt-page.page-servers .btn-red { background: var(--lt-accent) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border: 1px solid var(--lt-accent) !important; border-radius: 999px !important; }
+
+/* Light theme for the Store page only (scoped to .lt-page.page-store). */
+
+html[data-theme="light"] .lt-page.page-store {
+  --lt-ink: #141416;
+  --lt-mute: #47474e;
+  --lt-line: rgba(20, 20, 22, 0.12);
+  --lt-card: #e7e4dd;
+  --lt-soft: #dcd9d2;
+  --lt-accent: #c8281f;
+  color: var(--lt-ink);
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Text: one ink colour on this page */
+html[data-theme="light"] .lt-page.page-store,
+html[data-theme="light"] .lt-page.page-store :is(h1, h2, h3, h4, p, span, b, strong, em, li, small, a, div, dt, dd, code) {
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: var(--lt-ink) !important;
+  background-clip: border-box !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] .lt-page.page-store :is(p, small, .shop-desc, .shop-eyebrow, .shop-trust span) { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; }
+
+/* Title block */
+html[data-theme="light"] .lt-page.page-store h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.02 !important;
+  text-transform: none !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
+  background: none !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+html[data-theme="light"] .lt-page.page-store .page-heading {
+  border-bottom: 1px solid var(--lt-line) !important;
+  background: none !important;
+  padding-bottom: 28px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+/* Trust strip */
+html[data-theme="light"] .lt-page.page-store .shop-trust {
+  background: var(--lt-card) !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 18px !important;
+  list-style: none;
+  padding: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+html[data-theme="light"] .lt-page.page-store .shop-trust li { padding: 20px 22px !important; border-left: 1px solid var(--lt-line); background: none !important; }
+html[data-theme="light"] .lt-page.page-store .shop-trust li:first-child { border-left: 0; }
+html[data-theme="light"] .lt-page.page-store .shop-trust b { font-size: 15px; font-weight: 700; display: block; }
+html[data-theme="light"] .lt-page.page-store .shop-trust span { font-size: 13px; }
+
+/* Product cards: white, hairline, the price panel is a soft column */
+html[data-theme="light"] .lt-page.page-store a.shop-card,
+html[data-theme="light"] .lt-page.page-store .shop-card {
+  background: var(--lt-card) !important;
+  background-image: none !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04) !important;
+  color: var(--lt-ink) !important;
+}
+html[data-theme="light"] .lt-page.page-store a.shop-card::before { background: none !important; display: none !important; }
+html[data-theme="light"] .lt-page.page-store a.shop-card:hover { border-color: rgba(200, 40, 31, 0.45) !important; box-shadow: 0 18px 40px rgba(20, 20, 22, 0.08) !important; transform: translateY(-2px) !important; }
+html[data-theme="light"] .lt-page.page-store .shop-card h2 { font-size: 1.9rem !important; font-weight: 800 !important; text-transform: none !important; letter-spacing: -0.02em !important; font-family: "Manrope", system-ui, sans-serif !important; margin: 0 !important; }
+html[data-theme="light"] .lt-page.page-store .shop-buy,
+html[data-theme="light"] .lt-page.page-store .shop-card .shop-buy {
+  background: var(--lt-soft) !important;
+  border-left: 1px solid var(--lt-line) !important;
+  border-radius: 0 20px 20px 0 !important;
+}
+html[data-theme="light"] .lt-page.page-store .shop-price b,
+html[data-theme="light"] .lt-page.page-store .shop-price { font-size: 2.2rem !important; font-weight: 800 !important; }
+html[data-theme="light"] .lt-page.page-store .shop-price-old { color: #66666e !important; -webkit-text-fill-color: #66666e !important; }
+html[data-theme="light"] .lt-page.page-store .shop-period,
+html[data-theme="light"] .lt-page.page-store .shop-perks li,
+html[data-theme="light"] .lt-page.page-store .shop-card .tag {
+  background: var(--lt-soft) !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 999px !important;
+  color: var(--lt-ink) !important;
+}
+
+/* Buttons: red primary, outline secondary */
+html[data-theme="light"] .lt-page.page-store .btn-red,
+html[data-theme="light"] .lt-page.page-store a.btn-red,
+html[data-theme="light"] .lt-page.page-store button.btn-red {
+  background: var(--lt-accent) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid var(--lt-accent) !important;
+  border-radius: 999px !important;
+}
+html[data-theme="light"] .lt-page.page-store .btn-ghost,
+html[data-theme="light"] .lt-page.page-store a.btn-ghost {
+  background: transparent !important;
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: var(--lt-ink) !important;
+  border: 1px solid rgba(20, 20, 22, 0.28) !important;
+  border-radius: 999px !important;
+}
+
+/* "How it works" strip: dark in the old theme, light here */
+html[data-theme="light"] .lt-page.page-store :is(section, div, footer, aside):not(.shop-card):not(.shop-buy):not(.shop-trust) {
+  background-image: none;
+}
+
+/* "How it works" block (.shop-info) and its steps */
+html[data-theme="light"] .lt-page.page-store .shop-info {
+  background: var(--lt-card) !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 20px !important;
+  padding: 28px !important;
+  display: grid !important;
+  gap: 18px !important;
+}
+html[data-theme="light"] .lt-page.page-store .shop-info h3 { font-size: 13px !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; margin: 0 !important; font-weight: 700 !important; }
+html[data-theme="light"] .lt-page.page-store .shop-steps, html[data-theme="light"] .lt-page.page-store .shop-info > div { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 20px !important; }
+html[data-theme="light"] .lt-page.page-store .shop-info > div > * { background: none !important; border: 0 !important; padding: 0 !important; }
+html[data-theme="light"] .lt-page.page-store .shop-info a.btn-ghost { justify-self: start; }
+
+/* Page title: the earlier gradient-clipped heading rule still applies to h1 inside .page-heading */
+html[data-theme="light"] .lt-page.page-store .page-heading h1 { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; background: none !important; }
+
+/* Phones: the trust strip becomes a 2x2 grid, the steps stack */
+@media (max-width: 760px) {
+  html[data-theme="light"] .lt-page.page-store .shop-trust { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  html[data-theme="light"] .lt-page.page-store .shop-trust li { border-left: 0 !important; border-top: 1px solid var(--lt-line); padding: 16px !important; }
+  html[data-theme="light"] .lt-page.page-store .shop-trust li:nth-child(-n+2) { border-top: 0; }
+  html[data-theme="light"] .lt-page.page-store .shop-trust li:nth-child(even) { border-left: 1px solid var(--lt-line) !important; }
+  html[data-theme="light"] .lt-page.page-store .shop-info > div, html[data-theme="light"] .lt-page.page-store .shop-steps { grid-template-columns: 1fr !important; gap: 14px !important; }
+  html[data-theme="light"] .lt-page.page-store .shop-buy { border-left: 0 !important; border-top: 1px solid var(--lt-line) !important; border-radius: 0 0 20px 20px !important; }
+}
+
+/* Light theme for maintenance notices (statistics hidden, pages being prepared).
+   Scoped to .lt-notice so only these notices change. */
+html[data-theme="light"] .lt-page.lt-notice {
+  --lt-ink: #141416;
+  --lt-mute: #47474e;
+  --lt-line: rgba(20, 20, 22, 0.12);
+  color: var(--lt-ink);
+  font-family: "Manrope", system-ui, sans-serif;
+}
+html[data-theme="light"] .lt-page.lt-notice .server-card {
+  background: #e7e4dd !important;
+  background-image: none !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 20px !important;
+  padding: clamp(28px, 4vw, 48px) !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04) !important;
+  max-width: 720px;
+}
+html[data-theme="light"] .lt-page.lt-notice .server-card h1 {
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: var(--lt-ink) !important;
+  background: none !important;
+  font-size: clamp(2rem, 4vw, 2.8rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+  line-height: 1.1 !important;
+  font-family: "Manrope", system-ui, sans-serif !important;
+  margin: 0 0 14px !important;
+}
+html[data-theme="light"] .lt-page.lt-notice .server-card p { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; font-size: 17px; line-height: 1.6; }
+
+/* Light theme for the legal pages (privacy, cookies, terms, offer, refunds).
+   Scoped to .lt-page.lt-legal. */
+html[data-theme="light"] .lt-page.lt-legal {
+  --lt-ink: #141416;
+  --lt-mute: #47474e;
+  --lt-line: rgba(20, 20, 22, 0.12);
+  --lt-card: #e7e4dd;
+  --lt-soft: #dcd9d2;
+  --lt-accent: #c8281f;
+  color: var(--lt-ink);
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+html[data-theme="light"] .lt-page.lt-legal h1 {
+  color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; background: none !important;
+  font-size: clamp(2.2rem, 5vw, 3.4rem) !important; font-weight: 800 !important; letter-spacing: -0.03em !important;
+  text-transform: none !important; font-family: "Manrope", system-ui, sans-serif !important; line-height: 1.04 !important;
+  display: block !important; visibility: visible !important; opacity: 1 !important; height: auto !important; overflow: visible !important;
+}
+html[data-theme="light"] .lt-page.lt-legal .page-heading { border-bottom: 1px solid var(--lt-line) !important; background: none !important; height: auto !important; overflow: visible !important; padding-bottom: 28px !important; }
+html[data-theme="light"] .lt-page.lt-legal .page-lead { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; }
+
+/* The document: one light card, two columns on desktop */
+html[data-theme="light"] .lt-page.lt-legal .legal {
+  background: var(--lt-card) !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04) !important;
+  padding: clamp(24px, 4vw, 48px) !important;
+  color: var(--lt-ink) !important;
+}
+html[data-theme="light"] .lt-page.lt-legal .legal-toc {
+  position: sticky; top: 96px; align-self: start;
+  background: var(--lt-soft) !important;
+  border: 1px solid var(--lt-line) !important;
+  border-radius: 14px !important;
+  padding: 18px 18px 18px 36px !important;
+}
+html[data-theme="light"] .lt-page.lt-legal .legal-toc a, html[data-theme="light"] .lt-page.lt-legal .legal-toc li { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; font-size: 14px; line-height: 1.45; }
+html[data-theme="light"] .lt-page.lt-legal .legal-toc a { text-decoration: none !important; border-bottom: 0 !important; }
+html[data-theme="light"] .lt-page.lt-legal .legal-toc a:hover { color: var(--lt-accent) !important; -webkit-text-fill-color: var(--lt-accent) !important; }
+html[data-theme="light"] .lt-page.lt-legal .legal-date { color: var(--lt-mute) !important; -webkit-text-fill-color: var(--lt-mute) !important; font-size: 14px; margin-bottom: 16px; }
+html[data-theme="light"] .lt-page.lt-legal .legal-text, html[data-theme="light"] .lt-page.lt-legal .legal-text * { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; background: none !important; }
+html[data-theme="light"] .lt-page.lt-legal .legal-text p, html[data-theme="light"] .lt-page.lt-legal .legal-text li { color: #33333a !important; -webkit-text-fill-color: #33333a !important; font-size: 16px; line-height: 1.7; }
+html[data-theme="light"] .lt-page.lt-legal .legal-text h2, html[data-theme="light"] .lt-page.lt-legal .legal-text h3 { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; font-size: clamp(1.25rem, 2vw, 1.5rem) !important; font-weight: 800 !important; letter-spacing: -0.01em; font-family: "Manrope", system-ui, sans-serif !important; text-transform: none !important; margin-top: 8px; }
+html[data-theme="light"] .lt-page.lt-legal .legal-text a { color: var(--lt-accent) !important; -webkit-text-fill-color: var(--lt-accent) !important; }
+html[data-theme="light"] .lt-page.lt-legal .legal-text hr, html[data-theme="light"] .lt-page.lt-legal .legal-text section, html[data-theme="light"] .lt-page.lt-legal .legal-text > div { border-color: var(--lt-line) !important; }
+html[data-theme="light"] .lt-page.lt-legal .legal-text strong, html[data-theme="light"] .lt-page.lt-legal .legal-text b { color: var(--lt-ink) !important; -webkit-text-fill-color: var(--lt-ink) !important; }
+@media (max-width: 900px) {
+  html[data-theme="light"] .lt-page.lt-legal .legal-toc { position: static; }
+}
+
+/* Light cinema fixes for rules, wipes and tools pages (scoped). */
+html[data-theme="light"] .page-wipes .countdown strong,
+html[data-theme="light"] .page-wipes .countdown b,
+html[data-theme="light"] .page-wipes .countdown span,
+html[data-theme="light"] main .page-wipes .countdown > * strong {
+  color: #141416 !important;
+  -webkit-text-fill-color: #141416 !important;
+  background: none !important;
+}
+html[data-theme="light"] .page-wipes .countdown > * span,
+html[data-theme="light"] .page-wipes .countdown small { color: #4f4f56 !important; -webkit-text-fill-color: #4f4f56 !important; }
+html[data-theme="light"] .page-wipes .upcoming-wipes li,
+html[data-theme="light"] .page-wipes p strong + span,
+html[data-theme="light"] .page-wipes .wipe-next-date { color: #141416 !important; -webkit-text-fill-color: #141416 !important; }
+
+html[data-theme="light"] .page-rules aside a,
+html[data-theme="light"] .page-rules nav a,
+html[data-theme="light"] .page-rules .rules-toc a,
+html[data-theme="light"] .page-rules .rules-nav a {
+  color: #3d3d44 !important;
+  -webkit-text-fill-color: #3d3d44 !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] .page-rules aside a:hover,
+html[data-theme="light"] .page-rules nav a:hover { color: #c8281f !important; -webkit-text-fill-color: #c8281f !important; }
+html[data-theme="light"] .page-rules :is(aside, nav) :is(li, span, p) { color: #3d3d44 !important; opacity: 1 !important; }
+html[data-theme="light"] .page-rules .rules-toc *,
+html[data-theme="light"] .page-rules .rules-toc li,
+html[data-theme="light"] .page-rules .rules-toc button { color: #3d3d44 !important; -webkit-text-fill-color: #3d3d44 !important; opacity: 1 !important; }
+html[data-theme="light"] .page-rules .rules-toc a:hover,
+html[data-theme="light"] .page-rules .rules-toc button:hover { color: #c8281f !important; -webkit-text-fill-color: #c8281f !important; }
+html[data-theme="light"] .page-wipes p span, html[data-theme="light"] .page-wipes p b, html[data-theme="light"] .page-wipes p strong { color: #141416 !important; -webkit-text-fill-color: #141416 !important; opacity: 1 !important; }
+html[data-theme="light"] body main .page-rules nav.rules-toc ol li a:not(.a):not(.b):not(.c):not(.d):not(.e):not(.f) { color: #4a4a52 !important; -webkit-text-fill-color: #4a4a52 !important; opacity: 1 !important; }
+html[data-theme="light"] body main .page-rules nav.rules-toc ol li a:not(.a):not(.b):not(.c):not(.d):not(.e):not(.f):hover { color: #c8281f !important; -webkit-text-fill-color: #c8281f !important; border-left-color: #c8281f !important; }
+html[data-theme="light"] body main .page-rules nav.rules-toc ol { border-left-color: #d9d5cc !important; }
+html[data-theme="light"] body main .page-rules nav.rules-toc strong { color: #4f4f56 !important; }
+
+/* VIP pass page: dark hero and panels turned light. */
+html[data-theme="light"] .page-store-vip-redesign .store-vip-shell,
+html[data-theme="light"] .page-store-vip-redesign .store-vip-hero,
+html[data-theme="light"] .page-store-vip-redesign .store-vip-shell > *,
+html[data-theme="light"] .page-store-vip-redesign .store-vip-hero > * {
+  background: #e7e4dd !important;
+  background-image: none !important;
+  border-color: #e4e1da !important;
+  box-shadow: 0 24px 60px -40px rgb(20 20 22 / 25%) !important;
+}
+html[data-theme="light"] .page-store-vip-redesign :is(h1, h2, h3, h4, strong, p, span, li, div, small, label, b, em, dd, dt) {
+  color: #141416;
+  -webkit-text-fill-color: #141416;
+  text-shadow: none !important;
+}
+html[data-theme="light"] .page-store-vip-redesign :is(p, small, .store-vip-kicker, li, label, span) { color: #5c5c64 !important; -webkit-text-fill-color: #5c5c64 !important; }
+html[data-theme="light"] .page-store-vip-redesign :is(h1, h2, h3, strong) { color: #141416 !important; -webkit-text-fill-color: #141416 !important; }
+html[data-theme="light"] .page-store-vip-redesign .store-vip-hero { border-bottom: 1px solid #e4e1da !important; }
+html[data-theme="light"] .page-store-vip-redesign svg { color: #c8281f !important; stroke: #c8281f !important; }
+
+/* Steam sign-in block on account and profile pages. */
+html[data-theme="light"] .account-panel .steam-login-mark { color: #c8281f !important; -webkit-text-fill-color: #c8281f !important; opacity: .35 !important; }
+html[data-theme="light"] .account-panel .steam-login-copy, html[data-theme="light"] .account-panel .steam-login-copy * { color: #5c5c64 !important; -webkit-text-fill-color: #5c5c64 !important; }
+html[data-theme="light"] .account-panel .steam-login-title { color: #141416 !important; -webkit-text-fill-color: #141416 !important; }
+html[data-theme="light"] .page-store-vip-redesign .store-vip-checkout-panel,
+html[data-theme="light"] .page-store-vip-redesign .store-vip-checkout-heading {
+  background: #e7e4dd !important;
+  background-image: none !important;
+  border: 1px solid #e4e1da !important;
+  box-shadow: 0 24px 60px -40px rgb(20 20 22 / 25%) !important;
+}
+html[data-theme="light"] .page-store-vip-redesign .store-vip-checkout-panel h3,
+html[data-theme="light"] .page-store-vip-redesign .store-vip-checkout-heading h3,
+html[data-theme="light"] .page-store-vip-redesign .store-vip-checkout-heading strong { color: #141416 !important; -webkit-text-fill-color: #141416 !important; }
+html[data-theme="light"] .page-store-vip-redesign .store-vip-checkout-heading :is(p, span:not(.store-vip-step), small) { color: #5c5c64 !important; -webkit-text-fill-color: #5c5c64 !important; }
+html[data-theme="light"] .page-store-vip-redesign .store-vip-step, html[data-theme="light"] .page-store-vip-redesign .store-vip-step span { color: #c8281f !important; -webkit-text-fill-color: #c8281f !important; }
+
+/* News feature card: keep the photo overlay text white on the dark image. */
+html[data-theme="light"] body main .news-card :is(h1, h2, h3) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+html[data-theme="light"] body main .news-card p:not(.eyebrow) { color: #e9e6df !important; -webkit-text-fill-color: #e9e6df !important; }
+html[data-theme="light"] body main .news-card .eyebrow { -webkit-text-fill-color: #ff5b5b !important; }
+
+html[data-theme="light"] .theme-switch{color:#141416;border-color:rgba(20,20,22,.3)}
+.theme-switch{background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:8px;color:inherit;width:36px;height:36px;cursor:pointer;font-size:16px;line-height:1}
+/* Home hero sits on the video, so it keeps the dark palette. */
+html[data-theme="light"] body main :is(.gh-hero, .gh-hero-after, .gh-news-hero){--gh-bg:#0b0a09;--gh-surface:#141210;--gh-surface-2:#1b1815;--gh-line:#2b2622;--gh-text:#f5f2ee;--gh-muted:#a59d93;--silver:#f5f2ee;--muted:#a59d93;--line:#2b2622;--ink:#f5f2ee;color:#f5f2ee}
+html[data-theme="light"] body main :is(.gh-hero, .gh-news-hero) :is(h1,h2,h3,p,strong,b,.gh-btn-outline){color:#f5f2ee !important;-webkit-text-fill-color:#f5f2ee !important}
+html[data-theme="light"] body main .gh-news-hero{background-color:#141210 !important}

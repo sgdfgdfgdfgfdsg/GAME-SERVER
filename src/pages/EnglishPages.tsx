@@ -34,7 +34,7 @@ export function HomePageEn() {
 }
 export function ServersPageEn() {
  const config = usePublicSiteConfig();
- return <section className="content-section page-section page-servers">
+ return <section className="content-section page-section page-servers lt-page">
   {title("Servers","One European server. Press Play to connect through Steam.")}
   <div className="gh gh-page">{SITE_CONFIG.servers.map((server) => <ServerCard key={server.id} server={configuredServer(server, config)} lang="en" />)}</div>
   <ServerOverview server={SITE_CONFIG.server} lang="en" />
@@ -147,19 +147,19 @@ export function SupportPageEn() {
  return <section className="content-section page-section page-support">{title("Support","Answers to common questions and ways to contact the community.")}<div className="faq-section"><details open><summary>How do I connect to the server?</summary><p>Open the Rust console with F1 and enter <code>{"client.connect " + SITE_CONFIG.server.address}</code>. You can also connect through Steam.</p></details><details><summary>What are the rates and team size?</summary><p>Classic {SITE_CONFIG.server.rates} rates, no gameplay plugins. A single team is limited to {SITE_CONFIG.server.teamLimit} players. Clans and alliances are allowed. The server has {SITE_CONFIG.server.maxPlayers} slots.</p></details><details><summary>When does the wipe happen?</summary><p>Wipes take place twice a month: Global wipe on the first Thursday with the game update and a blueprint reset, and map wipe on the third Thursday with blueprints retained. Planned time: 22:00 Moscow time. Changes are announced on Discord.</p></details><details><summary>How can I contact the admins?</summary><p>Message us on the official Discord or email contact.rustylub@gmail.com.</p></details><details><summary>Where can I see the map?</summary><p>On the server page or the home page, with a link to the full RustMaps map.</p></details><details><summary>How do I appeal a punishment?</summary><p>Message us on Discord or by email with your SteamID64 and the approximate time.</p></details><details><summary>Can I pay for advantages?</summary><p>No items or resources are sold. The store offers a {vipSaleActive ? 14 : 10}-day VIP Queue Pass for {vipSaleActive ? 150 : 180} ₽.</p></details></div><div className="contact-details"><a href="https://discord.gg/rustylub" target="_blank" rel="noreferrer">Discord</a><a href="mailto:contact.rustylub@gmail.com">contact.rustylub@gmail.com</a></div></section>;
 }
 export function PrivacyPageEn() {
- return <section className="content-section page-section">
+ return <section className="content-section page-section lt-page lt-legal">
   {title("Privacy policy","What data we process and what happens to it.")}
   <Privacy lang="en" />
  </section>;
 }
 export function CookiesPageEn() {
- return <section className="content-section page-section">
+ return <section className="content-section page-section lt-page lt-legal">
   {title("Cookie policy","What the site stores in your browser.")}
   <Cookies lang="en" />
  </section>;
 }
 export function TermsPageEn() {
- return <section className="content-section page-section">
+ return <section className="content-section page-section lt-page lt-legal">
   {title("User Agreement","The site, your account, purchases and refunds.")}
   <Terms lang="en" />
  </section>;
@@ -190,7 +190,7 @@ export function LeaderboardsPageEn() {
 export function StorePageEn() {
  const vipSaleActive = Date.now() < Date.parse(VIP_SALE_END_AT);
  const vipDurationDays = vipSaleActive ? 14 : 10;
- return <section className="content-section page-section page-store">
+ return <section className="content-section page-section page-store lt-page">
   {title("Store","Services for Rusty.Lub and its community.")}
   <ul className="shop-trust"><li><b>No pay-to-win</b><span>Queue priority and community only</span></li><li><b>SBP and crypto</b><span>Payments via Platega</span></li><li><b>Instant delivery</b><span>Right after payment</span></li><li><b>No subscriptions</b><span>One-time payment</span></li></ul>
   <div className="shop-grid">

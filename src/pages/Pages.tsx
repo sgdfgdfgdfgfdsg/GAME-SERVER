@@ -86,7 +86,7 @@ export function HomePage() {
 }
 export function ServersPage() {
  const config = usePublicSiteConfig();
- return <section className="content-section page-section page-servers">
+ return <section className="content-section page-section page-servers lt-page">
   <PageTitle title={"Серверы"} subtitle="Один европейский сервер. Нажми «Играть», чтобы подключиться через Steam." />
   <div className="gh gh-page">{SITE_CONFIG.servers.map((server) => <ServerCard key={server.id} server={configuredServer(server, config)} lang="ru" />)}</div>
   <ServerOverview server={SITE_CONFIG.server} lang="ru" />
@@ -203,19 +203,19 @@ export function SupportPage() {
  return <section className="content-section page-section page-support"><PageTitle title={"Поддержка"} subtitle="Ответы на частые вопросы и контакты сообщества." /><div className="faq-section"><details open><summary>Как подключиться к серверу?</summary><p>Открой консоль Rust клавишей F1 и введи <code>{"client.connect " + SITE_CONFIG.server.address}</code>. Также можно подключиться через Steam по адресу сервера.</p></details><details><summary>Какие рейты и размер команды?</summary><p>Классические рейты {SITE_CONFIG.server.rates}, без игровых плагинов. Лимит одной команды — {SITE_CONFIG.server.teamLimit} игроков. Кланы и альянсы разрешены. Сервер рассчитан на {SITE_CONFIG.server.maxPlayers} игроков.</p></details><details><summary>Когда проходит вайп?</summary><p>Вайпы проходят дважды в месяц: в первый четверг месяца — Global wipe со сбросом чертежей вместе с обновлением игры, в третий четверг — Map wipe без сброса чертежей. Плановое время — 22:00 МСК. Переносы публикуются в Discord.</p></details><details><summary>Как связаться с администрацией?</summary><p>Напиши в официальном Discord или на почту contact.rustylub@gmail.com.</p></details><details><summary>Где посмотреть карту?</summary><p>На странице сервера или на главной: там ссылка на полную карту RustMaps.</p></details><details><summary>Как обжаловать наказание?</summary><p>Напиши в Discord или на почту, укажи SteamID64 и примерное время наказания.</p></details><details><summary>Есть ли донат?</summary><p>Предметы и ресурсы за деньги не продаются. В магазине только пропуск очереди на {vipSaleActive ? 14 : 10} дней за {vipSaleActive ? 150 : 180} ₽.</p></details></div><div className="contact-details"><a href="https://discord.gg/rustylub" target="_blank" rel="noreferrer">Discord</a><a href="mailto:contact.rustylub@gmail.com">contact.rustylub@gmail.com</a></div></section>;
 }
 export function PrivacyPage() {
- return <section className="content-section page-section">
+ return <section className="content-section page-section lt-page lt-legal">
   <PageTitle title={"Политика конфиденциальности"} subtitle="Какие данные мы обрабатываем и что с ними происходит." />
   <Privacy lang="ru" />
  </section>;
 }
 export function CookiesPage() {
- return <section className="content-section page-section">
+ return <section className="content-section page-section lt-page lt-legal">
   <PageTitle title={"Политика cookies"} subtitle="Что сайт сохраняет в вашем браузере." />
   <Cookies lang="ru" />
  </section>;
 }
 export function TermsPage() {
- return <section className="content-section page-section">
+ return <section className="content-section page-section lt-page lt-legal">
   <PageTitle title={"Пользовательское соглашение"} subtitle="Сайт, учётная запись, покупки и возврат." />
   <Terms lang="ru" />
  </section>;
@@ -240,7 +240,7 @@ export function LeaderboardsPage() {
 export function StorePage() {
  const vipSaleActive = Date.now() < Date.parse(VIP_SALE_END_AT);
  const vipDurationDays = vipSaleActive ? 14 : 10;
- return <section className="content-section page-section page-store">
+ return <section className="content-section page-section page-store lt-page">
   <PageTitle title={"Магазин"} subtitle="Услуги Rusty.Lub и сообщества." />
   <ul className="shop-trust"><li><b>Без pay-to-win</b><span>Только очередь и сообщество</span></li><li><b>СБП и криптовалюта</b><span>Оплата через Platega</span></li><li><b>Автоматическая выдача</b><span>Сразу после оплаты</span></li><li><b>Без подписок</b><span>Платишь один раз</span></li></ul>
   <div className="shop-grid">

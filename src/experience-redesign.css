@@ -46,3 +46,32 @@
 .shop-trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.shop-info{margin-top:18px}
 @media(max-width:900px){.rustoria-profile-card{grid-template-columns:1fr}.rustoria-profile-meta{justify-self:stretch}.rustoria-privacy{grid-template-columns:repeat(2,minmax(0,1fr))}.rustoria-privacy>:first-child,.rustoria-privacy>:last-child{grid-column:1/-1}.rustoria-status-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.rustoria-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.tl-layout{grid-template-columns:1fr}.tl-side{position:static}.stats-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.rustoria-page{padding-inline:12px}.rustoria-profile-card{padding:18px}.rustoria-profile-main{align-items:flex-start}.rustoria-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.rustoria-tabs button{padding:10px 8px}.account-orders-heading,.account-admin-entry{align-items:stretch;flex-direction:column}.account-orders>.account-order{grid-template-columns:1fr}.page-store .shop-grid{grid-template-columns:1fr}.page-store .shop-buy{margin-inline:-20px;margin-bottom:-20px;padding-inline:20px}.shop-trust{grid-template-columns:repeat(2,minmax(0,1fr))}.tl-rows{grid-template-columns:1fr}.stats-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Desktop profile is now a two-column workspace: identity/status above, navigation beside content. */
+@media(min-width:901px){
+ .rustoria-profile-shell{grid-template-columns:minmax(205px,245px) minmax(0,1fr);align-items:start}
+ .rustoria-profile-card,.rustoria-status-strip{grid-column:1/-1}
+ .rustoria-tabs{grid-column:1;grid-row:3;position:sticky;top:88px;display:grid;grid-template-columns:1fr;align-content:start}
+ .rustoria-content{grid-column:2;grid-row:3;min-height:420px}
+}
+.account-order-detail{width:min(100%,1120px);margin:28px auto 72px;padding:clamp(20px,3vw,36px);border:1px solid var(--gh-line,#332b27);border-radius:20px;background:var(--gh-surface,#151311);box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.account-order-detail>h1{font-size:clamp(2rem,4vw,3.2rem);margin:8px 0 24px;letter-spacing:-.03em}
+.account-order-back{display:inline-flex;margin-bottom:24px;color:var(--gh-accent,#e34125);font-weight:700}
+.account-order-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.account-order-detail-grid>div{min-width:0;display:grid;gap:7px;padding:16px;border:1px solid var(--gh-line,#332b27);border-radius:12px;background:rgba(255,255,255,.025)}
+.account-order-detail-grid>div span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--gh-muted,#a59d93)}
+.account-order-detail-grid>div strong{overflow-wrap:anywhere;font-size:14px}
+.account-order-detail-support{margin-top:24px;padding-top:22px;border-top:1px solid var(--gh-line,#332b27)}
+.account-order-detail-support h2{font-size:1.45rem;margin:0 0 16px}
+.account-order-detail-support form{display:grid;gap:12px;margin-top:16px}
+.account-order-detail-support form label{display:grid;gap:7px}
+.account-order-detail-support input,.account-order-detail-support textarea{width:100%;min-width:0;padding:12px 14px;border:1px solid var(--gh-line,#332b27);border-radius:10px;background:rgba(255,255,255,.035);color:inherit}
+.account-order-detail-support form button{justify-self:start;min-width:180px}
+.lb-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lb-podium>*{min-width:0;border-radius:16px;padding:20px}
+.lb-table-wrap,.stats-table-wrap{overflow:auto;border:1px solid var(--gh-line,#332b27);border-radius:14px}
+.lb-table,.stats-table{width:100%;border-collapse:collapse}
+.lb-table th,.lb-table td,.stats-table th,.stats-table td{padding:13px 15px;white-space:nowrap;border-bottom:1px solid var(--gh-line,#332b27)}
+.lb-table tbody tr:hover,.stats-table tbody tr:hover{background:rgba(227,65,37,.055)}
+@media(max-width:900px){.account-order-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rustoria-tabs{grid-column:1;grid-row:auto}.rustoria-content{grid-column:1;grid-row:auto}}
+@media(max-width:620px){.account-order-detail{margin:14px auto 40px;padding:16px;border-radius:14px}.account-order-detail-grid{grid-template-columns:1fr}.lb-podium{grid-template-columns:1fr}.stats-dashboard-heading{align-items:stretch;flex-direction:column}}

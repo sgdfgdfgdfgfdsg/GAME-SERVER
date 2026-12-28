@@ -23,7 +23,7 @@ export function registerAdminRoutes({
   app, db, auth, supabaseAuth = null, supabaseCreatorCodes = null, supabaseNotifications = null, supabaseAdminOrders = null, supabaseSupportChats = null, supabaseCommerceRead = null, supabaseAdminOverviewRead = null, supabaseCmsRead = null, supabaseCommerceEnabled = false, supabaseRustStats = null, supabaseRustStatsRead = null, supabaseRustStatsSessionRead = null, supabaseRustStatsSessionWrite = null, supabaseUserActivityLog = null, supabaseStorageUrl = "", supabaseStorageSecretKey = "", storageFetch = globalThis.fetch, FieldValue, Timestamp, authenticatedSteamUid, requestFrontendOrigin,
   ownerIds, setBlockedIpCache = () => {}, onBanChanged = () => {}, sendRconCommand, sendWebRconCommand, webRconEventStream, muteCommandTemplate = "mute {steamId64}", unmuteCommandTemplate = "unmute {steamId64}", f7ServerToken = "", status, ensurePublicId, listRecentAccess = () => [],
   recordUserEvent = () => {}, getUserActivityPlayers = () => [], getUserActivityLogs = () => [],
-  getUserDirectoryUsers = () => [], upsertUserDirectory = () => null,
+  getUserDirectoryUsers = () => [], upsertUserDirectory = () => null, notifyDiscordSiteEvent = () => Promise.resolve(false),
 }) {
   const cmsRead = supabaseCmsRead || supabaseCommerceRead;
   const configuredOwnerIds = new Set([...ownerIds].map(normalizeSteamId64).filter(Boolean));
@@ -42,6 +42,10 @@ export function registerAdminRoutes({
         titleEn: "New site section", bodyEn: title + " is now available on the site.",
         href: "/" + String(slug || "").split("/").map(encodeURIComponent).join("/"), dedupeKey: "cms-page-published:" + pageId,
       });
+      void notifyDiscordSiteEvent("Опубликован новый раздел сайта", title, [
+        { name: "Адрес", value: "https://rusty-lub.online/" + String(slug || "").replace(/^\\/+/, "") },
+        { name: "Страница", value: String(pageId) },
+      ]);
     } catch (error) { console.warn("Published page notification failed:", error?.message || "unknown error"); }
   };
   const notifyPublishedNews = async (item) => {
@@ -54,6 +58,10 @@ export function registerAdminRoutes({
         bodyEn: item.bodyEn || item.bodyRu || "A new update has been published.",
         href: "/#news", dedupeKey: "site-news:" + item.id,
       });
+      void notifyDiscordSiteEvent("Опубликована новость Rusty.Lub", item.titleRu || item.titleEn || "Новая новость", [
+        { name: "ID новости", value: String(item.id) },
+        { name: "Сайт", value: "https://rusty-lub.online/news" },
+      ]);
     } catch (error) { console.warn("News notification failed:", error?.message || "unknown error"); }
   };
   const attachStateCache = (req, res, siteId) => {
@@ -2283,6 +2291,13 @@ export function registerAdminRoutes({
         reporterName, reporterSteamId, targetName, targetSteamId, subject, message, reportType,
         sourceTimestamp: parsedTimestamp && !Number.isNaN(parsedTimestamp.getTime()) ? parsedTimestamp.toISOString() : null,
       });
+      void notifyDiscordSiteEvent("Новый F7-репорт Rust", subject, [
+        { name: "Отправитель", value: reporterName + " · " + reporterSteamId },
+        { name: "Игрок", value: targetName + " · " + targetSteamId },
+        { name: "Тип", value: reportType },
+        { name: "Репорт", value: String(report.id) },
+        { name: "Админ-панель", value: "https://rusty-lub.online/admin-v2/server" },
+      ]);
       return res.status(201).json({ ok: true, id: report.id });
     }
     const ref = f7Reports.doc();
@@ -2291,6 +2306,13 @@ export function registerAdminRoutes({
       sourceTimestamp: parsedTimestamp && !Number.isNaN(parsedTimestamp.getTime()) ? Timestamp.fromMillis(parsedTimestamp.getTime()) : null,
       status: "new", createdAt: FieldValue.serverTimestamp(), handledBy: null,
     });
+    void notifyDiscordSiteEvent("Новый F7-репорт Rust", subject, [
+      { name: "Отправитель", value: reporterName + " · " + reporterSteamId },
+      { name: "Игрок", value: targetName + " · " + targetSteamId },
+      { name: "Тип", value: reportType },
+      { name: "Репорт", value: String(ref.id) },
+      { name: "Админ-панель", value: "https://rusty-lub.online/admin-v2/server" },
+    ]);
     return res.status(201).json({ ok: true, id: ref.id });
   };
 

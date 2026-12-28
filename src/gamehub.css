@@ -746,3 +746,15 @@ main .gh.gh.gh.gh.gh .gh-home-discord-column iframe {
     max-width: 100% !important;
   }
 }
+
+
+/* Correct desktop alignment: center the server + Discord pair inside the panel. */
+@media (min-width: 1101px) {
+  main .gh.gh.gh.gh.gh .gh-home-main-panel {
+    grid-template-columns: 470px 170px !important;
+    justify-content: center !important;
+    column-gap: 60px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+}

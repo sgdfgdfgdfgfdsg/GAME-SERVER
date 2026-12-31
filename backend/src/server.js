@@ -886,7 +886,7 @@ if (supabaseNotifications) {
   });
 }
 
-if (SUPABASE_URL && SUPABASE_SECRET_KEY) registerMapVoteRoutes({ app, adapter: createSupabaseMapVotesAdapter({ projectUrl: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY }), authenticatedSteamUid, requestFrontendOrigin, ownerIds: new Set(String(process.env.OWNER_STEAM_IDS || "").split(/[,;\s]+/).filter(Boolean)) });
+if (SUPABASE_URL && SUPABASE_SECRET_KEY) registerMapVoteRoutes({ app, adapter: createSupabaseMapVotesAdapter({ projectUrl: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY }), authenticatedSteamUid, requestFrontendOrigin, ownerIds: CMS_OWNER_IDS });
 if (supabaseClans) registerClansRoutes({ app, adapter: supabaseClans, authenticatedSteamUid, requestFrontendOrigin });
 
 app.get("/me/profile-views", async (req, res) => {

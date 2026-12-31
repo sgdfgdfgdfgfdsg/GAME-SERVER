@@ -23,7 +23,7 @@ export function MapVotePage() {
         apiFetch<{ ballots: Ballot[] }>("/me/map-vote/admin/ballots"),
       ]);
       setVotes(history.votes); setBallots(current.ballots);
-    } catch { setError("Не удалось загрузить голосование. Обновите страницу через минуту."); }
+    } catch (cause) { setError("Не удалось загрузить голосование (" + (cause instanceof Error ? cause.message : "error") + "). Обновите страницу через минуту."); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 

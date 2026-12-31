@@ -20,6 +20,7 @@ import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedClansRouteImport } from './routes/_authenticated/clans'
 import { Route as AuthenticatedContentRouteImport } from './routes/_authenticated/content'
 import { Route as AuthenticatedCreatorCodesRouteImport } from './routes/_authenticated/creator-codes'
+import { Route as AuthenticatedMapVoteRouteImport } from './routes/_authenticated/map-vote'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as AuthenticatedPromosRouteImport } from './routes/_authenticated/promos'
@@ -82,6 +83,17 @@ const AuthenticatedContentRoute = AuthenticatedContentRouteImport.update({
   path: '/content',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCreatorCodesRoute =
+  AuthenticatedCreatorCodesRouteImport.update({
+    id: '/creator-codes',
+    path: '/creator-codes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMapVoteRoute = AuthenticatedMapVoteRouteImport.update({
+  id: '/map-vote',
+  path: '/map-vote',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -96,11 +108,6 @@ const AuthenticatedOrdersRoute = AuthenticatedOrdersRouteImport.update({
 const AuthenticatedPromosRoute = AuthenticatedPromosRouteImport.update({
   id: '/promos',
   path: '/promos',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCreatorCodesRoute = AuthenticatedCreatorCodesRouteImport.update({
-  id: '/creator-codes',
-  path: '/creator-codes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedServerRoute = AuthenticatedServerRouteImport.update({
@@ -163,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/clans': typeof AuthenticatedClansRoute
   '/content': typeof AuthenticatedContentRoute
   '/creator-codes': typeof AuthenticatedCreatorCodesRoute
+  '/map-vote': typeof AuthenticatedMapVoteRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/promos': typeof AuthenticatedPromosRoute
@@ -186,6 +194,7 @@ export interface FileRoutesByTo {
   '/clans': typeof AuthenticatedClansRoute
   '/content': typeof AuthenticatedContentRoute
   '/creator-codes': typeof AuthenticatedCreatorCodesRoute
+  '/map-vote': typeof AuthenticatedMapVoteRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/promos': typeof AuthenticatedPromosRoute
@@ -212,6 +221,7 @@ export interface FileRoutesById {
   '/_authenticated/clans': typeof AuthenticatedClansRoute
   '/_authenticated/content': typeof AuthenticatedContentRoute
   '/_authenticated/creator-codes': typeof AuthenticatedCreatorCodesRoute
+  '/_authenticated/map-vote': typeof AuthenticatedMapVoteRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/_authenticated/promos': typeof AuthenticatedPromosRoute
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/clans'
     | '/content'
     | '/creator-codes'
+    | '/map-vote'
     | '/notifications'
     | '/orders'
     | '/promos'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/clans'
     | '/content'
     | '/creator-codes'
+    | '/map-vote'
     | '/notifications'
     | '/orders'
     | '/promos'
@@ -286,6 +298,8 @@ export interface FileRouteTypes {
     | '/_authenticated/audit'
     | '/_authenticated/clans'
     | '/_authenticated/content'
+    | '/_authenticated/creator-codes'
+    | '/_authenticated/map-vote'
     | '/_authenticated/notifications'
     | '/_authenticated/orders'
     | '/_authenticated/promos'
@@ -388,6 +402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCreatorCodesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/map-vote': {
+      id: '/_authenticated/map-vote'
+      path: '/map-vote'
+      fullPath: '/map-vote'
+      preLoaderRoute: typeof AuthenticatedMapVoteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
@@ -481,6 +502,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedClansRoute: typeof AuthenticatedClansRoute
   AuthenticatedContentRoute: typeof AuthenticatedContentRoute
   AuthenticatedCreatorCodesRoute: typeof AuthenticatedCreatorCodesRoute
+  AuthenticatedMapVoteRoute: typeof AuthenticatedMapVoteRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOrdersRoute: typeof AuthenticatedOrdersRoute
   AuthenticatedPromosRoute: typeof AuthenticatedPromosRoute
@@ -502,6 +524,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedClansRoute: AuthenticatedClansRoute,
   AuthenticatedContentRoute: AuthenticatedContentRoute,
   AuthenticatedCreatorCodesRoute: AuthenticatedCreatorCodesRoute,
+  AuthenticatedMapVoteRoute: AuthenticatedMapVoteRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOrdersRoute: AuthenticatedOrdersRoute,
   AuthenticatedPromosRoute: AuthenticatedPromosRoute,

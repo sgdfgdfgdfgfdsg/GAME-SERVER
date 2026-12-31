@@ -1,5 +1,5 @@
 import {
-  IconActivity, IconBell, IconCalendarClock, IconClipboardList, IconCrown, IconFileText, IconHistory, IconLayoutDashboard,
+  IconActivity, IconBell, IconCalendarClock, IconClipboardList, IconCrown, IconFileText, IconHistory, IconLayoutDashboard, IconMap,
   IconMessageCircle, IconServer, IconSettings, IconShieldLock, IconShoppingCart, IconTicket, IconUserCheck, IconUsers, IconUsersGroup,
 } from '@tabler/icons-react'
 
@@ -45,6 +45,7 @@ export const navGroups: NavGroup[] = [
   ] },
   { title: 'Игровой сервер', items: [
     { label: 'Сервер Rust', to: '/server', icon: IconServer, min: 'moderator', area: 'server', badge: 'reportsNew', keywords: 'rcon репорты f7 игроки онлайн баны' },
+    { label: 'Голосование за карту', to: '/map-vote', icon: IconMap, min: 'admin', keywords: 'карта вайп голоса rustmaps' },
     { label: 'История вайпов', to: '/wipes', icon: IconCalendarClock, min: 'owner' },
   ] },
   { title: 'Безопасность', items: [

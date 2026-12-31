@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { auth, onAuthStateChanged, startSteamSignIn } from "../lib/auth";
 import { apiBase, authedFetch } from "../lib/api";
 import "../mapvote.css";
 
 type Option = { n: number; name: string; image: string; url: string; votes: number };
 type Vote = { id: string; title: string; endsAt: string; options: Option[]; total: number };
-type Ballot = { steam_id64: string; option_no: number; created_at: string };
 const COLORS = ["#e34125", "#ffb23e", "#4aa3df", "#72c472", "#a77bd6", "#3fc7b4"];
-const blankMap = () => ({ name: "", image: "", url: "" });
 
 export function MapVotePage({ lang }: { lang: "ru" | "en" }) {
   const t = (ru: string, en: string) => (lang === "en" ? en : ru);
@@ -16,8 +14,7 @@ export function MapVotePage({ lang }: { lang: "ru" | "en" }) {
   const [signedIn, setSignedIn] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [ballots, setBallots] = useState<Ballot[] | null>(null);
-  const [form, setForm] = useState({ title: "Карта следующего вайпа", endsAt: "", maps: [blankMap(), blankMap(), blankMap()] });
+  const [preview, setPreview] = useState<Option | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -57,11 +54,6 @@ export function MapVotePage({ lang }: { lang: "ru" | "en" }) {
     return d ? t(`${d} д ${h} ч`, `${d}d ${h}h`) : h ? t(`${h} ч ${minutes % 60} мин`, `${h}h ${minutes % 60}m`) : t(`${minutes} мин`, `${minutes}m`);
   };
 
-  const create = (event: FormEvent) => {
-    event.preventDefault();
-    void act(() => authedFetch("/me/map-vote/admin", { method: "POST", body: { title: form.title, endsAt: new Date(form.endsAt).toISOString(), maps: form.maps.filter((m) => m.image) } }));
-  };
-
   return (
     <section className="content-section page-section mv">
       <h1>{t("Голосование за карту", "Map vote")}</h1>
@@ -77,14 +69,14 @@ export function MapVotePage({ lang }: { lang: "ru" | "en" }) {
         <div className="mv-stats">
           <div className="mv-leader">
             <small>{open ? t("Лидирует · не финал", "Leading · not final") : t("Победитель", "Winner")}</small>
-            {leader ? <><img src={leader.image} alt={leader.name} referrerPolicy="no-referrer" /><strong>{leader.name}</strong></> : <p>{vote.total ? t("Ничья", "Tie") : t("Голосов пока нет", "No votes yet")}</p>}
+            {leader ? <><button type="button" className="mv-zoom" onClick={() => setPreview(leader)}><img src={leader.image} alt={leader.name} referrerPolicy="no-referrer" /></button><strong>{leader.name}</strong></> : <p>{vote.total ? t("Ничья", "Tie") : t("Голосов пока нет", "No votes yet")}</p>}
           </div>
           <div className="mv-donut" style={{ background: donut }} role="img" aria-label={t("Распределение голосов", "Vote share")}><div><b>{vote.total}</b><span>{t("проголосовали", "voters")}</span></div></div>
           <ul className="mv-legend">{ranked.map((o) => <li key={o.n}><i style={{ background: COLORS[o.n - 1] }} />{o.name}<b>{o.votes} · {percent(o)}%</b></li>)}</ul>
         </div>
         <div className="mv-grid">{vote.options.map((o) => <article key={o.n} className={me?.choice === o.n ? "mv-card mine" : "mv-card"}>
           <header><i style={{ background: COLORS[o.n - 1] }} /><strong>{o.name}</strong><span>{o.votes} · {percent(o)}%</span></header>
-          <img src={o.image} alt={o.name} loading="lazy" referrerPolicy="no-referrer" />
+          <button type="button" className="mv-zoom" title={t("Открыть карту", "Open map")} onClick={() => setPreview(o)}><img src={o.image} alt={o.name} loading="lazy" referrerPolicy="no-referrer" /></button>
           <div className="mv-bar"><div style={{ width: percent(o) + "%", background: COLORS[o.n - 1] }} /></div>
           <footer>
             {o.url && <a href={o.url} target="_blank" rel="noreferrer">RustMaps ↗</a>}
@@ -92,24 +84,15 @@ export function MapVotePage({ lang }: { lang: "ru" | "en" }) {
           </footer>
         </article>)}</div>
       </>}
-      {me?.admin && <div className="mv-admin">
-        <h2>Управление (видно только админу)</h2>
-        {vote && <div className="mv-actions">
-          {open && <button type="button" disabled={busy} onClick={() => window.confirm("Закрыть голосование сейчас?") && void act(() => authedFetch("/me/map-vote/admin/close", { method: "POST", body: { voteId: vote.id } }))}>Закрыть голосование</button>}
-          <button type="button" onClick={() => void act(async () => setBallots((await authedFetch<{ ballots: Ballot[] }>("/me/map-vote/admin/ballots")).ballots))}>Кто голосовал</button>
-        </div>}
-        {ballots && <div className="mv-table"><table><thead><tr><th>SteamID</th><th>Карта</th><th>Когда</th></tr></thead><tbody>{ballots.map((b) => <tr key={b.steam_id64}><td><a href={"https://steamcommunity.com/profiles/" + b.steam_id64} target="_blank" rel="noreferrer">{b.steam_id64}</a></td><td>{vote?.options[b.option_no - 1]?.name}</td><td>{new Date(b.created_at).toLocaleString("ru-RU")}</td></tr>)}</tbody></table></div>}
-        <form onSubmit={create}>
-          <h3>Новое голосование</h3>
-          <input required maxLength={80} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} aria-label="Название" />
-          <label>Закончится<input required type="datetime-local" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} /></label>
-          {form.maps.map((map, i) => <fieldset key={i}><legend>Карта {i + 1}</legend>{([["name", "Название (необязательно)"], ["image", "Ссылка на картинку карты (https)"], ["url", "Ссылка RustMaps (необязательно)"]] as const).map(([key, label]) => <input key={key} type={key === "name" ? "text" : "url"} required={key === "image" && i < 2} placeholder={label} aria-label={label} value={map[key]} onChange={(e) => setForm({ ...form, maps: form.maps.map((m, j) => j === i ? { ...m, [key]: e.target.value } : m) })} />)}</fieldset>)}
-          <div className="mv-actions">
-            {form.maps.length < 6 && <button type="button" onClick={() => setForm({ ...form, maps: [...form.maps, blankMap()] })}>+ Ещё карта</button>}
-            <button type="submit" disabled={busy}>Запустить голосование</button>
-          </div>
-        </form>
-      </div>}
+      {me?.admin && <p className="mv-note">Запуск и управление — в <a href="/admin-v2/map-vote">админ-панели</a>.</p>}
+      {preview && <dialog className="mv-preview" ref={(node) => { if (node && !node.open) node.showModal(); }} onClose={() => setPreview(null)} onClick={(e) => e.target === e.currentTarget && setPreview(null)} aria-label={preview.name}>
+        <header>
+          <strong>{preview.name}</strong>
+          {preview.url && <a href={preview.url} target="_blank" rel="noreferrer">RustMaps ↗</a>}
+          <button type="button" onClick={() => setPreview(null)} aria-label={t("Закрыть", "Close")}>✕</button>
+        </header>
+        <img src={preview.image} alt={preview.name} referrerPolicy="no-referrer" />
+      </dialog>}
     </section>
   );
 }

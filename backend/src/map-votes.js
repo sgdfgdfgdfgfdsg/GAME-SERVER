@@ -49,6 +49,16 @@ export function createSupabaseMapVotesAdapter({ projectUrl, secretKey, fetchImpl
       const [row] = await request("map_vote_ballots?select=option_no&vote_id=eq." + voteId + "&steam_id64=eq." + steamId);
       return row?.option_no ?? null;
     },
+    async history() {
+      const votes = await request("map_votes?select=id,title,options,ends_at&order=created_at.desc&limit=10");
+      return Promise.all(votes.map(async (vote) => {
+        const tally = new Map((await rpc("map_vote_tally", { p_vote_id: vote.id })).map((row) => [row.option_no, Number(row.votes)]));
+        const options = vote.options.map((option) => ({ ...option, votes: tally.get(option.n) || 0 }));
+        return { id: vote.id, title: vote.title, endsAt: vote.ends_at, options, total: options.reduce((sum, option) => sum + option.votes, 0) };
+      }));
+    },
+    extend: (voteId, endsAt) => request("map_votes?id=eq." + voteId, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ends_at: endsAt }) }),
+    remove: (voteId) => request("map_votes?id=eq." + voteId, { method: "DELETE", headers: { Prefer: "return=minimal" } }),
     cast: (voteId, steamId, option) => rpc("cast_map_vote", { p_vote_id: voteId, p_steam_id64: steamId, p_option: option }),
     create: (vote, createdBy) => request("map_votes", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...vote, created_by: createdBy }) }),
     close: (voteId, now) => request("map_votes?id=eq." + voteId + "&ends_at=gt." + now, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ends_at: now }) }),
@@ -96,5 +106,18 @@ export function registerMapVoteRoutes({ app, adapter, authenticatedSteamUid, req
   app.get("/me/map-vote/admin/ballots", signedIn(async (_req, res) => {
     const vote = await adapter.current();
     return res.json({ ballots: vote ? await adapter.ballots(vote.id) : [] });
+  }, { adminOnly: true }));
+  app.get("/me/map-vote/admin/history", signedIn(async (_req, res) => res.json({ votes: await adapter.history() }), { adminOnly: true }));
+  // Adds 24 hours to the current vote; a closed vote reopens for 24 hours from now.
+  app.post("/me/map-vote/admin/extend", signedIn(async (req, res) => {
+    const vote = await adapter.current();
+    if (!vote || vote.id !== req.body?.voteId) return res.status(404).json({ error: "not_found" });
+    await adapter.extend(vote.id, new Date(Math.max(Date.parse(vote.endsAt), Date.now()) + 86_400_000).toISOString());
+    return res.json({ ok: true });
+  }, { adminOnly: true }));
+  app.post("/me/map-vote/admin/delete", signedIn(async (req, res) => {
+    if (!UUID.test(req.body?.voteId || "")) return res.status(400).json({ error: "invalid_vote" });
+    await adapter.remove(req.body.voteId);
+    return res.json({ ok: true });
   }, { adminOnly: true }));
 }

@@ -41,6 +41,7 @@ import { createSupabaseRustStatsReadAdapter } from "./supabase-rust-stats-read.j
 import { createSupabaseCommerceReadAdapter } from "./supabase-commerce-read.js";
 import { createSupabaseRateLimiter } from "./supabase-rate-limit.js";
 import { createSupabaseClansAdapter, registerClansRoutes } from "./supabase-clans.js";
+import { createSupabaseMapVotesAdapter, registerMapVoteRoutes } from "./map-votes.js";
 import { createSupabaseNotificationsAdapter } from "./supabase-notifications.js";
 import { createSupabaseCreatorCodesAdapter, normalizeCreatorCode, sanitizeCreatorAuthorName } from "./supabase-creator-codes.js";
 import { createCreatorCodeTelegramWebhookSender } from "./creator-code-telegram.js";
@@ -350,6 +351,7 @@ app.use("/clans", express.json({ limit: "1.5mb", type: "application/json" }));
 app.use("/me/support/chats", express.json({ limit: "8kb", type: "application/json" }));
 app.use("/internal/discord", express.json({ limit: "16kb", type: "application/json" }));
 app.use("/me/orders", express.json({ limit: "8kb", type: "application/json" }));
+app.use("/me/map-vote", express.json({ limit: "16kb", type: "application/json" }));
 app.use(express.json({ limit: "2kb", type: "application/json" }));
 app.use(express.urlencoded({ extended: false, limit: "2kb", type: "application/x-www-form-urlencoded" }));
 app.use((req, res, next) => {
@@ -884,6 +886,7 @@ if (supabaseNotifications) {
   });
 }
 
+if (SUPABASE_URL && SUPABASE_SECRET_KEY) registerMapVoteRoutes({ app, adapter: createSupabaseMapVotesAdapter({ projectUrl: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY }), authenticatedSteamUid, requestFrontendOrigin, ownerIds: new Set(String(process.env.OWNER_STEAM_IDS || "").split(/[,;\s]+/).filter(Boolean)) });
 if (supabaseClans) registerClansRoutes({ app, adapter: supabaseClans, authenticatedSteamUid, requestFrontendOrigin });
 
 app.get("/me/profile-views", async (req, res) => {

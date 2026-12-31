@@ -1,0 +1,100 @@
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const httpsUrl = (value) => {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  try { const url = new URL(text); return url.protocol === "https:" && !url.username && text.length <= 500 ? url.href : null; }
+  catch { return null; }
+};
+
+export function cleanMapVote(body, now = Date.now()) {
+  const title = String(body?.title || "").trim().slice(0, 80);
+  const endsAt = Date.parse(body?.endsAt || "");
+  const maps = Array.isArray(body?.maps) ? body.maps : [];
+  if (!title || !(endsAt > now) || endsAt > now + 60 * 86_400_000 || maps.length < 2 || maps.length > 6) return null;
+  const options = maps.map((map, index) => ({
+    n: index + 1,
+    name: String(map?.name || "").trim().slice(0, 40) || "Карта " + (index + 1),
+    image: httpsUrl(map?.image),
+    url: httpsUrl(map?.url),
+  }));
+  if (options.some((option) => !option.image || option.url === null)) return null;
+  return { title, ends_at: new Date(endsAt).toISOString(), options };
+}
+
+export function createSupabaseMapVotesAdapter({ projectUrl, secretKey, fetchImpl = fetch }) {
+  const baseUrl = String(projectUrl || "").replace(/\/$/, "");
+  if (!/^https:\/\//.test(baseUrl) || !secretKey) throw new Error("Supabase map votes adapter is not configured");
+  async function request(path, options = {}) {
+    const response = await fetchImpl(baseUrl + "/rest/v1/" + path, {
+      ...options,
+      headers: { apikey: secretKey, Authorization: "Bearer " + secretKey, Accept: "application/json", "Content-Type": "application/json", ...options.headers },
+      cache: "no-store",
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!response.ok) throw new Error("map_vote_database_failed");
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
+  }
+  const rpc = (name, payload) => request("rpc/" + name, { method: "POST", body: JSON.stringify(payload) });
+  return {
+    async current() {
+      const [vote] = await request("map_votes?select=id,title,options,ends_at&order=created_at.desc&limit=1");
+      if (!vote) return null;
+      const tally = new Map((await rpc("map_vote_tally", { p_vote_id: vote.id })).map((row) => [row.option_no, Number(row.votes)]));
+      const options = vote.options.map((option) => ({ ...option, votes: tally.get(option.n) || 0 }));
+      return { id: vote.id, title: vote.title, endsAt: vote.ends_at, options, total: options.reduce((sum, option) => sum + option.votes, 0) };
+    },
+    async choice(voteId, steamId) {
+      const [row] = await request("map_vote_ballots?select=option_no&vote_id=eq." + voteId + "&steam_id64=eq." + steamId);
+      return row?.option_no ?? null;
+    },
+    cast: (voteId, steamId, option) => rpc("cast_map_vote", { p_vote_id: voteId, p_steam_id64: steamId, p_option: option }),
+    create: (vote, createdBy) => request("map_votes", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ...vote, created_by: createdBy }) }),
+    close: (voteId, now) => request("map_votes?id=eq." + voteId + "&ends_at=gt." + now, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ ends_at: now }) }),
+    ballots: (voteId) => request("map_vote_ballots?select=steam_id64,option_no,created_at&order=created_at.desc&limit=1000&vote_id=eq." + voteId),
+  };
+}
+
+export function registerMapVoteRoutes({ app, adapter, authenticatedSteamUid, requestFrontendOrigin, ownerIds }) {
+  const fail = (res) => res.status(503).json({ error: "map_vote_unavailable" });
+  const signedIn = (handler, { adminOnly = false } = {}) => async (req, res) => {
+    if (!requestFrontendOrigin(req)) return res.sendStatus(403);
+    let uid;
+    try { uid = await authenticatedSteamUid(req); } catch { return res.status(401).json({ error: "unauthorized" }); }
+    const steamId = /^steam_(\d{17})$/.exec(uid)?.[1];
+    if (!steamId) return res.status(401).json({ error: "unauthorized" });
+    const admin = ownerIds.has(steamId) || req.supabaseAppUser?.role === "admin";
+    if (adminOnly && !admin) return res.status(403).json({ error: "forbidden" });
+    try { return await handler(req, res, { steamId, uid, admin }); } catch { return fail(res); }
+  };
+
+  app.get("/public/map-vote", async (_req, res) => {
+    try { return res.json({ vote: await adapter.current() }); } catch { return fail(res); }
+  });
+  app.get("/me/map-vote", signedIn(async (_req, res, user) => {
+    const vote = await adapter.current();
+    return res.json({ admin: user.admin, choice: vote ? await adapter.choice(vote.id, user.steamId) : null });
+  }));
+  app.post("/me/map-vote", signedIn(async (req, res, user) => {
+    const { voteId, option } = req.body || {};
+    if (!UUID.test(voteId || "") || !Number.isInteger(option) || option < 1 || option > 6) return res.status(400).json({ error: "invalid_vote" });
+    const result = await adapter.cast(voteId, user.steamId, option);
+    return result === "ok" ? res.json({ ok: true }) : res.status(409).json({ error: result });
+  }));
+  app.post("/me/map-vote/admin", signedIn(async (req, res, user) => {
+    const vote = cleanMapVote(req.body);
+    if (!vote) return res.status(400).json({ error: "invalid_vote" });
+    await adapter.create(vote, user.uid);
+    return res.status(201).json({ ok: true });
+  }, { adminOnly: true }));
+  app.post("/me/map-vote/admin/close", signedIn(async (req, res) => {
+    if (!UUID.test(req.body?.voteId || "")) return res.status(400).json({ error: "invalid_vote" });
+    await adapter.close(req.body.voteId, new Date().toISOString());
+    return res.json({ ok: true });
+  }, { adminOnly: true }));
+  app.get("/me/map-vote/admin/ballots", signedIn(async (_req, res) => {
+    const vote = await adapter.current();
+    return res.json({ ballots: vote ? await adapter.ballots(vote.id) : [] });
+  }, { adminOnly: true }));
+}

@@ -9,6 +9,7 @@ const when = (value: string) => new Date(value).toLocaleString("ru-RU", { day: "
 const percent = (vote: Vote, o: Option) => (vote.total ? Math.round((o.votes / vote.total) * 100) : 0);
 
 export function MapVotePage() {
+  const [currentId, setCurrentId] = useState<string | null>(null);
   const [votes, setVotes] = useState<Vote[] | null>(null);
   const [ballots, setBallots] = useState<Ballot[]>([]);
   const [error, setError] = useState("");
@@ -19,10 +20,10 @@ export function MapVotePage() {
   const load = useCallback(async () => {
     try {
       const [history, current] = await Promise.all([
-        apiFetch<{ votes: Vote[] }>("/me/map-vote/admin/history"),
+        apiFetch<{ votes: Vote[]; currentId: string | null }>("/me/map-vote/admin/history"),
         apiFetch<{ ballots: Ballot[] }>("/me/map-vote/admin/ballots"),
       ]);
-      setVotes(history.votes); setBallots(current.ballots);
+      setVotes(history.votes); setCurrentId(history.currentId); setBallots(current.ballots);
     } catch (cause) { setError("Не удалось загрузить голосование (" + (cause instanceof Error ? cause.message : "error") + "). Обновите страницу через минуту."); }
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -41,7 +42,8 @@ export function MapVotePage() {
     </div>
   )
   if (!votes) return <div className="rl-operations-module">{header}<div className={error ? 'alert alert-danger' : 'text-secondary'}>{error || 'Загружаем…'}</div></div>
-  const current = votes[0]
+  const current = votes.find((vote) => vote.id === currentId)
+  const past = votes.filter((vote) => vote !== current)
   const open = Boolean(current && Date.parse(current.endsAt) > Date.now())
 
   function create(event: FormEvent) {
@@ -76,7 +78,7 @@ export function MapVotePage() {
         <div className="card-footer d-flex flex-wrap gap-2">
           {open && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => window.confirm('Закрыть голосование сейчас?') && void act('/me/map-vote/admin/close', { voteId: current.id }, 'Голосование закрыто.')}>Закрыть</button>}
           <button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={() => void act('/me/map-vote/admin/extend', { voteId: current.id }, 'Добавлено 24 часа.')}>{open ? 'Продлить на 24 часа' : 'Открыть снова на 24 часа'}</button>
-          <button type="button" className="btn btn-outline-danger" disabled={busy} onClick={() => window.confirm('Удалить голосование вместе со всеми голосами?') && void act('/me/map-vote/admin/delete', { voteId: current.id }, 'Голосование удалено.')}>Удалить</button>
+          <button type="button" className="btn btn-outline-danger" disabled={busy} onClick={() => window.confirm('Удалить голосование? Оно пропадёт с сайта и из админки.') && void act('/me/map-vote/admin/delete', { voteId: current.id }, 'Голосование удалено.')}>Удалить</button>
         </div>
       </div> : <div className="alert alert-info">Голосований ещё не было.</div>}
 
@@ -113,12 +115,12 @@ export function MapVotePage() {
         </div>
       </div>}
 
-      {votes.length > 1 && <div className="card">
+      {past.length > 0 && <div className="card">
         <div className="card-header"><h3 className="card-title">Прошлые голосования</h3></div>
         <div className="table-responsive">
           <table className="table table-vcenter card-table">
             <thead><tr><th>Название</th><th>Закончилось</th><th>Голосов</th><th>Победитель</th></tr></thead>
-            <tbody>{votes.slice(1).map((vote) => {
+            <tbody>{past.map((vote) => {
               const top = [...vote.options].sort((a, b) => b.votes - a.votes)
               return <tr key={vote.id}><td>{vote.title}</td><td>{when(vote.endsAt)}</td><td>{vote.total}</td><td>{!vote.total ? '—' : top[0].votes > top[1].votes ? top[0].name : 'ничья'}</td></tr>
             })}</tbody>

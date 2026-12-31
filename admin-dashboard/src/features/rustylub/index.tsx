@@ -191,7 +191,7 @@ export function AuditPage() {
   const load=useCallback(async()=>{setError('');try{setRows((await apiFetch<{entries:AuditEntry[]}>('/cms/audit')).entries)}catch(e){setError(e instanceof ApiError&&e.status===403?'Журнал доступен только владельцу проекта.':e instanceof Error?e.message:'Не удалось загрузить журнал')}},[])
   useEffect(()=>{void load()},[load])
   useAdminAutoRefresh(load)
-  const names:Record<string,string>={ban:'Блокировка',unban:'Снятие блокировки',role:'Изменение роли',promo_create:'Создание промокода',promo_toggle:'Изменение промокода',promo_delete:'Удаление промокода',content_update:'Изменение контента',vip_auto_expired:'Автоматическое снятие VIP по истечении срока'}
+  const names:Record<string,string>={ban:'Блокировка',unban:'Снятие блокировки',role:'Изменение роли',map_vote_create:'Запуск голосования',map_vote_close:'Закрытие голосования',map_vote_extend:'Продление голосования',map_vote_delete:'Удаление голосования',promo_create:'Создание промокода',promo_toggle:'Изменение промокода',promo_delete:'Удаление промокода',content_update:'Изменение контента',vip_auto_expired:'Автоматическое снятие VIP по истечении срока'}
   return <PageFrame title='Журнал действий' description='Аудит административных операций.' refresh={()=>void load()}>
     <ErrorText value={error}/>
     <Card><CardHeader><CardTitle>Последние действия</CardTitle><CardDescription>Записи из коллекции adminAudit.</CardDescription></CardHeader>

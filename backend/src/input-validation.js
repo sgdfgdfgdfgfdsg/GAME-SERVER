@@ -123,7 +123,9 @@ export function validateInputMiddleware(req, res, next) {
     ? new Set(["displayName", "victimName", "label"])
     : req.path === "/internal/carbon/creator-codes/activate"
       ? new Set(["playerName"])
-      : null;
+      : req.path === "/me/map-vote/admin"
+        ? new Set(["title", "name"])
+        : null;
   if (!inspect(req.body, true, trustedStatsFields) || !inspect(req.query, false, trustedStatsFields)) return res.status(400).json({ error: "invalid_input_characters" });
   return next();
 }

@@ -19,6 +19,8 @@ export const pageMeta: Record<string, { title: string; description: string }> = 
   "/servers": { title: "Серверы Rusty.Lub — каталог игровых серверов", description: "Сервер Rusty.Lub EU Medium: онлайн, дата вайпа и подключение." },
   "/community": { title: "Официальные площадки Rusty.Lub", description: "Официальные сообщества, сайт, игровые инструменты и контакты Rusty.Lub." },
   "/wipes": { title: "Вайпы серверов Rusty.Lub", description: "Расписание плановых вайпов игровых серверов сети Rusty.Lub." },
+  "/maps": { title: "Голосование за карту — Rusty.Lub", description: "Выберите карту следующего вайпа сервера Rusty.Lub." },
+  "/en/maps": { title: "Map vote — Rusty.Lub", description: "Vote for the next wipe map of the Rusty.Lub server." },
   "/rules": { title: "Правила — Rusty.Lub", description: "Правила честной игры и поведения в сообществе Rusty.Lub." },
   "/support": { title: "Поддержка — Rusty.Lub", description: "Ответы на вопросы и способы связаться с командой Rusty.Lub." },
   "/privacy": { title: "Политика конфиденциальности — Rusty.Lub", description: "Информация об обработке данных на сайте Rusty.Lub." },

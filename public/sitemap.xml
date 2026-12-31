@@ -34,4 +34,6 @@
   <url><loc>https://rusty-lub.online/en/tools/craft</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://rusty-lub.online/en/tools/recycler</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://rusty-lub.online/en/tools/binds</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://rusty-lub.online/maps</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://rusty-lub.online/en/maps</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
 </urlset>

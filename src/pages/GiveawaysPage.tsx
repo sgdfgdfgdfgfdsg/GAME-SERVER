@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { SITE_CONFIG } from "../config/site";
 type GiveawayLanguage = "ru" | "en";
 type GiveawayTab = "active" | "month" | "archive";
-const connectCommand = "client.connect 157.85.85.184:27252";
+const connectCommand = "client.connect " + SITE_CONFIG.server.address;
 const telegramPost = "https://t.me/rustylub/58";
 function copyCommand(message: string) {
   void navigator.clipboard.writeText(connectCommand).then(() => window.dispatchEvent(new CustomEvent("rustylub:toast", { detail: { type: "success", message } }))).catch(() => window.dispatchEvent(new CustomEvent("rustylub:toast", { detail: { type: "error", message } })));
@@ -18,7 +19,7 @@ export default function GiveawaysPage({ language = "ru" }: { language?: Giveaway
     <article className="giveaway-feature">
       <header className="giveaway-feature-top">
         <div><h2>{en ? "January giveaway" : "Январский розыгрыш"}</h2><p>{en ? "Eight prize places for Rusty.Lub players." : "Восемь призовых мест для игроков Rusty.Lub."}</p></div>
-        <div className="giveaway-date-block"><span>{en ? "RESULTS" : "ПОДВЕДЕНИЕ ИТОГОВ"}</span><strong>10.01.2027</strong><b>22:00 МСК</b></div>
+        <div className="giveaway-date-block"><span>{en ? "RESULTS" : "ПОДВЕДЕНИЕ ИТОГОВ"}</span><strong>10.01.2027</strong><b>{en ? "22:00 MSK" : "22:00 МСК"}</b></div>
       </header>
       <div className="giveaway-feature-body">
         <section className="giveaway-prizes-list"><div className="giveaway-subheading"><h3>{en ? "Prize pool" : "Призовой фонд"}</h3><small>{en ? "8 PLACES" : "8 МЕСТ"}</small></div>

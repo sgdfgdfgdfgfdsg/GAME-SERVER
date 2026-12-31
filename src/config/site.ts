@@ -5,6 +5,9 @@ const servers = [
 export const NOINDEX_ROUTES = [
   "/account", "/link", "/leaderboards", "/store", "/store/vip", "/store/discord-boosts", "/admin-v2",
   "/en/account", "/en/link", "/en/leaderboards", "/en/store", "/en/store/vip", "/en/store/discord-boosts", "/en/admin-v2",
+  // Unpublished CMS drafts: remove from this list once the page has its text.
+  "/about", "/team", "/contacts", "/faq", "/wiki/guides", "/legal/offer", "/legal/refunds",
+  "/en/about", "/en/team", "/en/contacts", "/en/faq", "/en/wiki/guides", "/en/legal/offer", "/en/legal/refunds",
 ] as const;
 
 export function isNoindexRoute(path: string): boolean {

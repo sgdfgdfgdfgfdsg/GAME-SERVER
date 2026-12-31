@@ -789,7 +789,7 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
       {paidOrders.length > 0 && <div className="store-order-history"><small>{t("ПОСЛЕДНИЕ ОПЛАЧЕННЫЕ ЗАКАЗЫ", "RECENT PAID ORDERS")}</small>{paidOrders.slice(0,3).map((order) => <div className="account-order" key={order.id}><span>#{order.id.slice(0,10)}</span><b>{order.amount != null ? order.amount + " " + (order.currency || "RUB") : "—"}</b><em>{statusLabel(order.status,en)}</em></div>)}</div>}
     </> : <>
       <div className="store-guest-login">
-       <span className="store-guest-step">01 / АВТОРИЗАЦИЯ</span>
+       <span className="store-guest-step">{t("01 / АВТОРИЗАЦИЯ", "01 / SIGN IN")}</span>
        <strong>{t("Сначала войди через Steam", "First, sign in through Steam")}</strong>
        <p>{t("Это нужно, чтобы привязать VIP Queue Pass к игровому аккаунту.", "This links the VIP Queue Pass to your game account.")}</p>
        <button className="btn btn-steam store-guest-steam" type="button" onClick={loginWithSteam}>
@@ -797,7 +797,7 @@ export default function AccountPanel({ language = "ru", storeMode = false }: { l
        </button>
       </div>
       <div className="store-guest-payment">
-       <span className="store-guest-step">02 / ОПЛАТА</span>
+       <span className="store-guest-step">{t("02 / ОПЛАТА", "02 / PAYMENT")}</span>
        <PaymentMethodPicker methods={pay.methods} method={pay.method} onChange={pay.setMethod} en={language === "en"} />
        <div className="store-promo"><input type="text" value={promoInput} onChange={(event) => { setPromoInput(sanitizeInputValue(event.target.value, 'code')); setPromo(null); }} placeholder={t("Промокод", "Promo code")} maxLength={32} aria-label={t("Промокод", "Promo code")} /><button className="btn btn-ghost" type="button" onClick={applyPromo}>{t("Применить", "Apply")}</button></div>
        <label className="store-terms-acceptance"><input type="checkbox" checked={vipTermsAccepted} onChange={(event) => setVipTermsAccepted(event.target.checked)} /><span>{t("Принимаю", "I accept")} <a href="/terms#store" target="_blank" rel="noreferrer">{t("условия покупки VIP Queue Pass", "the VIP Queue Pass purchase terms")}</a>.</span></label>
